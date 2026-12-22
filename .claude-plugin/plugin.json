@@ -1,0 +1,13 @@
+{
+  "name": "human-docs",
+  "version": "2.11.7",
+  "description": "Vietnamese project reports (đồ án, khóa luận, báo cáo thực tập): humanize-writing writes and reviews the prose without AI tells or invented facts; docx-layout lays out the Word file on the school template or a thesis/report profile. Both ship checker scripts.",
+  "author": {
+    "name": "trhlow",
+    "url": "https://github.com/trhlow"
+  },
+  "homepage": "https://github.com/trhlow/human-docs",
+  "repository": "https://github.com/trhlow/human-docs",
+  "license": "MIT",
+  "keywords": ["writing", "humanize", "docx", "word", "vietnamese", "do-an", "bao-cao"]
+}

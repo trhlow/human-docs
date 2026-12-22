@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "human-docs",
+  "description": "Write and lay out Vietnamese project reports (đồ án, khóa luận, báo cáo thực tập) like a person, without invented facts.",
+  "owner": {
+    "name": "trhlow",
+    "url": "https://github.com/trhlow"
+  },
+  "plugins": [
+    {
+      "name": "human-docs",
+      "description": "Two skills: humanize-writing (report prose and review, Vietnamese) and docx-layout (Word layout for reports, with a checker).",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

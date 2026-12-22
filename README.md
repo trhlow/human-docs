@@ -1,0 +1,320 @@
+<a id="readme-top"></a>
+
+<div align="center">
+  <h1>human-docs</h1>
+
+  <p>
+    Bộ skill cho AI agent viết báo cáo tiếng Việt như người viết và trình bày tệp Word đúng quy cách.<br>
+    Dùng cho đồ án cơ sở ngành, đồ án chuyên ngành, đồ án tốt nghiệp, khóa luận, báo cáo thực tập và báo cáo công việc, chạy được trên Claude Code, Codex, Cursor và các agent đọc chuẩn Agent Skills.
+  </p>
+
+  <p>
+    <a href="#cài-đặt"><strong>Cài đặt</strong></a>
+    &middot;
+    <a href="#dùng-thử">Dùng thử</a>
+    &middot;
+    <a href="https://github.com/trhlow/human-docs/releases/latest">Bản phát hành</a>
+    &middot;
+    <a href="https://github.com/trhlow/human-docs/issues">Báo lỗi</a>
+    &middot;
+    <a href="#english">English</a>
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/version-2.11.7-blue" alt="Phiên bản 2.11.7">
+    <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3">
+    <a href="https://github.com/trhlow/human-docs/actions/workflows/test.yml"><img src="https://github.com/trhlow/human-docs/actions/workflows/test.yml/badge.svg" alt="Kiểm thử trên GitHub Actions"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="Giấy phép MIT"></a>
+  </p>
+</div>
+
+<details>
+  <summary><strong>Mục lục</strong></summary>
+
+1. [Giới thiệu](#giới-thiệu)
+2. [Ví dụ](#ví-dụ)
+3. [Tính năng](#tính-năng)
+4. [Cách hoạt động](#cách-hoạt-động)
+5. [Cài đặt](#cài-đặt)
+6. [Dùng thử](#dùng-thử)
+7. [Khi kết quả chưa đúng](#khi-kết-quả-chưa-đúng)
+8. [Cập nhật](#cập-nhật)
+9. [Phát triển và kiểm thử](#phát-triển-và-kiểm-thử)
+10. [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+11. [Tài liệu](#tài-liệu)
+12. [Góp ý](#góp-ý)
+13. [Giấy phép](#giấy-phép)
+14. [Tác giả](#tác-giả)
+15. [Lời cảm ơn](#lời-cảm-ơn)
+16. [English](#english)
+
+</details>
+
+## Giới thiệu
+
+Nhờ agent viết một chương đồ án hay một báo cáo thực tập, bạn thường nhận về văn có giọng chatbot ("không chỉ... mà còn", "mạnh mẽ", "đóng vai trò quan trọng") và tệp Word phải sửa tay: chữ màu, tiêu đề gõ số bằng tay, lề sai quy định, bảng có ô xuống dòng còn một chữ. human-docs gồm hai skill xử lý hai việc đó, mỗi skill kèm một máy quét để agent tự kiểm trước khi giao.
+
+human-docs giúp:
+
+- sinh viên có tệp đồ án, khóa luận đúng khổ, theo mẫu của khoa hoặc theo bộ định dạng dựng sẵn khi trường không phát mẫu;
+- người viết báo cáo thực tập, báo cáo công việc có tệp trình bày thống nhất;
+- ai viết báo cáo bằng AI có văn bản đọc như người viết, không bịa số liệu, nguồn hay lý do thiết kế, và biết chỗ nào còn phải tự bổ sung.
+
+> [!NOTE]
+> Mẫu của nơi nhận luôn thắng. Trường, khoa hay công ty có tệp mẫu riêng thì đưa tệp đó cho agent; bộ định dạng dựng sẵn chỉ lấp chỗ mẫu không nói.
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Ví dụ
+
+Máy quét văn phong chạy trên một câu điển hình:
+
+```console
+$ python skills/humanize-writing/scripts/check.py doan.md
+doan.md:1: [A1] mang lại giá trị to lớn
+doan.md:1: [A8] mạnh mẽ
+doan.md:1: [B3] không chỉ mang lại giá trị to lớn mà còn
+3 chỗ cần xem lại (dấu hiệu, chưa phải lỗi chắc chắn).
+```
+
+Mã trong ngoặc vuông là số quy tắc trong `SKILL.md`, agent tra quy tắc đó để biết sửa thế nào.
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Tính năng
+
+### humanize-writing: viết như người
+
+- 38 quy tắc chia năm nhóm: A nội dung (9), B từ ngữ và ngữ pháp (10), C dấu câu và trình bày (9), D lời chatbot lọt vào văn bản (5), E trích dẫn và số liệu (5).
+- Nhóm R (7 bước) rà soát báo cáo trước khi giao: chức năng ghi là đã làm có trong mã không, số liệu, phép tính và chỉ số đánh giá có khớp định nghĩa và giữa các chương không, mục tiêu so với kết quả, lý do thiết kế, khi nào phải gọi là bản nháp, hiệu đính chính tả và câu chữ, giọng tác giả và lời nhắn biên tập còn sót.
+- Chỉ cho báo cáo tiếng Việt.
+- `scripts/check.py` quét từ vựng kiểu chatbot, cụm sáo rỗng, dấu gạch dài, khoảng trắng sai, nhịp câu dài đều nhau, đoạn trùng nguyên văn, chữ giữ chỗ của mẫu, dẫn chiếu mục, hình, bảng chen trong ngoặc và hai dạng tính sai phần trăm; không có từ điển nên không bắt lỗi chính tả; đọc tệp hoặc đầu vào chuẩn, chỉ dùng thư viện chuẩn của Python.
+- Không bịa: số liệu, nguồn, tên không có thì agent báo thiếu, không tự điền.
+
+### docx-layout: trình bày tệp Word
+
+- 13 quy tắc nhóm F cho chữ, đoạn, tiêu đề, bảng, ảnh, danh sách, kiểm tra trước khi giao, thuộc tính tệp, lề theo mẫu hoặc bộ định dạng, trích dẫn và tham chiếu chéo bấm được.
+- Hai bộ định dạng dựng sẵn, dùng khi trường hay nơi thực tập không phát mẫu:
+
+  | Bộ | Dùng cho | Điểm chính |
+  |---|---|---|
+  | `thesis` | Đồ án cơ sở ngành, đồ án chuyên ngành, đồ án tốt nghiệp, khóa luận | "CHƯƠNG 1: ..." / 1.1 / 1.1.1 do Word đánh số, mỗi chương sang trang mới, cỡ 13, giãn dòng 1,5 |
+  | `report` | Báo cáo thực tập, báo cáo công việc | 1. / 1.1. / 1.1.1., đoạn thụt đầu dòng 1,27 cm |
+
+- Thông số của `thesis` chọn từ khảo sát quy định trình bày của 22 trường (26/11/2026): một lựa chọn vào bộ định dạng khi chiếm từ 80 % số văn bản có nêu nó.
+- `scripts/word_style.py` dựng tệp: `setup`, `table`, `picture`, `paragraph`, `references`, `toc`, `bullets`, `steps`, `code`, `metadata`, `smart_quotes`. Số chú thích, trích dẫn “[1]” và tham chiếu “Bảng 1.2” là trường của Word: thêm, bớt bảng hay nguồn rồi cập nhật trường thì số tự đổi, bấm vào thì tới đúng chỗ.
+- `scripts/check_docx.py` tìm chữ màu (và chữ mất màu của mẫu), tiêu đề gõ số tay hay có đường kẻ, chú thích và trích dẫn gõ số tay, liên kết trỏ tới dấu trang không có, ảnh cắt bằng Word, ô bảng xuống dòng còn một chữ, chữ lỗi trường Word, tham chiếu tới bảng, hình, tài liệu không có, số chú thích trùng; dựng trên mẫu của trường thì thêm `--template mau.docx` để so style, khổ giấy và lề với mẫu thay cho mặc định; nếu `humanize-writing` nằm cạnh thì quét luôn văn phong của chữ trong tệp.
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Cách hoạt động
+
+```mermaid
+flowchart LR
+    U["Yêu cầu của bạn"] --> A["AI agent"]
+    A -->|"phần chữ"| H["humanize-writing<br/>check.py"]
+    A -->|"tệp Word"| D["docx-layout<br/>word_style.py"]
+    D --> F[".docx"]
+    F --> C["check_docx.py"]
+    C --> P["Xuất PDF,<br/>xem từng trang"]
+```
+
+Agent thấy việc đang làm khớp mô tả của skill nên tự gọi skill, bạn không cần gõ lệnh.
+
+Với phần chữ, agent không chỉ đổi những từ "nghe giống AI". Nó đọc từng đoạn và hỏi: đoạn này có tên, số, ngày, việc cụ thể không? Câu thay tên dự án khác vào mà vẫn đúng là câu rỗng, phải viết lại. Sau đó `check.py` bắt phần máy bắt được.
+
+Với tệp Word, agent hỏi trước bạn có mẫu của nơi nhận không. Có thì dựng trên mẫu đó, không thì chọn bộ định dạng theo loại tài liệu. Agent dựng tệp bằng python-docx, chạy `check_docx.py`, rồi xuất PDF xem từng trang, vì có lỗi chỉ thấy khi nhìn trang như ảnh mờ hay trang trống.
+
+Cần một báo cáo mới mà chưa có nội dung, agent hỏi một lượt trước khi soạn, gộp trong một tin nhắn: những gì nó không tự suy ra được, quyền đọc thư mục dự án (không đụng tới `.env`, khóa, mật khẩu) và quyền chạy các lệnh chỉ đọc hoặc đo như chạy test.
+
+Viết xong, agent rà lại như người phản biện: chức năng ghi là đã làm phải có trong mã, số liệu phải khớp nguồn, mục tiêu chưa đo thì ghi là chưa đánh giá, lý do chọn công nghệ không có trong dự án thì để trống và hỏi bạn chứ không tự bịa. Khi giao tệp, nó nói rõ đã chọn gì thay bạn, mỗi con số lấy từ đâu và còn chỗ nào chờ bạn trả lời; còn chỗ chờ thì tệp được gọi là bản nháp.
+
+Tên trường, khoa, lớp, mã sinh viên, giảng viên hướng dẫn trên trang bìa là thông tin của bạn: agent hỏi, hoặc để dấu chấm, không đặt tên giả.
+
+| Thành phần | Công nghệ |
+|---|---|
+| Skill | `SKILL.md` theo chuẩn Agent Skills (frontmatter YAML, kiểm bằng YAML chặt trong CI) |
+| Dựng và kiểm tệp Word | Python 3, python-docx |
+| Đo bề rộng chữ (không bắt buộc) | PyMuPDF, đo bằng font Times New Roman thật để đoán chỗ Word ngắt dòng trong ô bảng |
+| Xem trang | Microsoft Word (Windows) hoặc LibreOffice để xuất PDF |
+| Kiểm thử | Selftest của hai máy quét, GitHub Actions trên Windows, macOS, Linux |
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Cài đặt
+
+### Yêu cầu
+
+- Python 3 và `python-docx` (`pip install python-docx`) để dựng và kiểm tệp Word.
+- `pymupdf` (`pip install pymupdf`), không bắt buộc.
+- Microsoft Word hoặc LibreOffice để xuất PDF và xem trang.
+
+Mỗi công cụ cài riêng. Dùng nhiều công cụ thì cài cho từng cái.
+
+### Claude Code
+
+1. Thêm marketplace của repo này:
+   ```bash
+   /plugin marketplace add trhlow/human-docs
+   ```
+2. Cài plugin (gửi riêng, sau lệnh trên):
+   ```bash
+   /plugin install human-docs@human-docs
+   ```
+
+Từ terminal thì dùng `claude plugin marketplace add trhlow/human-docs` và `claude plugin install human-docs@human-docs`. Hai skill có tên `/human-docs:humanize-writing` và `/human-docs:docx-layout`; Claude cũng tự gọi khi việc đang làm khớp mô tả.
+
+### Codex
+
+Cài bằng CLI [skills](https://github.com/vercel-labs/skills) (cần Node.js 22.20 trở lên). Skill vào `~/.agents/skills`, thư mục Codex đọc:
+
+```bash
+npx skills add trhlow/human-docs -g -a codex
+```
+
+Trong Codex, gọi skill bằng `$humanize-writing` hoặc `$docx-layout`, hoặc chỉ cần mô tả việc cần làm. Cách gõ `/human-docs:humanize-writing` là của Claude Code.
+
+### Cursor, Gemini CLI, GitHub Copilot, OpenCode, Antigravity
+
+```bash
+npx skills add trhlow/human-docs -g
+```
+
+Lệnh hỏi chọn agent. Muốn chỉ định thì thêm `-a cursor`, `-a gemini-cli`, `-a github-copilot`, `-a opencode` hoặc `-a antigravity`. Bỏ `-g` để chỉ cài vào dự án hiện tại. Chỉ cần một skill thì thêm `--skill docx-layout` hoặc `--skill humanize-writing`.
+
+### Chép tay
+
+Chép hai thư mục trong `skills/` vào thư mục skill của agent, ví dụ `~/.claude/skills/` cho Claude Code, `~/.agents/skills/` cho Codex. Giữ hai thư mục nằm cạnh nhau để `check_docx.py` tìm được `check.py`.
+
+### claude.ai
+
+Tải `humanize-writing.zip` và `docx-layout.zip` ở trang [Releases](https://github.com/trhlow/human-docs/releases/latest) rồi đưa lên phần Skills của claude.ai. Script chỉ chạy được khi bật chức năng chạy mã.
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Dùng thử
+
+1. Mở agent trong thư mục dự án đồ án của bạn, gõ: "Viết báo cáo đồ án chuyên ngành cho dự án này, xuất ra Word." Có mẫu Word của khoa thì đưa kèm.
+2. Agent gọi `docx-layout` (bộ `thesis` hoặc mẫu của khoa) và hỏi một lượt những gì còn thiếu: thông tin trang bìa, quyền đọc thư mục và chạy test. Trả lời, hoặc bảo để trống.
+3. Agent đọc dự án, viết, rà soát theo nhóm R, dựng tệp `.docx`, chạy `check_docx.py --profile thesis` và báo số chỗ cần xem lại.
+4. Đọc lời giao: những câu hỏi về lý do thiết kế hay số đo còn thiếu là phần bạn phải bổ sung. Trả lời một lần, agent sửa bản nháp thành bản hoàn chỉnh.
+5. Mở tệp trong Word, cập nhật mục lục (Update Field), xuất PDF và xem từng trang.
+6. Thử phần chữ: dán một đoạn văn do AI viết và nhờ "viết lại cho tự nhiên". Agent gọi `humanize-writing`, sửa nội dung rỗng chứ không chỉ đổi từ, rồi chạy `check.py` trên bản mới.
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Khi kết quả chưa đúng
+
+- Máy quét văn phong báo dấu hiệu, chưa phải lỗi chắc chắn. Văn trang trọng hay dùng từ nối không tự động là văn AI; nhiều dấu hiệu dồn trong một đoạn mới đáng sửa.
+- Tệp Word khác yêu cầu của trường hay khoa: đưa tệp mẫu cho agent.
+- Ô bảng vẫn còn một chữ ở dòng cuối sau khi tự chia cột: sửa câu chữ của ô cho ngắn hoặc dài ra.
+- Lỗi của skill hoặc script: mở [issue](https://github.com/trhlow/human-docs/issues), kèm tệp .docx (đã bỏ thông tin riêng) và lệnh đã chạy.
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Cập nhật
+
+- Claude Code: `claude plugin marketplace update human-docs`, rồi `claude plugin update human-docs@human-docs` và khởi động lại Claude Code.
+- Cài bằng `npx skills`: `npx skills update`.
+
+### Cập nhật trên Windows khi dùng Codex
+
+Đừng nhờ Codex chạy lệnh cập nhật: Codex chạy lệnh trong sandbox không có mạng, nên `npx` tải gói không được và lệnh đứng im. Tự chạy trong một cửa sổ dòng lệnh thường:
+
+1. Mở Command Prompt (cmd). PowerShell mặc định chặn tệp `npx.ps1`; nếu dùng PowerShell thì gõ `npx.cmd` thay cho `npx`.
+2. Chạy:
+   ```
+   npx skills update
+   ```
+3. Ở mục "Update scope", dùng phím mũi tên chọn phạm vi toàn máy (global), không nhấn Enter ngay ở "Project". Chọn Project khi đứng ở thư mục người dùng thì lệnh báo "No project skills to update" và không cập nhật gì. Nếu trước đây cài vào một dự án (không có `-g`), `cd` vào thư mục dự án đó rồi mới chạy và giữ Project.
+4. Khởi động lại Codex.
+
+Vẫn không được thì cài đè bằng lệnh cài ban đầu: `npx skills add trhlow/human-docs -g -a codex`. Không dùng được `npx` thì tải `humanize-writing.zip` và `docx-layout.zip` ở trang [Releases](https://github.com/trhlow/human-docs/releases/latest), giải nén đè lên hai thư mục cùng tên trong `%USERPROFILE%\.agents\skills\`, giữ hai thư mục nằm cạnh nhau.
+
+Kiểm tra đã lên bản mới: mở `%USERPROFILE%\.agents\skills\humanize-writing\SKILL.md`, tìm mục "R7. Giọng tác giả".
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Phát triển và kiểm thử
+
+Cần Python 3, `python-docx`; `pymupdf` và `pyyaml` để chạy đủ như CI.
+
+```bash
+pip install python-docx pymupdf pyyaml
+python skills/humanize-writing/scripts/check.py --selftest
+python skills/docx-layout/scripts/check_docx.py --selftest
+claude plugin validate --strict .
+```
+
+| Bộ kiểm thử | Lệnh | Kết quả (22/12/2026, Python 3.13, python-docx 1.2.0) |
+|---|---|---|
+| Máy quét văn phong | `check.py --selftest` | `selftest ok` |
+| Máy quét tệp Word | `check_docx.py --selftest` | `selftest ok` |
+
+[GitHub Actions](.github/workflows/test.yml) chạy hai selftest và kiểm frontmatter của `SKILL.md` bằng YAML chặt trên Windows, macOS và Linux sau mỗi lần push. Thay đổi về trình bày còn phải dựng một tệp mẫu, xuất PDF và xem trang; quy trình đầy đủ ở [AGENTS.md](AGENTS.md).
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Cấu trúc thư mục
+
+```
+├── .claude-plugin/          marketplace.json, plugin.json cho Claude Code
+├── .github/                 CI chạy selftest, mẫu issue "Đề xuất quy tắc"
+├── skills/
+│   ├── humanize-writing/    SKILL.md, scripts/check.py
+│   └── docx-layout/         SKILL.md, references/, scripts/word_style.py, scripts/check_docx.py
+├── AGENTS.md                quy tắc cho người và agent sửa repo này
+└── LICENSE
+```
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Tài liệu
+
+| Tài liệu | Tệp |
+|---|---|
+| Quy tắc viết như người (A đến E) và nguồn | [skills/humanize-writing/SKILL.md](skills/humanize-writing/SKILL.md) |
+| Quy trình trình bày Word và quy tắc F | [skills/docx-layout/SKILL.md](skills/docx-layout/SKILL.md) |
+| Thông số và nguồn của hai bộ định dạng | [skills/docx-layout/references/profiles.md](skills/docx-layout/references/profiles.md) |
+| Khảo sát quy định trình bày của 22 trường | [skills/docx-layout/references/survey.md](skills/docx-layout/references/survey.md) |
+| Thu thập nội dung cho tài liệu mới | [skills/docx-layout/references/gather.md](skills/docx-layout/references/gather.md) |
+| Cách làm và các bẫy của python-docx | [skills/docx-layout/references/word-howto.md](skills/docx-layout/references/word-howto.md) |
+
+Thông số của `thesis` lấy từ khảo sát 22 trường. `report` là mặc định của skill, chọn trong khoảng Nghị định 30/2020/NĐ-CP cho phép với văn bản hành chính; đoạn quy định được trích nguyên văn trong `profiles.md`.
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Góp ý
+
+Thấy lỗi thì mở [issue](https://github.com/trhlow/human-docs/issues). Muốn sửa thông số hay thêm quy tắc cho báo cáo thì dùng mẫu "Đề xuất quy tắc", kèm văn bản gốc của quy định. Trước khi sửa code, đọc [AGENTS.md](AGENTS.md): quy tắc nguồn cho thông số và các lệnh kiểm tra nằm ở đó.
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Giấy phép
+
+Phát hành theo [giấy phép MIT](LICENSE).
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Tác giả
+
+trhlow, GitHub [@trhlow](https://github.com/trhlow).
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## Lời cảm ơn
+
+- Trang Wikipedia [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing): nguồn chính cho các dấu hiệu văn AI của `humanize-writing`; các nguồn khác liệt kê cuối `SKILL.md`.
+- Nghị định 30/2020/NĐ-CP về công tác văn thư: khoảng lề, cỡ chữ, giãn dòng dùng cho bộ `report`.
+- [vercel-labs/skills](https://github.com/vercel-labs/skills): CLI cài skill cho Codex, Cursor và các agent khác.
+- [obra/superpowers](https://github.com/obra/superpowers): mẫu bố cục repo, `AGENTS.md` và CI cho bộ skill.
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
+
+## English
+
+human-docs gives coding agents two skills for Vietnamese project reports: đồ án (course and graduation projects), khóa luận, internship and work reports. `humanize-writing` keeps the prose free of AI tells and checks the report against the project before delivery: features, numbers, goals and design reasons, with nothing invented. `docx-layout` lays out the Word file with python-docx, on the school's template when there is one, otherwise with the `thesis` or `report` profile. Both ship a checker script.
+
+Install in Claude Code with `/plugin marketplace add trhlow/human-docs`, then `/plugin install human-docs@human-docs`. In Codex, Cursor, Gemini CLI, GitHub Copilot and other agents, run `npx skills add trhlow/human-docs -g` (add `-a <agent>` to target one). It requires Python 3 and `python-docx`; `pymupdf` is optional. The skills cover Vietnamese reports only.
+
+<p align="right">(<a href="#readme-top">về đầu trang</a>)</p>

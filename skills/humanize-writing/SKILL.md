@@ -1,0 +1,151 @@
+---
+name: humanize-writing
+description: Rules for writing Vietnamese project reports that read as written by a person, not by an AI model - đồ án cơ sở ngành, đồ án chuyên ngành, đồ án tốt nghiệp, khóa luận, báo cáo thực tập, báo cáo công việc - concrete content instead of inflated claims, no AI vocabulary or chatbot phrases, natural sentence rhythm, no invented sources or numbers, and a review of features, numbers, goals and design reasons against the project - with a scanner script that flags the patterns. Quy tắc viết báo cáo đồ án, báo cáo thực tập tiếng Việt không mang dấu hiệu văn AI, kèm máy quét. Use when writing or editing a Vietnamese report or đồ án, when asked to "viết báo cáo", "viết lại cho tự nhiên", "bớt giọng AI", or when the skill is named. For Word (.docx) layout use the docx-layout skill together with this one.
+---
+
+# Viết như người
+
+Mục tiêu là văn bản rõ và cụ thể. Né từ cấm mà vẫn nói chung chung thì chưa đạt: trang Wikipedia cảnh báo rằng chỉ sửa dấu hiệu bề mặt thì vấn đề thật (nội dung rỗng, thổi phồng, nguồn bịa) vẫn còn.
+
+Skill này dành cho báo cáo tiếng Việt: đồ án cơ sở ngành, đồ án chuyên ngành, đồ án tốt nghiệp, khóa luận, báo cáo thực tập, báo cáo công việc.
+
+Đường dẫn trong skill này tính từ thư mục chứa tệp SKILL.md này.
+
+## Quy trình
+
+1. Viết hoặc nhận văn bản.
+2. Với văn bản dài hoặc file, chạy máy quét:
+   `python scripts/check.py <file...>` (không có file thì đọc stdin; mỗi dòng là một đoạn).
+   Máy quét bắt từ, dấu câu, khoảng trắng, nhịp câu (đoạn có câu dài đều nhau, nhiều câu liền nhau mở cùng một từ), đoạn trùng nguyên văn và hai dạng tính sai phần trăm (E4). Nó không có từ điển nên không bắt lỗi chính tả, và không bắt được lỗi nội dung.
+3. Đọc lại theo nhóm A (nội dung) bên dưới, vì đây là phần máy không bắt được. Với mỗi đoạn, hỏi: đoạn này có nói điều gì
+   chỉ tài liệu này mới nói được không (tên, số, ngày, việc cụ thể)? Câu thay tên dự án khác vào vẫn đúng là câu rỗng (A9).
+4. Báo cáo, đồ án hay tài liệu kể kết quả của một dự án: rà soát thêm theo nhóm R, dù viết mới hay sửa bản có sẵn, dù có mẫu của nơi nhận hay không.
+5. Sửa. Giữ nguyên nghĩa và số liệu, không thêm thông tin không có trong bản gốc. Câu đã ổn thì để nguyên.
+6. Nếu kết quả là tệp Word (.docx): dùng thêm skill docx-layout. Máy quét của skill đó chạy luôn `check.py` trên chữ của tệp.
+
+## A. Nội dung
+
+A1. Không thổi phồng ý nghĩa. Nói sự việc, bỏ lời đánh giá tầm quan trọng.
+Cấm: "đóng vai trò quan trọng/then chốt/cốt lõi", "là minh chứng cho", "đánh dấu bước ngoặt", "mở ra kỷ nguyên", "để lại dấu ấn", "phản ánh xu hướng", "góp phần vào", "tạo tiền đề cho", "khẳng định vị thế", "ngày càng phát triển", "trong bối cảnh ... ngày nay".
+
+A2. Không gắn đuôi phân tích hời hợt vào cuối câu.
+Cấm: "..., qua đó cho thấy", "..., từ đó góp phần", "..., nhằm nâng cao", "..., giúp tăng cường", "..., thể hiện sự", "..., mang lại giá trị".
+Nếu hệ quả có thật thì viết một câu riêng có số liệu hoặc ví dụ.
+
+A3. Không quy chiếu mơ hồ. "Các chuyên gia cho rằng", "nhiều nghiên cứu chỉ ra", "được đánh giá cao", "giới quan sát", "một số ý kiến". Nêu tên nguồn hoặc bỏ câu. Không gọi một nguồn là "nhiều nguồn".
+
+A4. Không nói mơ hồ về liên hệ. "Gắn liền với", "liên quan đến", "có mối liên hệ với" khi lẽ ra phải nói rõ vai trò: ai làm gì.
+
+A5. Không khoe độ phủ nguồn hay sự hiện diện. "Được nhiều báo chí đưa tin", "được liệt kê trong cơ sở dữ liệu", "có sự hiện diện mạnh mẽ trên mạng xã hội".
+
+A6. Không kết theo khuôn "thách thức và triển vọng". Cấm "Mặc dù còn một số thách thức..., với ... hứa hẹn", "Bất chấp những khó khăn". Hạn chế thì nêu cụ thể: cái gì chưa làm, vì sao, cần làm gì.
+
+A7. Không tóm tắt lặp lại. Cấm mở đoạn bằng "Tóm lại", "Nhìn chung", "Có thể nói", "Như vậy có thể thấy" để nhắc lại điều vừa viết. Không thêm mục "Kết luận" cho một phần ngắn. Không viết đoạn giới thiệu ngay dưới tiêu đề chương, mục, tiểu mục để kể trước phần đó sẽ viết gì ("Chương này trình bày…", "Phần này đặc tả…", "Hình 3.12 và Hình 3.13 là hai sơ đồ…"); sau tiêu đề đi thẳng vào mục con đầu tiên hoặc nội dung. Không thay đoạn đó bằng một câu dẫn ngắn hơn hay một danh sách đề mục. Tiểu kết không mở bằng "Chương 1 đã trình bày…" và không kết bằng câu giới thiệu chương sau ("Chương 2 trình bày…"): giữ kết quả, quyết định, hạn chế. Câu đầu mục có thông tin riêng (nguồn, phạm vi, phiên bản, số lượng) thì giữ: đừng bỏ chỉ vì vị trí. Phần Mở đầu và Kết luận của đồ án vẫn giữ. Máy quét báo ba dạng trên (A7); sửa báo cáo có sẵn thì đọc phần ngay sau từng tiêu đề và câu cuối trước khi sang chương. Hai đoạn giống hệt nhau trong một bài thường là dán trùng: máy quét báo đoạn từ 40 ký tự lặp nguyên văn, và câu từ 4 từ lặp ở ngay đoạn sau. Trong tệp Word, hai ô bảng khác nhau cùng chữ (hai ca kiểm thử cùng kết quả mong đợi) không bị coi là dán trùng. Ý lặp mà chữ khác (chương 3 kể lại chương 2) thì phải đọc mới thấy; giữ lại khi đó là phần tóm tắt có chủ ý, như mở đầu chương nhắc kết quả chương trước trong một câu.
+
+A8. Không giọng quảng cáo. Cấm: "nổi bật", "vượt trội", "hàng đầu", "đột phá", "toàn diện", "liền mạch", "mạnh mẽ", "tối ưu" (khi không đo), "đa dạng", "phong phú", "sôi động", "tuyệt vời", "nằm giữa lòng", "cam kết mang đến".
+
+A9. Không viết câu ai cũng viết được. "Hệ thống giúp nâng cao hiệu quả quản lý", "giao diện thân thiện, dễ sử dụng", "đáp ứng nhu cầu thực tế" đúng với mọi đồ án nên không nói gì. Thay bằng việc cụ thể và số đo: "giám thị tạm dừng 30 thí sinh bằng một lần bấm", "200 thí sinh nộp bài không lỗi". Câu chỉ giải thích điều hiển nhiên ("lưu bài tự động rất quan trọng vì giúp không mất bài") thì cắt; bản nháp do máy viết thường bỏ được khá nhiều câu loại này mà không mất ý. Máy quét báo vài cụm hay gặp ("đáp ứng nhu cầu thực tế", "giao diện thân thiện, dễ sử dụng", "nâng cao hiệu quả quản lý"). Câu có số đo hay ví dụ cụ thể đi kèm thì giữ; không có thì thay bằng chi tiết thật hoặc bỏ, không bịa ví dụ để câu nghe tự nhiên.
+
+## B. Từ ngữ và ngữ pháp
+
+B1. Tránh từ vựng AI. Một từ lẻ chưa phải lỗi, cụm nhiều từ dày đặc mới là dấu hiệu mạnh. Chỉ dùng khi đúng nghĩa đen.
+"Bên cạnh đó"/"Ngoài ra"/"Đặc biệt" mở câu liên tiếp, "đáng chú ý", "nhấn mạnh", "làm nổi bật", "bức tranh", "hành trình", "hành trang", "không ngừng", "chiều sâu", "đa chiều", "thúc đẩy", "tận dụng", "nâng tầm", "trao quyền", "khai phá", "tầm nhìn".
+Mở câu bằng "Hơn nữa", "Thêm vào đó", "Mặt khác" liên tiếp trong một đoạn cũng là dấu hiệu.
+
+B2. Dùng "là" và "có". Không thay bằng "đóng vai trò là", "được xem như", "đóng vai trò như", "sở hữu", "tự hào có", "mang đến". "Redis là bộ nhớ đệm của hệ thống" thay cho "Redis đóng vai trò như bộ nhớ đệm của hệ thống".
+
+B3. Không song song phủ định. Cấm "không chỉ... mà còn", "không phải X mà là Y", "không ..., không ..., chỉ có ...", "Y thay vì X" dùng để nhấn mạnh. Chỉ được dùng "X chứ không Y" khi người đọc thật sự có thể hiểu nhầm thành Y.
+
+B4. Không ép bộ ba. Liệt kê đúng số ý có thật. Không chuỗi ba tính từ hay ba cụm ngắn cho tròn câu.
+
+B5. Không đổi từ đồng nghĩa liên tục để gọi cùng một đối tượng. Đã gọi là "hệ thống" thì giữ "hệ thống", đừng luân phiên "nền tảng", "giải pháp", "ứng dụng". Thuật ngữ và chữ viết tắt cũng giữ một cách viết trong cả bài; một từ chỉ gọi một cấp (đã gọi Reading and Writing là “phần thi” thì không gọi part là “phần”), thuật ngữ giữ nguyên tiếng Anh (“part”) thì giải thích một lần ở lần xuất hiện đầu tiên, kể cả khi lần đó nằm ở chương đầu; chữ viết tắt giải thích ở lần đầu ("cơ sở dữ liệu (CSDL)"), trừ khi người đọc chắc chắn đã biết (API, HTTP). Máy quét báo tên công nghệ viết hoa nhiều kiểu trong cùng bài ("PostgreSQL" và "PostgreSQl"); sửa về cách viết chính thức của tên đó, không theo cách xuất hiện nhiều hơn.
+
+B6. Nhịp câu tự nhiên. Trộn câu dài và ngắn theo ý; đoạn dài ngắn khác nhau theo lượng ý, không đoạn nào cũng 3–4 câu. Câu dài bằng nhau suốt một đoạn là dấu hiệu cần xem lại: máy quét báo đoạn từ 5 câu có độ lệch độ dài dưới 25 % độ dài trung bình. Ngưỡng 25 % là mặc định của skill, chọn để ít báo nhầm văn người viết, không phải kết quả nghiên cứu. Không mở ba câu liền nhau bằng cùng một từ, không kết mỗi đoạn bằng một câu đúc kết, không câu khẩu hiệu cụt lủn.
+
+B7. Ưu tiên từ thường: "viết" hơn "chấp bút", "dùng" hơn "tận dụng", "thử" hơn "nỗ lực", "chuyển" hơn "di dời", "mất" hơn "qua đời" (trừ khi văn cảnh cần trang trọng). Được nói khẳng định cụ thể ("là hệ thống duy nhất", "lần đầu tiên") khi đúng, và được dùng "khá", "có lẽ", "thường" khi thật sự không chắc.
+
+B8. Không câu khởi động, câu tự khen, câu hỏi tự trả lời. "Vấn đề là...", "Điều đáng nói là...", "Hãy cùng tìm hiểu...", "Và đó chính là điều quan trọng.", "Kết quả? ...", "Dù bạn là X hay Y...", "Nhanh. Gọn. Rẻ." (mảnh câu ghép cho kịch tính), "bớt X, thêm Y". Bắt đầu ngay ở câu có thông tin; câu có ý thì để ý tự nói.
+
+B9. Tiếng Việt: không Hán Việt hóa và Tây hóa câu. "Một cách hiệu quả/toàn diện/nhanh chóng" thường bỏ được hoặc thay bằng con số; "tối ưu hóa" (khi không đo) thành "làm nhanh hơn", "giảm"; "mang lại nhiều giá trị tinh thần", "bài học quý báu" thì nói ra cụ thể. Câu nhiều mệnh đề phụ nối bằng "đồng thời", "trong khi đó", "bên cạnh đó" thì tách ra. Báo cáo không gọi người đọc là "bạn"; người viết tự xưng (tôi, em, nhóm, chúng em) theo mẫu hay quy định của trường, và giữ một cách xưng trong cả bài. Viết hoa đúng tên riêng tiếng Việt ("Tết Nguyên đán").
+
+B10. Không khoảng ước lượng giả. "Mất 5–10 phút", "tăng 20–30 %" khi đã có số đo thật thì ghi số đo ("mất 7 phút ở lần chạy ngày 22/10"). Khoảng chỉ dùng khi đúng là có biên (thời lượng theo quy định, kết quả của nhiều lần đo) và ghi luôn biên đó từ đâu ra: “5–10 phút qua 12 lần chạy, nhật ký ngày 22/10”. Khoảng không rõ xuất xứ thì hỏi người viết lấy số đo, không tự thu về một số.
+
+## C. Dấu câu và trình bày
+
+C1. Không dùng dấu gạch ngang dài (—) để chèn hay nối ý. Thay bằng dấu phẩy, ngoặc đơn, dấu hai chấm, chấm phẩy hoặc tách câu. Gạch nối ngắn (–) trong khoảng số ("tr. 3–4") và cặp thuật ngữ ("đối tượng – quan hệ") vẫn dùng bình thường.
+Lưu ý: bỏ dấu gạch dài chưa đủ. Dùng cả chấm phẩy, ngoặc đơn, dấu hai chấm khi đúng chức năng; đoạn chỉ có dấu phẩy và dấu chấm thường đọc đơn điệu. Không dựa vào dấu câu để đoán ai viết văn bản. (The Economist, 2026, qua tóm tắt của hrih.si, nhận xét văn chatbot ít dấu chấm phẩy và ngoặc đơn hơn văn người.)
+
+C2. Ngoặc kép theo quy ước sẵn có của tài liệu. Trong mã nguồn và lệnh thì dùng ngoặc thẳng (" '). Trong tài liệu Word thì dùng ngoặc cong “ ” và ’, vì Word tự đổi khi người gõ; ngoặc thẳng trong .docx cho thấy chữ được dán từ nơi khác (hàm `smart_quotes` của skill docx-layout). Không trộn hai kiểu trong một văn bản.
+
+C3. Tiêu đề viết hoa kiểu câu: "Thiết kế cơ sở dữ liệu", không "Thiết Kế Cơ Sở Dữ Liệu".
+
+C4. Không in đậm rải rác trong văn xuôi.
+
+C5. Trong văn xuôi không dùng danh sách gạch đầu dòng có nhãn in đậm kiểu "**Hiệu năng:** ...". Viết thành đoạn, hoặc dùng bảng khi dữ liệu thật sự có dạng bảng. Danh sách chỉ dùng cho các mục thật sự song song (các bước, các mục tiêu đã đánh số trong đề cương): không đặt danh sách sau mọi tiêu đề, không phải lúc nào cũng 3–5 mục dài bằng nhau, và không thay đoạn văn bằng chuỗi danh sách nối nhau.
+
+C6. Không emoji ở đầu tiêu đề hay mục danh sách.
+
+C7. Đúng định dạng của nơi nhận: không Markdown (`**`, `#`, `---`, ``` ``` ```) trong văn bản dán vào Word. Không dùng nhiều tiêu đề cấp 1.
+
+C8. Không ký tự ẩn: dấu cách độ rộng 0 (U+200B, U+200C, U+200D), dấu gạch mềm (U+00AD), BOM (U+FEFF) trong chữ. Máy kiểm tra văn AI coi chúng là dấu hiệu văn máy. Muốn đường dẫn dài xuống dòng ở "/" thì chèn ngắt dòng thật tại chỗ cần, không rải ký tự ẩn. Dấu cách không ngắt (U+00A0, Ctrl+Shift+Space trong Word) thì được dùng, ví dụ trong "[12, tr. 13]".
+
+C9. Khoảng trắng: không cách trước dấu phẩy, chấm phẩy, hai chấm, chấm than, chấm hỏi; không để hai dấu cách liền nhau giữa chữ. Máy quét bắt cả hai, trừ trong khối mã.
+
+## D. Lời chatbot lọt vào văn bản
+
+D1. Không câu giao tiếp với người dùng: "Chắc chắn rồi!", "Dưới đây là...", "Hy vọng điều này hữu ích", "Bạn có muốn...", "Hãy cho tôi biết", "Bạn hoàn toàn đúng!", "Trước khi nộp, hãy kiểm tra...".
+
+D2. Không rào đón về nguồn: "thông tin cụ thể còn hạn chế", "chưa được công bố rộng rãi", "dựa trên thông tin hiện có", "cần lưu ý rằng", "điều quan trọng là", "... nên được hiểu là ... thay vì ...", "tự nó không chứng minh ...", "không nên nhầm lẫn với". Từ giữa 2026 chatbot hay thêm "khung sửa sai": "X nên được hiểu là truyền thống thay vì sự thật", "điều này không đủ để khẳng định...", "nên phân biệt với...". Không có nguồn thì không viết câu đó; có nguồn thì nói điều nguồn nói.
+D2 không áp dụng cho giới hạn có căn cứ của chính kết quả. “Mới đo trên 3 máy nên chưa suy rộng cho cả phòng thi” là thông tin người đọc cần, giữ lại. Chỉ cắt lời rào không nêu được giới hạn cụ thể nào.
+
+D3. Không để lại chỗ trống mẫu hay chữ hướng dẫn của mẫu trường: "<Họ và tên sinh viên>", "[Điền tên]", "(nếu có)", "2026-XX-XX", "INSERT_SOURCE_URL", "example.com/source1".
+
+D4. Không nhắc mốc dữ liệu huấn luyện, không "với tư cách là một mô hình AI", không câu bị cắt ngang ở cuối.
+
+D5. Khi tóm tắt việc đã làm hay đã sửa (phần kết quả, nhật ký công việc, lời giao bản sửa), nói cụ thể đã làm gì. Không viết "tinh chỉnh để đảm bảo rõ ràng, mạch lạc, tuân thủ chuẩn".
+
+## E. Trích dẫn
+
+E1. Chỉ trích nguồn có thật và đã kiểm. Sách có số trang. DOI, ISBN phải đúng. Bỏ `utm_source=` khỏi URL. Không gán cho nguồn một nhận định mà nguồn không nói.
+
+E2. Không bịa bất cứ thông tin nào. Mỗi số liệu, ngày tháng, tên, định nghĩa, quy định hay nhận định không phải hiểu biết phổ thông phải có nguồn được trích ngay tại câu đó (theo kiểu trích dẫn của tài liệu, ví dụ IEEE "[3, tr. 15]"). Kết quả của chính người viết (số đo, kiểm thử, ảnh chụp) thì nói rõ đo khi nào, ở đâu, bằng cách nào. Không tìm được nguồn thì không viết câu đó và báo người dùng là thiếu nguồn; không "làm tròn" bằng một nguồn gần giống, không suy ra số liệu nguồn không có.
+
+E3. Danh mục tài liệu tham khảo không ghi ngày truy cập (“truy cập 26/11/2026”, “Accessed: Nov. 26, 2026”): ghi tác giả, tên, nơi công bố, năm hoặc ngày ban hành và đường dẫn là đủ. Đây là quy ước của skill. Nơi nhận yêu cầu ghi ngày truy cập (mẫu của trường, kiểu trích dẫn bắt buộc) thì làm theo nơi nhận.
+
+E4. Số suy ra (tổng, hiệu, trung bình, phần trăm, số lần) phải tính lại từ số gốc trước khi viết. Giảm từ 10 % xuống 8 % là giảm 2 điểm phần trăm, tức 20 % so với ban đầu, không phải 50 % hay 2 %. 10 trong 20 sinh viên hoàn thành là 50 %, không phải 80 %. Máy quét chỉ bắt hai dạng câu: “từ X % xuống Y %, giảm Z % (hoặc Z điểm phần trăm)”, kiểm chiều tăng giảm và đơn vị của những số mà câu gọi là mức thay đổi; và “X trong Y …, đạt Z %”, “X/Y (Z %)”, “tức Z %”. Số của chỉ số khác trong cùng câu thì bỏ qua; tổng, trung bình, số trong bảng so với số trong đoạn phải tự tính lại.
+
+E5. Nguồn tiếng Việt. Khi nội dung phù hợp, ưu tiên tài liệu tiếng Việt và công trình của tác giả Việt Nam đã đăng ở nơi kiểm được (tạp chí của trường, hội nghị trong nước). Chỉ trích khi đã đọc phần hỗ trợ đúng câu đang viết. Không đoán quốc tịch tác giả từ tên. Tài liệu gốc của API, thư viện, tiêu chuẩn thì giữ nguồn gốc. Kết quả của nghiên cứu khác không dùng để chứng minh hiệu quả của đồ án.
+
+## R. Rà soát nội dung báo cáo
+
+Viết hoặc sửa xong, đọc lại ba lượt trước khi giao: biên tập viên (câu chữ, thuật ngữ, lời nhắn còn sót, đoạn lặp: R6, R7), giảng viên phản biện (mục tiêu, bằng chứng, lý do chọn, giới hạn, khả năng tái hiện: R1–R5) và người chế bản (ảnh, số tự động, liên kết, trang PDF: F10 của docx-layout). Mỗi lượt chỉ đóng một mục khi có kết quả kiểm tương ứng. Lúc thu thập đã ghi nguồn của từng thông tin thì dùng bản ghi đó; sửa bản có sẵn thì đối chiếu với dự án hoặc tài liệu người dùng đưa.
+
+R1. Trạng thái chức năng. Chức năng viết là đã làm phải thấy trong mã, commit hoặc kết quả chạy. Có trong kế hoạch mà không thấy trong mã thì ghi là dự kiến hoặc bỏ.
+
+R2. Số liệu. So từng số với nguồn đã ghi lúc đọc và đo. Tính lại số suy ra (E4). Số nhắc lại trong đoạn phải khớp số trong bảng, tổng và trung bình phải khớp các dòng. Tên công nghệ, trạng thái chức năng, mục tiêu và số liệu phải giống nhau giữa các chương. Hai nguồn ghi khác nhau thì không tự chọn một số cho xong: ghi cả hai cùng nguồn, thời điểm, cách đo, hoặc hỏi tác giả số nào đúng.
+
+Chỉ số đánh giá (HR@K, MRR, độ chính xác, giá trị p) phải khớp với định nghĩa ghi trong bài: công thức, độ dài danh sách K, mẫu số, lượt không trúng tính thế nào. Kiểm giới hạn toán học từ chính bảng kết quả. Ví dụ bảng chỉ cho số lượt trúng tích lũy trong top 1, 3, 5, 8: MRR@8 lớn nhất có thể có được khi mỗi lượt trúng ở top 1 tính 1, mỗi lượt mới trúng giữa hai mốc tính như nằm ở hạng tốt nhất của khoảng đó (từ top 1 tới top 3 là hạng 2, tính 1/2), cộng lại rồi chia cho số lượt. MRR trong bài lớn hơn cận này thì hoặc công thức trong bài sai, hoặc số được tính trên phạm vi khác (toàn danh sách chứ không chỉ 8 vị trí đầu): đối chiếu dữ liệu thứ hạng gốc, không lấy cận trên thay cho kết quả đo và không sửa số cho lọt. Phép kiểm định ghi rõ giả thuyết, cái được hoán vị hay lấy mẫu lại, số lần lặp, cách tính p; nhiều lượt thử của cùng một người thì nói đơn vị lấy mẫu là lượt hay người. Mỗi số đo ghi đúng điểm bắt đầu và điểm kết thúc mà mã đo dùng: đọc mã đo trước khi viết nhãn bảng, vì “máy khách nhận tín hiệu” khác “màn hình đổi”, và “công cụ không ghi nhận phản hồi 5xx” khác “máy chủ không có lỗi nào”. Một hàng bảng chỉ chứa một đại lượng (không trộn trung vị của lượt này với cực đại của lượt kia). Phân vị 99 không phải giá trị lớn nhất: “mọi lượt đều dưới 0,2 giây” chỉ viết được khi có giá trị lớn nhất từ dữ liệu đo. Những từ khái quát như “vẫn như cũ”, “đều”, “tối đa”, “không đổi” phải khớp đúng hàng, cột, nhóm thử và đại lượng trong bảng (12 676 và 12 654 yêu cầu là khác nhau). Kết luận về công suất chỉ trong điều kiện đã thử: một máy xách tay chạy cả công cụ tạo tải trong 3 phút chưa nói được gì về máy chủ thật. Sửa một nhận định ở phần phân tích thì tìm lại nó ở Tóm tắt, tiểu kết, bảng đối chiếu mục tiêu và Kết luận. Công thức lý thuyết khác cấu hình chạy thật (ví dụ IDF có làm trơn) thì mô tả cái đã chạy. Thử bằng trình duyệt hay kịch bản mô phỏng thì nói rõ là mô phỏng, không viết “nhiều người dùng thao tác thật”; số người mô phỏng khác số người trực tiếp tham gia. Nhận xét kết quả nêu số cụ thể (“cả hai lần đạt 17/17; thời gian tạm dừng cả phòng tăng từ 224 ms lên 420 ms”) thay cho “một số số đo lệch”, và hai lần quan sát chưa đủ để quy nguyên nhân. Thiếu mã hay dữ liệu để kiểm thì không tự điền thông số: đưa thành câu hỏi cho tác giả (R4).
+
+R3. Mục tiêu và kết luận. Lập bảng mục tiêu, kết quả, bằng chứng. Mục tiêu chưa có bằng chứng thì kết luận ghi là chưa đánh giá, không viết đã đạt.
+
+R4. Lý do thiết kế. Với mỗi lựa chọn kỹ thuật chính, hỏi vì sao chọn, đã thử thế nào, kết quả đúng trong điều kiện nào. Dự án không trả lời được thì không tự đặt lý do, không dựng phương án đã loại hay trải nghiệm của tác giả: để trống có đánh dấu và đưa thành câu hỏi khi giao.
+
+Câu hỏi ở R4 không hỏi giữa chừng. Chúng nằm trong câu trả lời cuối, để người dùng trả lời một lần cho cả tài liệu. Tác giả đã trả lời là không nhớ hoặc không có dữ liệu thì không hỏi lại: ghi điều đó thành giới hạn trong tài liệu và nêu trong lời giao.
+
+R5. Bản nháp. Còn chỗ chờ tác giả ở chương chính (số đo hay lý do thiết kế chưa hỏi được, hoặc đã hỏi mà chưa có câu trả lời) thì câu trả lời khi giao gọi tệp là bản nháp và liệt kê các chỗ đó, không nói tệp đã sẵn sàng nộp. Điều tác giả đã xác nhận là không có (chưa từng đo, không nhớ lý do) không còn là chỗ chờ: tài liệu ghi nó thành giới hạn, mục tiêu liên quan ghi là chưa đánh giá theo R3. Hết là bản nháp chưa có nghĩa là nộp được: đề cương hay mẫu của nơi nhận bắt buộc một mục mà tài liệu ghi là chưa đánh giá (ví dụ đo tải) thì lời giao nói rõ yêu cầu nào chưa đáp ứng. Agent không tự nhận tài liệu đủ điều kiện nộp; chỉ liệt kê những yêu cầu đã đối chiếu và kết quả.
+
+R6. Hiệu đính. Đọc từng câu như người sửa bài: lỗi chính tả và gõ nhầm ("đăng nhặp"), dấu thanh đặt sai, từ lặp thừa, câu thiếu chủ thể hành động, dấu câu. Máy quét không có từ điển nên không thay được bước này. Giữ nguyên tên riêng, mã nguồn, tên gói phần mềm (`MySql.EntityFrameworkCore`), nhãn giao diện đúng như trên màn hình (*Audio is Playing*), thuật ngữ đúng ngữ cảnh; hai từ giống nhau có vai trò khác nhau ("người dùng dùng tài khoản") thì viết lại câu chứ không xóa máy móc. Mức chắc chắn của câu đúng với bằng chứng: chưa đo thì không viết "đã chứng minh". Sửa xong thì đọc lại cả câu trong đoạn của nó, không chỉ cụm vừa thay, và chạy lại máy quét. Gặp một lỗi diễn đạt thì tìm cả những cách viết tương tự ở thân bài, ô bảng, chú thích, tóm tắt và phụ lục (ví dụ tìm “máy đã tắt”, “tự nộp”, “khi hết giờ” khi một câu lẫn chủ thể). Đối chiếu ai làm thao tác, cái gì chịu tác động và vào lúc nào. Không thay đồng loạt: chỉ tiêu ở bảng yêu cầu, số đo ở bảng kết quả và câu nhận xét có mục đích khác nhau, mỗi chỗ viết theo vai trò của nó và không chép lại số đo của chỗ kia.
+
+R7. Giọng tác giả. Viết như người làm ra hệ thống, không kể lại việc agent đã đọc mã: “Máy chủ Node.js tính các gợi ý hiển thị trên website” thay cho “Theo mã nguồn hiện tại, hàm X trong tệp Y cho thấy...”. Giữ tên hàm, đường dẫn, phiên bản, câu lệnh khi chúng giúp giải thích một quyết định hay tái hiện một phép đo; bỏ phần liệt kê trùng với bảng. Không biến suy đoán của agent thành trải nghiệm của tác giả (R4). Những thứ thuộc lời giao, không thuộc tài liệu: lời nhắn cho tác giả (“Chờ tác giả bổ sung”, máy quét báo D3), nguồn gốc ảnh (“ảnh chụp từ bản báo cáo trước”), giờ chạy lệnh, thao tác xử lý tệp. Tên bảng, hình nói nội dung (“Kết quả kiểm thử tự động”); thời điểm đo ghi ở đoạn mô tả khi người đọc cần đối chiếu. Hai lần đo thì đặt tên theo thứ tự thời gian (“lần đánh giá thứ nhất”). Ảnh cũ không còn đúng phiên bản thì chụp lại; buộc dùng thì ghi một lần phạm vi minh họa. Không chen dẫn chiếu nội bộ trong ngoặc vào câu: “(mục 3.5.2)”, “(Hình 4.5)”, “(Bảng 4.6)”, kể cả ngoặc hỗn hợp “(tính lũy đẳng, mục 2.2.1)” và trong ô bảng; máy quét báo R7. Hình hay bảng đặt ngay sau đoạn giải thích và có chú thích rõ thì bỏ lời nhắc; nội dung kỹ thuật trong ngoặc hỗn hợp thì viết thành câu (“Gửi lại cùng một yêu cầu không tạo thêm bản ghi. Đây là tính lũy đẳng.”). Chỉ dẫn còn cần thì viết thành câu nói rõ quan hệ: “Mục 3.5.5 trình bày cách chọn trọng số.”, “Bảng 4.3 cho biết số kiểm thử qua từng đợt, còn Bảng 4.2 là kết quả của đợt cuối.” Đổi đồng loạt sang “Hình … cho thấy” vẫn biến đoạn văn thành danh sách ảnh: viết theo việc người dùng làm, gộp các hình cùng mục đích. Không xóa ngoặc hàng loạt: giữ trích nguồn, đơn vị, ký hiệu. Tên bảng, hình có ngày tháng, kể cả ngày không năm như “08/12”, thì máy quét cũng báo R7; ngày đo nằm ở đoạn dẫn, tên nói nội dung (“Lỗi phát hiện trong lần thi thử đầu tiên”). Câu mở đầu bằng ngày (“Ngày 08/12, hệ thống được kiểm thử lại.”) hay chứa nhiều mốc ngày (“tính đến 08/12, sau ngày 25/11 và ngày 07/11”) kể theo nhật ký: máy đánh dấu để người biên tập xem, không tự xóa. Giữ ngày ở kế hoạch, hồ sơ kiểm thử, trích nguồn, chữ ký; trong lời kể, nói điều thay đổi và vì sao, gọi các lần thử theo thứ tự (“lần thi thử đầu”, “lượt tải thứ hai”) và đặt bảng ánh xạ lần thử với ngày, tệp kết quả một lần. Lần thử là chuỗi riêng của từng loại: không gọi lần thi thử thứ tư là lượt tải thứ tư. Sửa một báo cáo có sẵn thì đọc lại toàn bộ tên bảng, hình và đoạn dẫn, kể cả phần không nằm trong yêu cầu sửa, vì lỗi cũ hay nằm ở đó.
+
+## Không được làm quá tay
+
+- Đây là dấu hiệu, không phải bằng chứng. Văn bản đúng ngữ pháp, trang trọng hay dùng từ nối không tự động là văn AI.
+- Không thay máy móc mọi từ trong danh sách bằng từ đồng nghĩa: làm vậy chỉ giấu dấu hiệu chứ không sửa được câu rỗng.
+- Thuật ngữ chuyên ngành ("vai trò" trong phân quyền, "tối ưu" khi có số đo) giữ nguyên nếu đúng nghĩa.
+- Không cố "lừa" máy dò AI bằng lỗi chính tả, tiếng lóng, từ viết tắt kiểu "kô", "cx": tài liệu trang trọng cần đúng chính tả. Máy dò báo nhầm khá nhiều: Liang và cộng sự (Patterns, 2023) thấy bảy máy dò xếp nhầm trung bình 61 % bài luận TOEFL của người không bản ngữ vào loại văn AI. Thứ người chấm nhận ra là nội dung rỗng và khuôn sáo, nên sửa thứ đó.
+- Một dấu hiệu lẻ không chứng minh gì; nhiều dấu hiệu dồn trong một đoạn mới đáng sửa.
+
+## Nguồn (đọc ngày 26/11/2026)
+
+Wikipedia "Signs of AI writing" (bản tháng 10/2026, oldid 1387897756); hrih.si "Signs of AI writing, and how to fix each one" (tổng hợp số liệu của Pew, Reinhart và cộng sự, Kobak và cộng sự, Liang và cộng sự); chín dấu hiệu của Ruben Hassid (13/8/2026, qua ghi chú của Nicolas Deville); findskill.ai "10 dấu hiệu mùi AI" tiếng Việt; The Economist 2026 (qua tóm tắt của hrih.si).
