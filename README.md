@@ -237,7 +237,7 @@ Tải `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` ở tr
 3. Ở mục "Update scope", dùng phím mũi tên chọn phạm vi toàn máy (global), không nhấn Enter ngay ở "Project". Chọn Project khi đứng ở thư mục người dùng thì lệnh báo "No project skills to update" và không cập nhật gì. Nếu trước đây cài vào một dự án (không có `-g`), `cd` vào thư mục dự án đó rồi mới chạy và giữ Project.
 4. Khởi động lại Codex.
 
-Vẫn không được thì cài đè bằng lệnh cài ban đầu: `npx skills add trhlow/human-docs -g -a codex`. Không dùng được `npx` thì tải `humanize-writing.zip` và `docx-layout.zip` ở trang [Releases](https://github.com/trhlow/human-docs/releases/latest), giải nén đè lên hai thư mục cùng tên trong `%USERPROFILE%\.agents\skills\`, giữ hai thư mục nằm cạnh nhau.
+Vẫn không được thì cài đè bằng lệnh cài ban đầu: `npx skills add trhlow/human-docs -g -a codex`. Không dùng được `npx` thì tải `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` ở trang [Releases](https://github.com/trhlow/human-docs/releases/latest), giải nén đè lên ba thư mục cùng tên trong `%USERPROFILE%\.agents\skills\`, giữ ba thư mục nằm cạnh nhau.
 
 Kiểm tra đã lên bản mới: mở `%USERPROFILE%\.agents\skills\humanize-writing\SKILL.md`, tìm mục "R7. Giọng tác giả".
 
