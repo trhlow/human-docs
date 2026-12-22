@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "human-docs",
-      "description": "Two skills: humanize-writing (report prose and review, Vietnamese) and docx-layout (Word layout for reports, with a checker).",
+      "description": "Three skills: humanize-writing (report prose, Vietnamese), docx-layout (Word layout for reports, with a checker) and academic-thesis (review, source and consistency checks, defense preparation).",
       "source": "./",
       "category": "productivity"
     }

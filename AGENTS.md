@@ -17,10 +17,11 @@ Skill trong repo này được người khác cài và dùng để soạn đồ 
 ```
 skills/humanize-writing/   SKILL.md, scripts/check.py
 skills/docx-layout/        SKILL.md, references/, scripts/word_style.py, scripts/check_docx.py
+skills/academic-thesis/    SKILL.md, references/ (không có script)
 .claude-plugin/            marketplace.json, plugin.json (Claude Code; các agent khác cài qua npx skills)
 ```
 
-Hai skill phải nằm cạnh nhau: `check_docx.py` tìm `check.py` ở `../../humanize-writing/scripts`. Đường dẫn trong SKILL.md tính từ thư mục chứa SKILL.md, không ghi `~/.claude/...`. Frontmatter của SKILL.md phải là YAML hợp lệ (không để `: ` trong `description` không có ngoặc), vì nhiều agent đọc YAML chặt hơn Claude Code.
+Ba skill phải nằm cạnh nhau: `check_docx.py` tìm `check.py` ở `../../humanize-writing/scripts`, còn academic-thesis dẫn tới quy tắc của hai skill kia chứ không chép lại. Đường dẫn trong SKILL.md tính từ thư mục chứa SKILL.md, không ghi `~/.claude/...`. Frontmatter của SKILL.md phải là YAML hợp lệ (không để `: ` trong `description` không có ngoặc), vì nhiều agent đọc YAML chặt hơn Claude Code.
 
 ## Kiểm tra trước khi commit
 
@@ -37,4 +38,4 @@ Thay đổi về trình bày (`word_style.py`, bộ định dạng) còn phải 
 ## Phát hành
 
 1. Sửa nội dung trong `skills/` thì tăng `version` trong `.claude-plugin/plugin.json`. Claude Code lưu plugin theo số phiên bản, giữ số cũ thì người đã cài không nhận được bản mới. Chỉ sửa README hay tệp ngoài `skills/` thì không cần.
-2. Commit, push, rồi tạo release có tag `vX.Y.Z`. Ghi chú phát hành nói sửa gì, vì sao, đã kiểm thế nào; đính kèm `humanize-writing.zip` và `docx-layout.zip` (mỗi tệp chứa một thư mục skill, chỉ gồm tệp đã commit).
+2. Commit, push, rồi tạo release có tag `vX.Y.Z`. Ghi chú phát hành nói sửa gì, vì sao, đã kiểm thế nào; đính kèm `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` (mỗi tệp chứa một thư mục skill, chỉ gồm tệp đã commit).

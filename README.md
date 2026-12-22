@@ -21,7 +21,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-2.11.7-blue" alt="Phiên bản 2.11.7">
+    <img src="https://img.shields.io/badge/version-2.12.0-blue" alt="Phiên bản 2.12.0">
     <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3">
     <a href="https://github.com/trhlow/human-docs/actions/workflows/test.yml"><img src="https://github.com/trhlow/human-docs/actions/workflows/test.yml/badge.svg" alt="Kiểm thử trên GitHub Actions"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="Giấy phép MIT"></a>
@@ -52,7 +52,7 @@
 
 ## Giới thiệu
 
-Nhờ agent viết một chương đồ án hay một báo cáo thực tập, bạn thường nhận về văn có giọng chatbot ("không chỉ... mà còn", "mạnh mẽ", "đóng vai trò quan trọng") và tệp Word phải sửa tay: chữ màu, tiêu đề gõ số bằng tay, lề sai quy định, bảng có ô xuống dòng còn một chữ. human-docs gồm hai skill xử lý hai việc đó, mỗi skill kèm một máy quét để agent tự kiểm trước khi giao.
+Nhờ agent viết một chương đồ án hay một báo cáo thực tập, bạn thường nhận về văn có giọng chatbot ("không chỉ... mà còn", "mạnh mẽ", "đóng vai trò quan trọng") và tệp Word phải sửa tay: chữ màu, tiêu đề gõ số bằng tay, lề sai quy định, bảng có ô xuống dòng còn một chữ. human-docs có hai skill xử lý hai việc đó, mỗi skill kèm một máy quét để agent tự kiểm trước khi giao. Skill thứ ba, academic-thesis, phản biện báo cáo đã viết và chuẩn bị buổi bảo vệ.
 
 human-docs giúp:
 
@@ -104,6 +104,14 @@ Mã trong ngoặc vuông là số quy tắc trong `SKILL.md`, agent tra quy tắ
 - Thông số của `thesis` chọn từ khảo sát quy định trình bày của 22 trường (26/11/2026): một lựa chọn vào bộ định dạng khi chiếm từ 80 % số văn bản có nêu nó.
 - `scripts/word_style.py` dựng tệp: `setup`, `table`, `picture`, `paragraph`, `references`, `toc`, `bullets`, `steps`, `code`, `metadata`, `smart_quotes`. Số chú thích, trích dẫn “[1]” và tham chiếu “Bảng 1.2” là trường của Word: thêm, bớt bảng hay nguồn rồi cập nhật trường thì số tự đổi, bấm vào thì tới đúng chỗ.
 - `scripts/check_docx.py` tìm chữ màu (và chữ mất màu của mẫu), tiêu đề gõ số tay hay có đường kẻ, chú thích và trích dẫn gõ số tay, liên kết trỏ tới dấu trang không có, ảnh cắt bằng Word, ô bảng xuống dòng còn một chữ, chữ lỗi trường Word, tham chiếu tới bảng, hình, tài liệu không có, số chú thích trùng; dựng trên mẫu của trường thì thêm `--template mau.docx` để so style, khổ giấy và lề với mẫu thay cho mặc định; nếu `humanize-writing` nằm cạnh thì quét luôn văn phong của chữ trong tệp.
+
+### academic-thesis: kiểm chứng và bảo vệ
+
+- Phản biện: mỗi phát hiện có mức độ, trang, nguyên văn và bằng chứng; chỉ nhận xét, không tự sửa tệp. Kiểm tra lại thì đi theo danh sách cũ và có điều kiện để đề nghị chốt.
+- Kiểm trích dẫn bằng cách mở tài liệu gốc; nguồn không mở được thì ghi là chưa kiểm chứng.
+- Đối chiếu đề cương, báo cáo, mã nguồn, slide, video và README.
+- Dự đoán câu hỏi của hội đồng, luyện trả lời từng câu một, kiểm slide và demo.
+- Mẫu ghi chép cho mỗi lần thử nghiệm, để có sẵn số liệu khi viết báo cáo.
 
 <p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
 
@@ -162,7 +170,7 @@ Mỗi công cụ cài riêng. Dùng nhiều công cụ thì cài cho từng cái
    /plugin install human-docs@human-docs
    ```
 
-Từ terminal thì dùng `claude plugin marketplace add trhlow/human-docs` và `claude plugin install human-docs@human-docs`. Hai skill có tên `/human-docs:humanize-writing` và `/human-docs:docx-layout`; Claude cũng tự gọi khi việc đang làm khớp mô tả.
+Từ terminal thì dùng `claude plugin marketplace add trhlow/human-docs` và `claude plugin install human-docs@human-docs`. Ba skill có tên `/human-docs:humanize-writing`, `/human-docs:docx-layout` và `/human-docs:academic-thesis`; Claude cũng tự gọi khi việc đang làm khớp mô tả.
 
 ### Codex
 
@@ -172,7 +180,7 @@ Cài bằng CLI [skills](https://github.com/vercel-labs/skills) (cần Node.js 2
 npx skills add trhlow/human-docs -g -a codex
 ```
 
-Trong Codex, gọi skill bằng `$humanize-writing` hoặc `$docx-layout`, hoặc chỉ cần mô tả việc cần làm. Cách gõ `/human-docs:humanize-writing` là của Claude Code.
+Trong Codex, gọi skill bằng `$humanize-writing`, `$docx-layout` hoặc `$academic-thesis`, hoặc chỉ cần mô tả việc cần làm. Cách gõ `/human-docs:humanize-writing` là của Claude Code.
 
 ### Cursor, Gemini CLI, GitHub Copilot, OpenCode, Antigravity
 
@@ -184,11 +192,11 @@ Lệnh hỏi chọn agent. Muốn chỉ định thì thêm `-a cursor`, `-a gemi
 
 ### Chép tay
 
-Chép hai thư mục trong `skills/` vào thư mục skill của agent, ví dụ `~/.claude/skills/` cho Claude Code, `~/.agents/skills/` cho Codex. Giữ hai thư mục nằm cạnh nhau để `check_docx.py` tìm được `check.py`.
+Chép ba thư mục trong `skills/` vào thư mục skill của agent, ví dụ `~/.claude/skills/` cho Claude Code, `~/.agents/skills/` cho Codex. Giữ ba thư mục nằm cạnh nhau: `check_docx.py` cần tìm được `check.py`, và `academic-thesis` dẫn tới quy tắc của hai skill kia.
 
 ### claude.ai
 
-Tải `humanize-writing.zip` và `docx-layout.zip` ở trang [Releases](https://github.com/trhlow/human-docs/releases/latest) rồi đưa lên phần Skills của claude.ai. Script chỉ chạy được khi bật chức năng chạy mã.
+Tải `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` ở trang [Releases](https://github.com/trhlow/human-docs/releases/latest) rồi đưa lên phần Skills của claude.ai. Script chỉ chạy được khi bật chức năng chạy mã.
 
 <p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
 
@@ -262,7 +270,8 @@ claude plugin validate --strict .
 ├── .github/                 CI chạy selftest, mẫu issue "Đề xuất quy tắc"
 ├── skills/
 │   ├── humanize-writing/    SKILL.md, scripts/check.py
-│   └── docx-layout/         SKILL.md, references/, scripts/word_style.py, scripts/check_docx.py
+│   ├── docx-layout/         SKILL.md, references/, scripts/word_style.py, scripts/check_docx.py
+│   └── academic-thesis/     SKILL.md, references/
 ├── AGENTS.md                quy tắc cho người và agent sửa repo này
 └── LICENSE
 ```
@@ -275,6 +284,7 @@ claude plugin validate --strict .
 |---|---|
 | Quy tắc viết như người (A đến E) và nguồn | [skills/humanize-writing/SKILL.md](skills/humanize-writing/SKILL.md) |
 | Quy trình trình bày Word và quy tắc F | [skills/docx-layout/SKILL.md](skills/docx-layout/SKILL.md) |
+| Phản biện, kiểm chứng, chuẩn bị bảo vệ | [skills/academic-thesis/SKILL.md](skills/academic-thesis/SKILL.md) |
 | Thông số và nguồn của hai bộ định dạng | [skills/docx-layout/references/profiles.md](skills/docx-layout/references/profiles.md) |
 | Khảo sát quy định trình bày của 22 trường | [skills/docx-layout/references/survey.md](skills/docx-layout/references/survey.md) |
 | Thu thập nội dung cho tài liệu mới | [skills/docx-layout/references/gather.md](skills/docx-layout/references/gather.md) |
@@ -313,7 +323,7 @@ trhlow, GitHub [@trhlow](https://github.com/trhlow).
 
 ## English
 
-human-docs gives coding agents two skills for Vietnamese project reports: đồ án (course and graduation projects), khóa luận, internship and work reports. `humanize-writing` keeps the prose free of AI tells and checks the report against the project before delivery: features, numbers, goals and design reasons, with nothing invented. `docx-layout` lays out the Word file with python-docx, on the school's template when there is one, otherwise with the `thesis` or `report` profile. Both ship a checker script.
+human-docs gives coding agents three skills for Vietnamese project reports: đồ án (course and graduation projects), khóa luận, internship and work reports. `humanize-writing` keeps the prose free of AI tells and checks the report against the project before delivery: features, numbers, goals and design reasons, with nothing invented. `docx-layout` lays out the Word file with python-docx, on the school's template when there is one, otherwise with the `thesis` or `report` profile. Both ship a checker script. `academic-thesis` reviews a finished report against its code, results, sources, slides and video, and prepares the defense.
 
 Install in Claude Code with `/plugin marketplace add trhlow/human-docs`, then `/plugin install human-docs@human-docs`. In Codex, Cursor, Gemini CLI, GitHub Copilot and other agents, run `npx skills add trhlow/human-docs -g` (add `-a <agent>` to target one). It requires Python 3 and `python-docx`; `pymupdf` is optional. The skills cover Vietnamese reports only.
 

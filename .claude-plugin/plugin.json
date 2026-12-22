@@ -1,7 +1,7 @@
 {
   "name": "human-docs",
-  "version": "2.11.7",
-  "description": "Vietnamese project reports (đồ án, khóa luận, báo cáo thực tập): humanize-writing writes and reviews the prose without AI tells or invented facts; docx-layout lays out the Word file on the school template or a thesis/report profile. Both ship checker scripts.",
+  "version": "2.12.0",
+  "description": "Vietnamese project reports (đồ án, khóa luận, báo cáo thực tập): humanize-writing writes and reviews the prose without AI tells or invented facts; docx-layout lays out the Word file on the school template or a thesis/report profile. academic-thesis reviews the report against code, results, sources and slides, and prepares the defense.",
   "author": {
     "name": "trhlow",
     "url": "https://github.com/trhlow"
