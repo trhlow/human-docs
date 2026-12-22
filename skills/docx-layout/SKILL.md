@@ -28,6 +28,15 @@ Chữ trong tài liệu viết theo skill humanize-writing. Nếu skill đó đ�
 
 Đồ án cơ sở ngành, đồ án chuyên ngành, đồ án tốt nghiệp đều dùng `thesis` khi trường không phát mẫu. Bước cài đặt, chạy thử dùng `ws.steps`; lệnh và mã dùng `ws.code`.
 
+## Tệp đã có: tránh ghi đè
+
+Áp dụng khi tài liệu đã có tệp Word, nhất là bản đã chốt hay đã nộp:
+
+1. Xác định tệp nào là bản chính thức, tệp nào là bản nháp. Không rõ thì hỏi.
+2. Tệp do script của dự án dựng (ví dụ `build_report.py`): đọc script trước khi chạy, xem nó ghi ra đường dẫn nào. Trích chữ của tệp Word hiện có rồi so với nguồn chữ của script; tệp Word có chỗ sửa tay mà nguồn không có thì không chạy lại script đè lên. Sửa thẳng trên bản sao của tệp Word, hoặc đưa chỗ sửa tay vào nguồn trước.
+3. Sao lưu tệp trước khi sửa, xem `git status` nếu tệp nằm trong kho Git.
+4. Chỉ sửa đúng phạm vi được yêu cầu. Sửa xong thì so chữ trước và sau: mọi chỗ khác nhau phải thuộc phạm vi đó. Báo người dùng chỗ nào khác ngoài phạm vi, không giao im lặng.
+
 ## F. Quy tắc trình bày
 
 F1. Chữ: Times New Roman, màu đen (000000) ở mọi nơi, kể cả tiêu đề (style Heading của Word mặc định màu xanh: phải đổi), chú thích, mục lục, đầu trang. Cỡ chữ theo bộ định dạng hoặc mẫu. Mã nguồn được dùng font đơn cách (Consolas, Courier New). Ngoại lệ là chữ mẫu của nơi nhận tô màu, như dòng “ISO 9001:2015” màu đỏ trên bìa: giữ đúng màu của mẫu ở từng vị trí, kể cả bìa phụ, sau khi thay chữ. Có `--template` thì máy so từng đoạn tô màu trong mẫu với đoạn cùng chữ trong tệp, báo khi dòng đó bị xóa hay sửa chữ, và vẫn báo chữ màu ở chỗ mẫu không tô.
