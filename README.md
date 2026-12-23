@@ -112,6 +112,7 @@ Mã trong ngoặc vuông là số quy tắc trong `SKILL.md`, agent tra quy tắ
 - Đối chiếu đề cương, báo cáo, mã nguồn, slide, video và README.
 - Dự đoán câu hỏi của hội đồng, luyện trả lời từng câu một, kiểm slide và demo.
 - Mẫu ghi chép cho mỗi lần thử nghiệm, để có sẵn số liệu khi viết báo cáo.
+- Mới nghiệm thu trên một đồ án phần mềm; giới hạn ghi trong [CHANGELOG.md](CHANGELOG.md).
 
 <p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
 
@@ -208,6 +209,7 @@ Tải `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` ở tr
 4. Đọc lời giao: những câu hỏi về lý do thiết kế hay số đo còn thiếu là phần bạn phải bổ sung. Trả lời một lần, agent sửa bản nháp thành bản hoàn chỉnh.
 5. Mở tệp trong Word, cập nhật mục lục (Update Field), xuất PDF và xem từng trang.
 6. Thử phần chữ: dán một đoạn văn do AI viết và nhờ "viết lại cho tự nhiên". Agent gọi `humanize-writing`, sửa nội dung rỗng chứ không chỉ đổi từ, rồi chạy `check.py` trên bản mới.
+7. Báo cáo đã viết xong thì nhờ "phản biện báo cáo này" hoặc "luyện trả lời hội đồng với em". Agent gọi `academic-thesis`, chỉ nhận xét, không sửa tệp.
 
 <p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
 
@@ -273,6 +275,7 @@ claude plugin validate --strict .
 │   ├── docx-layout/         SKILL.md, references/, scripts/word_style.py, scripts/check_docx.py
 │   └── academic-thesis/     SKILL.md, references/
 ├── AGENTS.md                quy tắc cho người và agent sửa repo này
+├── CHANGELOG.md             thay đổi và giới hạn đã biết của từng bản
 └── LICENSE
 ```
 
@@ -285,6 +288,7 @@ claude plugin validate --strict .
 | Quy tắc viết như người (A đến E) và nguồn | [skills/humanize-writing/SKILL.md](skills/humanize-writing/SKILL.md) |
 | Quy trình trình bày Word và quy tắc F | [skills/docx-layout/SKILL.md](skills/docx-layout/SKILL.md) |
 | Phản biện, kiểm chứng, chuẩn bị bảo vệ | [skills/academic-thesis/SKILL.md](skills/academic-thesis/SKILL.md) |
+| Thay đổi theo phiên bản | [CHANGELOG.md](CHANGELOG.md) |
 | Thông số và nguồn của hai bộ định dạng | [skills/docx-layout/references/profiles.md](skills/docx-layout/references/profiles.md) |
 | Khảo sát quy định trình bày của 22 trường | [skills/docx-layout/references/survey.md](skills/docx-layout/references/survey.md) |
 | Thu thập nội dung cho tài liệu mới | [skills/docx-layout/references/gather.md](skills/docx-layout/references/gather.md) |
