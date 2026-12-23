@@ -36,6 +36,8 @@ Quy định của khoa, tên trường, đề tài, giới hạn số trang nằ
 | Trải nghiệm, lý do lựa chọn, khảo sát thực tế | Biên bản hoặc lời xác nhận của tác giả |
 | Nhận định có trích dẫn | Đoạn văn trong tài liệu gốc |
 
+Số đếm (lớp, bảng, điểm cuối, ca kiểm thử): đếm trước rồi mới nhìn số trong báo cáo. Đếm chính thứ báo cáo gọi tên, bằng hai cách khác nhau; số tệp không phải số lớp, vì một tệp có thể chứa nhiều lớp. Hai cách ra hai số thì tìm phần tử lệch trước khi kết luận đúng hay sai.
+
 Lời tác giả có giá trị với điều chỉ tác giả biết. Lời đó trái với mã nguồn, tệp kết quả hay quy định thì ghi là mâu thuẫn. Hai nguồn mâu thuẫn thì nêu cả hai và hỏi người dùng, không tự chọn rồi sửa các tài liệu theo.
 
 ## Có bằng chứng nào thì viết tới đó

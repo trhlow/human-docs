@@ -57,4 +57,6 @@ Xếp từ nặng tới nhẹ. Lỗi lặp nhiều chỗ thì ghi một phát hi
 - giới hạn của nghiên cứu đã ghi trong báo cáo;
 - yêu cầu bắt buộc của nơi nhận đã đối chiếu xong.
 
+Kết luận trả lời đúng tài liệu được hỏi, bằng một trong ba câu: “chốt được”, “chốt được sau khi sửa các câu sau”, “chưa chốt được”. Chỉ nói “chưa chốt được” khi một trong bốn điều trên không đạt. Lỗi VỪA còn lại thì dùng câu thứ hai: kèm câu thay, tác giả sửa xong là chốt, không cần thêm vòng phản biện. Lỗi ở README, slide hay đặc tả ghi thành mục riêng và không đổi kết luận về báo cáo.
+
 Những điểm còn lại ghi riêng là “tùy chọn”. Không đề nghị viết lại đoạn đã đạt chỉ để đổi văn phong. Quyết định nộp là của tác giả (R5 của HW).
