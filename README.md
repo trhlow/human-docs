@@ -261,6 +261,7 @@ Cần Python 3, `python-docx`; `pymupdf` và `pyyaml` để chạy đủ như CI
 pip install python-docx pymupdf pyyaml
 python skills/humanize-writing/scripts/check.py --selftest
 python skills/docx-layout/scripts/check_docx.py --selftest
+python tests/release/zip.py --selftest
 claude plugin validate --strict .
 ```
 
@@ -268,8 +269,9 @@ claude plugin validate --strict .
 |---|---|---|
 | Máy quét văn phong | `check.py --selftest` | `selftest ok` |
 | Máy quét tệp Word | `check_docx.py --selftest` | `selftest ok` |
+| Đóng gói phát hành | `zip.py --selftest` | `zip: selftest ok` |
 
-[GitHub Actions](.github/workflows/test.yml) chạy hai selftest và kiểm frontmatter của `SKILL.md` bằng YAML chặt trên Windows, macOS và Linux sau mỗi lần push. Thay đổi về trình bày còn phải dựng một tệp mẫu, xuất PDF và xem trang; quy trình đầy đủ ở [AGENTS.md](AGENTS.md).
+[GitHub Actions](.github/workflows/test.yml) chạy ba selftest và kiểm frontmatter của `SKILL.md` bằng YAML chặt trên Windows, macOS và Linux sau mỗi lần push. Thay đổi về trình bày còn phải dựng một tệp mẫu, xuất PDF và xem trang; quy trình đầy đủ ở [AGENTS.md](AGENTS.md).
 
 <p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
 
@@ -283,7 +285,7 @@ claude plugin validate --strict .
 │   ├── docx-layout/         SKILL.md, references/, scripts/word_style.py, scripts/check_docx.py
 │   └── academic-thesis/     SKILL.md, references/
 ├── specs/                   đặc tả, kế hoạch và kết quả nghiệm thu
-├── tests/                   dữ liệu giả và bộ chấm cho phiên thử với agent
+├── tests/                   dữ liệu giả, bộ chấm phiên thử, kiểm gói phát hành
 ├── AGENTS.md                quy tắc cho người và agent sửa repo này
 ├── CHANGELOG.md             thay đổi và giới hạn đã biết của từng bản
 ├── ROADMAP.md               việc dự kiến cho các bản sau

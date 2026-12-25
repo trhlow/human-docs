@@ -1,0 +1,26 @@
+name: release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag cần kiểm, ví dụ v2.13.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: gh release download "$TAG" --pattern "*.zip" --dir "$RUNNER_TEMP/goi"
+      - run: python3 tests/release/zip.py check "$TAG" "$RUNNER_TEMP/goi"

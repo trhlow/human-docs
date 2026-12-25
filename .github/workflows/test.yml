@@ -25,3 +25,5 @@ jobs:
         run: python skills/humanize-writing/scripts/check.py --selftest
       - name: docx-layout selftest
         run: python skills/docx-layout/scripts/check_docx.py --selftest
+      - name: release zip selftest
+        run: python tests/release/zip.py --selftest

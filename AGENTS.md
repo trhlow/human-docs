@@ -28,14 +28,23 @@ Ba skill phải nằm cạnh nhau: `check_docx.py` tìm `check.py` ở `../../hu
 ```bash
 python skills/humanize-writing/scripts/check.py --selftest
 python skills/docx-layout/scripts/check_docx.py --selftest
+python tests/release/zip.py --selftest
 claude plugin validate --strict .
 ```
 
-GitHub Actions chạy hai lệnh Python ở trên trên Windows, macOS và Linux sau mỗi lần push.
+GitHub Actions chạy ba lệnh Python ở trên trên Windows, macOS và Linux sau mỗi lần push.
 
 Thay đổi về trình bày (`word_style.py`, bộ định dạng) còn phải dựng một tệp mẫu, xuất PDF bằng Word hoặc LibreOffice và xem trang. Máy quét không thấy được ảnh mờ, khoảng trắng lạ hay dòng lệch tâm.
 
 ## Phát hành
 
 1. Sửa nội dung trong `skills/` thì tăng `version` trong `.claude-plugin/plugin.json`. Claude Code lưu plugin theo số phiên bản, giữ số cũ thì người đã cài không nhận được bản mới. Chỉ sửa README hay tệp ngoài `skills/` thì không cần.
-2. Commit, push, rồi tạo release có tag `vX.Y.Z`. Ghi chú phát hành nói sửa gì, vì sao, đã kiểm thế nào; đính kèm `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` (mỗi tệp chứa một thư mục skill, chỉ gồm tệp đã commit).
+2. Commit, push, chờ CI trên `main` đạt rồi tạo tag `vX.Y.Z` và đóng gói từ tag đó:
+
+   ```bash
+   python tests/release/zip.py build vX.Y.Z THU_MUC
+   ```
+
+   Lệnh này giữ nguyên ký tự xuống dòng LF và đối chiếu từng byte với tag. Đừng tự chạy `git archive` trên Windows: với `core.autocrlf=true`, tệp trong gói bị đổi sang CRLF.
+3. Tạo release từ tag. Ghi chú phát hành nói sửa gì, vì sao, đã kiểm thế nào; đính kèm `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` (mỗi tệp chứa một thư mục skill, chỉ gồm tệp đã commit).
+4. Workflow `release` tự tải ba gói về và đối chiếu lại với tag. Nếu thay gói sau khi đã phát hành, chạy lại workflow bằng tay với tên tag.
