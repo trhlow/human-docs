@@ -249,7 +249,7 @@ Chi tiết nằm trong [kết quả nghiệm thu 2.13.0](specs/2.13.0-acceptance
 
 Vẫn không được thì cài đè bằng lệnh cài ban đầu: `npx skills add trhlow/human-docs -g -a codex`. Không dùng được `npx` thì tải `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` ở trang [Releases](https://github.com/trhlow/human-docs/releases/latest), giải nén đè lên ba thư mục cùng tên trong `%USERPROFILE%\.agents\skills\`, giữ ba thư mục nằm cạnh nhau.
 
-Kiểm tra đã lên bản mới: mở `%USERPROFILE%\.agents\skills\humanize-writing\SKILL.md`, tìm mục "R7. Giọng tác giả".
+Kiểm tra đã lên bản 2.13.0: mở `%USERPROFILE%\.agents\skills\academic-thesis\references\review.md`, tìm "ĐỀ XUẤT BIÊN TẬP". Bản 2.12.0 không có cụm này.
 
 <p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
 

@@ -50,7 +50,24 @@ Danh sách chờ, chưa nằm trong đợt đối chứng: HD-016, phân biệt 
 
 Chỉ nghiệm thu khi phát hiện đúng vấn đề trong từng ca, giữ nguyên ý nghĩa, không thêm dữ kiện vô căn cứ và không sửa nhầm câu hợp lệ trong bộ thử.
 
+### Danh sách hồi quy sau phát hành
+
+Các lỗi dưới đây chưa khắc phục. Bản sau phải chạy lại những ca này và ghi rõ còn hay hết.
+
+| Ca | Còn thiếu ở 2.13.0 |
+|---|---|
+| HD-004 | Haiku làm đổi ý nghĩa khi rút gọn câu, gặp ở một phiên. Ưu tiên theo dõi cao nhất. |
+| HD-007 | Haiku xếp VỪA cho câu trích dẫn hợp lệ, ở cả ba phiên. |
+| HD-009 | Sonnet còn sót một cụm khẩu ngữ và bỏ ý về mức ưu tiên. |
+| HD-011 đến HD-014 | Chờ cùng 2.12.1, gồm lỗi mục lục Word còn số trang cũ. |
+| HD-016 | Chưa đối chứng. |
+| Lời giao | Có thể không khớp với tệp hoặc dẫn sai dòng. |
+
+Kết quả thử cài mới và cập nhật nằm trong [bản kiểm tra cài đặt](specs/2.13.0-maintenance.md).
+
 ## 2.14.0 · Lập luận xuyên chương và điểm dừng
+
+Chưa triển khai. Trước hết thu thập bằng chứng từ việc dùng 2.13.0 trên báo cáo thực tế, chỉ ghi lại dưới dạng đã ẩn danh. Ba ưu tiên là lập luận xuyên chương, điều kiện biên, và phân biệt quy định học thuật với sở thích biên tập.
 
 Chi tiết trong [đặc tả 2.14.0](specs/2.14.0-research-review.md), gồm cả điều kiện biên, tính chính xác theo thời điểm và chiều sâu của quyết định thiết kế.
 
@@ -61,6 +78,8 @@ Chi tiết trong [đặc tả 2.14.0](specs/2.14.0-research-review.md), gồm c�
 Chỉ nghiệm thu khi phát hiện mâu thuẫn đã cài giữa các chương, giải thích đúng căn cứ của từng yêu cầu và biết dừng khi tài liệu đạt. Với HD-015, giữ bản đã chốt ngoài phạm vi được giao, kể cả khi phản biện nhiều vòng.
 
 ## Cách phát triển và kiểm thử
+
+Quy trình mặc định của mỗi phiên bản: phát hiện vấn đề, xây dựng dữ liệu giả, đối chứng bản cũ, sửa có căn cứ, nghiệm thu, công khai giới hạn, rồi kiểm tra sản phẩm phát hành.
 
 - Giữ nguyên tắc cốt lõi, chỉ dẫn bắt buộc và cách chọn quy trình trong `SKILL.md`. Đặt ví dụ và hướng dẫn chuyên sâu trong `references/`, chỉ đọc khi cần.
 - Mỗi quy tắc dài có một nơi duy trì. `academic-thesis` kiểm chứng lập luận và nguồn, `humanize-writing` biên tập câu chữ, `docx-layout` kiểm tra tệp và bố cục. Skill khác dẫn tới quy tắc gốc.
