@@ -21,7 +21,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-2.12.0-blue" alt="Phiên bản 2.12.0">
+    <img src="https://img.shields.io/badge/version-2.13.0-blue" alt="Phiên bản 2.13.0">
     <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3">
     <a href="https://github.com/trhlow/human-docs/actions/workflows/test.yml"><img src="https://github.com/trhlow/human-docs/actions/workflows/test.yml/badge.svg" alt="Kiểm thử trên GitHub Actions"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="Giấy phép MIT"></a>
