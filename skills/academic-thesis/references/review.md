@@ -28,7 +28,15 @@ Không tìm được bằng chứng xác nhận một câu chưa có nghĩa là 
 | ĐỀ XUẤT BIÊN TẬP | Câu đúng bằng chứng nhưng có thể diễn đạt rõ hơn |
 | CẦN XÁC NHẬN | Chưa đủ bằng chứng để kết luận, hoặc chỉ tác giả trả lời được |
 
-Trước khi xếp mức VỪA cho một câu khớp bằng chứng, phải nêu được người đọc có thể hiểu sai điều gì. Không nêu được thì xếp ĐỀ XUẤT BIÊN TẬP. Câu hiện tại đã đủ tốt thì không cần góp ý.
+Khi đánh giá một câu có trích dẫn, đối chiếu chính xác điều câu đó khẳng định với nội dung nguồn hỗ trợ.
+
+Nếu nhận định đúng nguồn, giữ đúng phạm vi, đối tượng, phương pháp và mức độ chắc chắn, không xếp lỗi chỉ vì có thể bổ sung thêm thông tin.
+
+Nếu cách viết khác giúp câu rõ hơn, xếp ĐỀ XUẤT BIÊN TẬP. Câu đã đủ rõ thì không cần nhận xét.
+
+Chỉ xếp VỪA khi chỉ ra được thông tin quan trọng bị thiếu hoặc sai lệch và hậu quả cụ thể đối với cách hiểu nhận định hoặc khả năng kiểm chứng.
+
+Đánh giá riêng những thiếu sót trong phương pháp nghiên cứu của chính tác giả.
 
 ĐỀ XUẤT BIÊN TẬP đặt sau các lỗi và không ảnh hưởng tới kết luận chốt hay chưa chốt.
 
