@@ -64,7 +64,7 @@ RULES = [
     ("R7", r"(?:^|[.!?]\s)(?:Ngày|Sáng|Chiều|Tối) \d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?,"),
     # Nhiều mốc ngày trong một câu (“tính đến 08/12, sau ngày 25/11 và ngày 07/11”) là kể theo nhật ký.
     # Khoảng “22/10–27/10”, “từ 22/10 đến 27/10” tính một mốc; phép đếm “17/17”, “6/6”, “10/10 màn hình” không là ngày.
-    ("R7", r"[^.!?|]*" + (DATE := r"(?<![\d/–-])" + "".join(f"(?<!\\d {w} )(?<!\\d {w} ngày )" for w in ("đến", "tới", "–", "-"))
+    ("R7", MANY_DATES := r"[^.!?|]*" + (DATE := r"(?<![\d/–-])" + "".join(f"(?<!\\d {w} )(?<!\\d {w} ngày )" for w in ("đến", "tới", "–", "-"))
                                   # hai chữ số, hoặc một chữ số khi có chữ “ngày” đứng trước (“6/6” là phép đếm); năm có thể có
                                   + r"(?:(?:0[1-9]|[12]\d|3[01])/(?:0[1-9]|1[0-2])|(?<=[Nn]gày )(?:0?[1-9]|[12]\d|3[01])/(?:0?[1-9]|1[0-2]))"
                                   r"(?:/\d{4})?(?![\d/])"
@@ -74,7 +74,24 @@ RULES = [
     ("E3", r"truy cập (?:ngày |lúc )?\d{1,2}[/.-]\d{1,2}[/.-]\d{4}|ngày truy cập|\bAccessed:? \w+\.? \d|\bRetrieved \w+ \d{1,2}, \d{4}"),
 ]
 PATTERNS = [(code, re.compile(rx, re.IGNORECASE)) for code, rx in RULES]
+# Ngoặc chỉ chứa dẫn chiếu (“(Bảng 4.1)”, “(xem mục 4.3)”, “(Bảng 4.1 và Hình 4.2)”) là hợp lệ. Từ MANY_REFS ngoặc như vậy
+# trong một đoạn mới báo để đọc lại: ngưỡng do Human Docs chọn, không phải quy định học thuật hay kết quả thực nghiệm.
+_REF = r"(?:mục|hình|bảng|chương|phụ lục)\s+(?:PL\.)?(?:\d+(?:\.\d+)*|[A-Z])"
+PURE_REF = re.compile(r"\((?:(?:xem(?:\s+thêm)?|tham khảo|(?:như\s+)?(?:được\s+)?(?:minh họa|thể hiện|trình bày|mô tả|nêu|liệt kê)"
+                      r"\s+(?:ở|tại|trong))\s+)?" + _REF + r"(?:\s*(?:,|và)\s*" + _REF + r")*\)", re.IGNORECASE)
+MANY_REFS = 3
+# Câu kế hoạch được giữ nhiều mốc ngày. “nếu” chỉ tính khi đi với hạn “trước ngày ...”.
+PLAN = re.compile(r"dự kiến|kế hoạch|thời hạn|hạn chót|chậm nhất|muộn nhất|(?:\bnếu\b|với điều kiện).*\btrước (?:ngày )?(?=\d)", re.IGNORECASE)
 UPPER = "A-ZĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂƠƯẠ-Ỹ"
+
+
+def _allowed_r7(line, rx, m):
+    if PURE_REF.fullmatch(m.group(0)):
+        return len(PURE_REF.findall(line)) < MANY_REFS
+    if rx.pattern != MANY_DATES:
+        return False
+    start = max(line.rfind(c, 0, m.start()) for c in ".!?|") + 1
+    return bool(PLAN.search(re.match(r"[^.!?|]*", line[start:]).group(0)))
 
 
 def scan(lines):
@@ -83,7 +100,8 @@ def scan(lines):
     for no, line in enumerate(lines, 1):
         for code, rx in PATTERNS:
             for m in rx.finditer(line):
-                hits.append((no, code, m.group(0)))
+                if code != "R7" or not _allowed_r7(line, rx, m):
+                    hits.append((no, code, m.group(0)))
     return hits
 
 
@@ -271,26 +289,42 @@ def selftest():
     r7 = lambda line: [h for _, c, h in scan([line]) if c == "R7"]
     assert len(r7("(Hình 4.1) Thí sinh nhập mã PIN. Màn hình (Hình 4.2) hiện phần thi. Listening khóa (Bảng 4.3).")) == 3
     assert r7("Gửi lại không tạo bản ghi mới (tính lũy đẳng, mục 2.2.1).") == ["(tính lũy đẳng, mục 2.2.1)"]
-    assert r7("Đạt, xem mục 4.3") == [] and len(r7("Đạt (mục 4.3)")) == 1  # ô bảng: chỉ ngoặc
+    assert r7("Đạt, xem mục 4.3") == [] and r7("Đạt (mục 4.3)") == []  # ô bảng: một dẫn chiếu là hợp lệ
     assert r7("Lỗi tìm thấy ở hai phòng (11 máy, 2 giám thị).") == [] and r7("Theo [3], hệ thống chạy (2026).") == []
     assert len(r7("Bảng 4.6. Lỗi phát hiện ngày 26/10/2026")) == 1 and r7("Bảng 4.6. Lỗi phát hiện trong lần thi thử đầu") == []
     assert len(r7("5. Bố cục báo cáo")) == 1 and r7("Thí sinh nhập mã. Kết quả ghi ở bảng dưới.") == []
     # “xem thêm”, phụ lục đánh chữ, ngày có gạch nối hay viết bằng chữ; phép đếm “17/17”, “6/6” không là ngày.
-    for line in ("Đã ghi nhận (xem thêm mục 4.3).", "Kết quả (Phụ lục A).", "Bảng 4.2. Kết quả kiểm thử ngày 08-12-2026",
+    for line in ("Bảng 4.2. Kết quả kiểm thử ngày 08-12-2026",
                  "Bảng 4.2. Kết quả kiểm thử ngày 8 tháng 12 năm 2026", "Bảng 4.2. Kết quả kiểm thử 08/12/2026"):
         assert len(r7(line)) == 1, line
     # Các câu trước đây lọt.
     for line in ("Trong chương này, tác giả sẽ trình bày các kết quả.", "Phần này sẽ giới thiệu phương pháp kiểm thử."):
         assert len(a7(line)) == 1, line
     assert a7("Trong chương này có ba bảng kết quả.") == []
-    for line in ("Thí sinh đăng nhập bằng phiếu (như minh họa ở Hình 4.1).", "Bảng 4.5. Kết quả kiểm thử 08/12"):
+    for line in ("Bảng 4.5. Kết quả kiểm thử 08/12",):
         assert len(r7(line)) == 1, line
     assert len(r7("Lần thi thử ngày 25/11 đạt 17/17. Ngày 08/12, hệ thống được kiểm thử lại.")) == 1
     for line in ("Bảng 4.4. Đạt 10/10 màn hình", "Bảng 4.4. Kết quả 16/16 tình huống", "Ngày thi có ba ca."):
         assert r7(line) == [], line
     # Ba câu còn lọt; đối chứng phép đếm và khoảng ngày của bảng kế hoạch.
     assert len(a7("Nội dung chương này gồm ba phần.")) == 1 and len(a7("Như đã mô tả ở trên, hệ thống có ba vai trò.")) == 1
-    assert len(r7("Như đã mô tả ở trên (tham khảo Hình 4.1).")) == 1
+    assert r7("Như đã mô tả ở trên (tham khảo Hình 4.1).") == []
+    # Dẫn chiếu trong ngoặc hợp lệ, kể cả hai ngoặc một đoạn; ngoặc trộn nội dung vẫn báo.
+    for line in ("Đã ghi nhận (xem thêm mục 4.3).", "Kết quả (Phụ lục A).", "Thí sinh đăng nhập bằng phiếu (như minh họa ở Hình 4.1).",
+                 "Thời gian tìm sách được tính từ lúc bạn đọc bấm nút đến khi danh sách hiện ra (Bảng 4.1).",
+                 "Thời gian tìm sách được tính từ lúc bấm nút tìm đến khi danh sách hiện ra (Bảng 4.1).",
+                 "Trung vị là 180 ms (Bảng 4.1), p95 là 412 ms (Bảng 4.1 và Hình 4.2)."):
+        assert r7(line) == [], line
+    assert len(r7("Kết quả ổn định (Bảng 4.1, máy đã tắt mạng).")) == 1
+    # Câu kế hoạch có hạn, điều kiện thì giữ đủ ngày. “nếu” không kèm hạn, hay từ kế hoạch ở câu khác, không được miễn.
+    for line in ("Phần gia hạn mới làm được một nửa, dự kiến xong ngày 10/12/2026 nếu bên kho gửi đủ danh sách mã sách trước ngày 02/12/2026.",
+                 "Phần gia hạn xong ngày 10/12/2026 nếu kho gửi danh sách trước ngày 02/12/2026.",
+                 "Thử ngày 25/11, sửa ngày 02/12, thử lại ngày 07/12 và bàn giao ngày 10/12 theo kế hoạch."):
+        assert r7(line) == [], line
+    for line in ("Nếu tính cả lần thử ngày 25/11 và ngày 07/11 thì còn một lỗi.",
+                 "Nếu mất mạng thì phiếu được giữ lại. Kết quả tính đến 08/12, sau ngày 25/11.",
+                 "Kết quả tính đến 08/12, sau ngày 25/11. Phần gia hạn dự kiến xong trong tháng sau."):
+        assert len(r7(line)) == 1, line
     assert len(r7("Kết quả tính đến 08/12, sau ngày 25/11 và ngày 07/11.")) == 1
     assert len(r7("Lỗi được sửa từ 02/11 đến 07/11, rồi kiểm thử lại vào 25/11.")) == 1  # khoảng ngày cộng một sự kiện riêng
     # Giới hạn đã biết, ghi lại chứ không mở rộng luật: hai câu đầu còn lọt, hai câu sau bị báo oan.
