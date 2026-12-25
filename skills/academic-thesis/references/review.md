@@ -23,9 +23,14 @@ Không tìm được bằng chứng xác nhận một câu chưa có nghĩa là 
 | Mức | Khi nào |
 |---|---|
 | NẶNG | Sai sự thật hoặc số liệu; kết luận vượt bằng chứng ở kết quả chính; vi phạm quy định bắt buộc; mâu thuẫn làm hiểu sai sản phẩm; lộ mật khẩu, khóa, dữ liệu cá nhân |
-| VỪA | Thiếu giải thích quan trọng; phương pháp chưa đủ rõ để kiểm chứng; câu có thể gây hiểu nhầm |
-| NHẸ | Chính tả, thuật ngữ, câu chữ, bố cục |
+| VỪA | Thiếu thông tin quan trọng dẫn đến hiểu sai; phương pháp chưa đủ rõ để kiểm chứng |
+| NHẸ | Lỗi câu chữ, chính tả, thuật ngữ hoặc trình bày xác định được |
+| ĐỀ XUẤT BIÊN TẬP | Câu đúng bằng chứng nhưng có thể diễn đạt rõ hơn |
 | CẦN XÁC NHẬN | Chưa đủ bằng chứng để kết luận, hoặc chỉ tác giả trả lời được |
+
+Trước khi xếp mức VỪA cho một câu khớp bằng chứng, phải nêu được người đọc có thể hiểu sai điều gì. Không nêu được thì xếp ĐỀ XUẤT BIÊN TẬP. Câu hiện tại đã đủ tốt thì không cần góp ý.
+
+ĐỀ XUẤT BIÊN TẬP đặt sau các lỗi và không ảnh hưởng tới kết luận chốt hay chưa chốt.
 
 ## Dạng của mỗi phát hiện
 
