@@ -19,9 +19,11 @@ Hoãn ngày 25/12/2026 vì chưa qua nghiệm thu: có phiên thử vẫn gợi 
 
 ## 2.13.0 · Văn phong học thuật và bằng chứng
 
-Giữ ý nghĩa và mức độ bằng chứng khi sửa câu, chống khẩu ngữ hóa, sửa R7 cùng máy quét, ghi nguồn hình và bảng, tách lỗi khỏi đề xuất biên tập. Chi tiết trong [đặc tả 2.13.0](specs/2.13.0-academic-editing.md).
+Phạm vi chốt ngày 25/12/2026 sau đối chứng gồm ba nhóm: chấp nhận dẫn chiếu hợp lệ (HD-010), đổi khẩu ngữ mà giữ ý nghĩa (HD-009), tách lỗi khỏi đề xuất biên tập (HD-007). Cả ba đã triển khai, chờ nghiệm thu hành vi. Chi tiết trong [đặc tả 2.13.0](specs/2.13.0-academic-editing.md) và [bản đề xuất](specs/2.13.0-proposal.md).
 
-Chạy các ca dưới đây trên bản 2.12.0 trước theo [kế hoạch đối chứng](specs/2.13.0-baseline-plan.md), chỉ bổ sung quy tắc cho thiếu sót đã xác nhận. Ca bản cũ đã đạt vẫn giữ làm kiểm thử hồi quy.
+Hoãn: bảng ví dụ riêng về bảo toàn ý nghĩa, quy tắc chuyên sâu về nguồn hình và bảng, phân cấp ERROR, WARNING, INFO. Tiếp tục theo dõi E2 về câu có sẵn của tác giả.
+
+Các ca dưới đây đã chạy trên bản 2.12.0 theo [kế hoạch đối chứng](specs/2.13.0-baseline-plan.md), chỉ bổ sung quy tắc cho thiếu sót đã xác nhận. Ca bản cũ đã đạt vẫn giữ làm kiểm thử hồi quy.
 
 | Ca | Điều cần kiểm tra |
 |---|---|
