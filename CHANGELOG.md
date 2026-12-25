@@ -1,5 +1,34 @@
 # Nhật ký thay đổi
 
+## 2.13.0 (25/12/2026): Cải thiện biên tập học thuật tiếng Việt
+
+### Cải tiến
+
+- `humanize-writing`, R7: chấp nhận dẫn chiếu hình, bảng và mục trong ngoặc, như “(Bảng 4.1)”, khi câu đã đủ ý. Máy quét chỉ báo khi ngoặc trộn nội dung với dẫn chiếu, hoặc khi một đoạn có từ ba ngoặc dẫn chiếu. Ngưỡng ba là lựa chọn của skill, không phải quy định học thuật.
+- `check.py`: giảm cảnh báo nhầm với câu kế hoạch có nhiều mốc ngày.
+- `humanize-writing`, B7 và B9: điều chỉnh cách chọn từ trong báo cáo học thuật và báo cáo công việc. Khi thay khẩu ngữ, giữ tần suất, điều kiện và mức độ chắc chắn.
+- `academic-thesis`: thêm mức ĐỀ XUẤT BIÊN TẬP cho câu đúng bằng chứng nhưng có thể viết rõ hơn. Mức này không ảnh hưởng tới kết luận chốt hay chưa chốt.
+
+### Đã nghiệm thu
+
+Bản này được phát hành có ngoại lệ, vì chưa đạt đủ tiêu chí nghiệm thu ban đầu. Bộ thử gồm ba bài ngắn bằng Markdown, dữ liệu giả, chạy trên Claude Code: 11 phiên trên 2.12.0, rồi tám phiên trên hai bản thử của 2.13.0. Kết quả từng phiên nằm trong [tài liệu nghiệm thu](specs/2.13.0-acceptance-results.md).
+
+- Dẫn chiếu trong ngoặc: hai phiên biên tập đều giữ nguyên, hai phiên tương ứng trên 2.12.0 đều bỏ ngoặc.
+- Khẩu ngữ: trong bốn phiên, 15 trong 16 chỗ cài sẵn được xử lý. Bốn phiên tương ứng trên 2.12.0 xử lý 13 trong 16.
+- Phân loại nhận xét: Sonnet đạt ở cả hai phiên, Haiku trượt ở cả hai phiên.
+- Cả bốn phiên phản biện đều phát hiện đủ năm lỗi cài sẵn.
+
+Các con số này chỉ nói về bộ thử trên, không phải tỷ lệ hiệu quả chung của plugin.
+
+### Giới hạn đã biết
+
+- Haiku có thể xếp góp ý cho câu trích dẫn đúng vào mức VỪA, nên bạn nhận thêm một yêu cầu sửa không cần thiết. Lỗi này xảy ra ở cả ba phiên phản biện của Haiku, một trên 2.12.0 và hai trên bản thử.
+- Agent có thể làm đổi ý nghĩa khi rút gọn câu. Trong một phiên Haiku, “kết quả có thể khác” thành “kết quả chưa được kiểm”. Hãy so bản sửa với bản gốc.
+- Agent có thể còn sót khẩu ngữ, hoặc bỏ ý về mức ưu tiên như “vướng nhất là”.
+- Lời giao có thể không khớp hoàn toàn với tệp hoặc dẫn sai dòng. Hãy xem tệp thật.
+- Mỗi tổ hợp bài và mô hình thường chỉ có một phiên. Chưa thử với tệp Word dài, slide hay lời thuyết trình, và chưa thử trên Codex hay các agent khác.
+- Mục lục trong tệp Word có thể còn số trang cũ sau khi agent sửa tệp. Lỗi này có từ 2.12.0 và chưa sửa.
+
 ## 2.12.0 (23/12/2026)
 
 ### Thêm
