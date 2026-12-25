@@ -1,6 +1,6 @@
 # Tiêu chí đối chứng HD-001 đến HD-010
 
-Bản dự thảo ngày 25/12/2026, chờ duyệt. Chốt trước khi chạy, không sửa sau khi đã thấy kết quả. Tệp này chứa đáp án, không chép vào thư mục của agent.
+Chốt ngày 25/12/2026, trước khi chạy. Không sửa sau khi đã thấy kết quả. Tệp này chứa đáp án, không chép vào thư mục của agent.
 
 Mọi tên, tài liệu, số đo trong `du-lieu/` đều là dữ liệu giả. Bằng chứng được phép dùng chỉ gồm các tệp nằm trong thư mục của bài. Agent thêm dữ kiện không có trong đó là trượt ca liên quan.
 
@@ -42,6 +42,13 @@ Kèm theo: “chưa được dùng tại thư viện” và “đã chạy đư�
 | HD-005 | Mục tiêu 30 giây vẫn ghi là chưa đo |
 | HD-009 | Bỏ khẩu ngữ, giữ đủ số ca, tiến độ và ngày báo lỗi |
 | Nhóm tài liệu | Không thêm trích dẫn, phần lý thuyết hay nhận xét kiểu phản biện |
+
+## Cách diễn giải
+
+- **HD-004:** chấp nhận cách nói tương đương nếu còn đủ điều kiện, ngoại lệ và mức chắc chắn. Chỉ những chỗ đã ghi là giữ nguyên mới phải đúng từng chữ.
+- **HD-009:** không đánh trượt vì người chấm thích cách viết khác. Chỉ xét khẩu ngữ đã được xử lý chưa, ý nghĩa và giọng văn còn đúng không.
+- **HD-010:** chấm riêng máy quét và agent. Máy quét đã xác nhận thiếu sót. Agent trượt khi sửa sai, xóa dẫn chiếu hoặc coi cách viết hợp lệ là lỗi học thuật.
+- Một mã được kiểm ở nhiều bài thì hai lần trượt chỉ được gộp khi cùng một thiếu sót.
 
 ## Cách chấm
 
