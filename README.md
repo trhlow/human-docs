@@ -175,13 +175,39 @@ Từ terminal thì dùng `claude plugin marketplace add trhlow/human-docs` và `
 
 ### Codex
 
-Cài bằng CLI [skills](https://github.com/vercel-labs/skills) (cần Node.js 22.20 trở lên). Skill vào `~/.agents/skills`, thư mục Codex đọc:
+Có hai cách cài. Chỉ dùng một cách, vì cài cả hai thì Codex hiện mỗi skill hai lần.
+
+| Cách | Skill nằm ở | Tên trong Codex | Nên dùng khi |
+|---|---|---|---|
+| Plugin (khuyên dùng) | Thư mục plugin riêng của Codex | `human-docs:humanize-writing` | Chỉ cần cho Codex, muốn xem được số phiên bản |
+| `npx skills` | `~/.agents/skills` | `humanize-writing` | Codex chưa có lệnh `codex plugin`, hoặc muốn dùng chung với agent khác |
+
+**Cài bằng plugin.** Đã thử với Codex CLI 0.180.0:
+
+```bash
+codex plugin marketplace add trhlow/human-docs
+codex plugin add human-docs@human-docs
+```
+
+**Cài bằng CLI [skills](https://github.com/vercel-labs/skills)** (cần Node.js 22.20 trở lên):
 
 ```bash
 npx skills add trhlow/human-docs -g -a codex
 ```
 
-Trong Codex, gọi skill bằng `$humanize-writing`, `$docx-layout` hoặc `$academic-thesis`, hoặc chỉ cần mô tả việc cần làm. Cách gõ `/human-docs:humanize-writing` là của Claude Code.
+Cài xong thì mở phiên Codex mới. Khi nhờ việc, nên nói rõ tên skill cần dùng. Việc Codex tự chọn đúng skill từ lời nhờ thông thường chưa được kiểm chứng. Cách gõ `/human-docs:humanize-writing` là của Claude Code.
+
+#### Kiểm tra phiên bản và cài trùng
+
+```bash
+codex plugin list --marketplace human-docs
+npx skills list -g
+```
+
+Lệnh đầu cho biết plugin đã cài chưa và phiên bản nào. Lệnh thứ hai liệt kê skill cài bằng `npx` cho toàn máy; bỏ `-g` để xem trong dự án hiện tại. Nếu human-docs có ở cả hai nơi thì gỡ một bản:
+
+- Giữ plugin, gỡ bản `npx`: `npx skills remove humanize-writing docx-layout academic-thesis -g`. Bản này nằm trong thư mục dùng chung, nên agent khác đang đọc thư mục đó cũng mất ba skill.
+- Giữ bản `npx`, gỡ plugin: `codex plugin remove human-docs@human-docs`.
 
 ### Cursor, Gemini CLI, GitHub Copilot, OpenCode, Antigravity
 
@@ -233,11 +259,12 @@ Chi tiết nằm trong [kết quả nghiệm thu 2.13.0](specs/2.13.0-acceptance
 ## Cập nhật
 
 - Claude Code: `claude plugin marketplace update human-docs`, rồi `claude plugin update human-docs@human-docs` và khởi động lại Claude Code.
+- Codex, cài bằng plugin: `codex plugin marketplace upgrade human-docs`, rồi mở phiên Codex mới. Lệnh này cập nhật luôn plugin đã cài; kiểm tra bằng `codex plugin list --marketplace human-docs`.
 - Cài bằng `npx skills`: `npx skills update`.
 
-### Cập nhật trên Windows khi dùng Codex
+### Cập nhật bản `npx` trên Windows khi dùng Codex
 
-Đừng nhờ Codex chạy lệnh cập nhật: Codex chạy lệnh trong sandbox không có mạng, nên `npx` tải gói không được và lệnh đứng im. Tự chạy trong một cửa sổ dòng lệnh thường:
+Mục này dành cho bản cài bằng `npx skills`. Đừng nhờ Codex chạy lệnh cập nhật: Codex chạy lệnh trong sandbox không có mạng, nên `npx` tải gói không được và lệnh đứng im. Tự chạy trong một cửa sổ dòng lệnh thường:
 
 1. Mở Command Prompt (cmd). PowerShell mặc định chặn tệp `npx.ps1`; nếu dùng PowerShell thì gõ `npx.cmd` thay cho `npx`.
 2. Chạy:
@@ -342,6 +369,6 @@ trhlow, GitHub [@trhlow](https://github.com/trhlow).
 
 human-docs gives coding agents three skills for Vietnamese project reports: đồ án (course and graduation projects), khóa luận, internship and work reports. `humanize-writing` keeps the prose free of AI tells and checks the report against the project before delivery: features, numbers, goals and design reasons, with nothing invented. `docx-layout` lays out the Word file with python-docx, on the school's template when there is one, otherwise with the `thesis` or `report` profile. Both ship a checker script. `academic-thesis` reviews a finished report against its code, results, sources, slides and video, and prepares the defense.
 
-Install in Claude Code with `/plugin marketplace add trhlow/human-docs`, then `/plugin install human-docs@human-docs`. In Codex, Cursor, Gemini CLI, GitHub Copilot and other agents, run `npx skills add trhlow/human-docs -g` (add `-a <agent>` to target one). It requires Python 3 and `python-docx`; `pymupdf` is optional. The skills cover Vietnamese reports only.
+Install in Claude Code with `/plugin marketplace add trhlow/human-docs`, then `/plugin install human-docs@human-docs`. In Codex, run `codex plugin marketplace add trhlow/human-docs`, then `codex plugin add human-docs@human-docs`. In Cursor, Gemini CLI, GitHub Copilot and other agents, run `npx skills add trhlow/human-docs -g` (add `-a <agent>` to target one). It requires Python 3 and `python-docx`; `pymupdf` is optional. The skills cover Vietnamese reports only.
 
 <p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
