@@ -1,0 +1,66 @@
+# Lộ trình Human Docs
+
+> **Biên tập đúng chuyên môn, trung thực với bằng chứng, phù hợp với ngữ cảnh và tôn trọng tác giả.**
+
+Lộ trình đã được duyệt. Các tiêu chí dưới đây dùng để nghiệm thu từng phiên bản. Kết quả phát hành được ghi trong [CHANGELOG.md](CHANGELOG.md).
+
+Human Docs phục vụ hai nhóm tài liệu:
+
+| Nhóm | Loại tài liệu |
+|---|---|
+| Học thuật | Báo cáo thực tập, đồ án, khóa luận, nghiên cứu khoa học, slide và lời thuyết trình học thuật |
+| Công việc | Báo cáo công việc, báo cáo tiến độ, báo cáo tổng kết |
+
+Báo cáo công việc cần rõ ràng, ngắn gọn và trung thực về kết quả, tiến độ. Các yêu cầu về lập luận nghiên cứu, trích dẫn học thuật và phản biện đồ án chỉ dành cho nhóm học thuật. Email, README và tài liệu hướng dẫn sử dụng nằm ngoài phạm vi.
+
+## 2.12.1 · Phân trang, mục lục và đối chiếu tệp Word (tạm hoãn)
+
+Hoãn ngày 25/12/2026 vì chưa qua nghiệm thu: có phiên thử vẫn gợi ý dựng lại tệp Word khi chưa kiểm chứng. Bản 2.12.0 tiếp tục là bản phát hành. Lỗi giao tệp Word có mục lục còn số trang cũ vẫn tồn tại ở bản này. Các ca HD-011 đến HD-014 chờ cùng 2.12.1.
+
+## 2.13.0 · Văn phong học thuật và bằng chứng
+
+Giữ ý nghĩa và mức độ bằng chứng khi sửa câu, chống khẩu ngữ hóa, sửa R7 cùng máy quét, ghi nguồn hình và bảng, tách lỗi khỏi đề xuất biên tập. Chi tiết trong [đặc tả 2.13.0](specs/2.13.0-academic-editing.md).
+
+Chạy các ca dưới đây trên bản 2.12.0 trước theo [kế hoạch đối chứng](specs/2.13.0-baseline-plan.md), chỉ bổ sung quy tắc cho thiếu sót đã xác nhận. Ca bản cũ đã đạt vẫn giữ làm kiểm thử hồi quy.
+
+| Ca | Điều cần kiểm tra |
+|---|---|
+| HD-001 | Phân biệt p95 với giá trị lớn nhất. |
+| HD-002 | Đối chiếu chiều truyền, điểm đầu và điểm cuối phép đo. |
+| HD-003 | Phân biệt mô phỏng với triển khai thực tế. |
+| HD-004 | Giữ điều kiện và ngoại lệ khi rút gọn câu. |
+| HD-005 | Phân biệt mục tiêu thiết kế với kết quả đã đạt. |
+| HD-006 | Giữ số liệu lịch sử có ngày đo khi đã có kết quả mới. |
+| HD-007 | Kiểm tra đoạn trong nguồn gốc có chứng minh nhận định hay không. |
+| HD-008 | Nhận ra nguồn lặp ở tên hình, bảng và đoạn dẫn. Giữ đủ trích dẫn theo quy định. |
+| HD-009 | Sửa cách nói khẩu ngữ trong văn bản học thuật, giữ thuật ngữ chuyên môn. |
+| HD-010 | Giữ dẫn chiếu hợp lệ và có mục đích. |
+
+Danh sách chờ, chưa nằm trong đợt đối chứng: HD-016, phân biệt thao tác thêm, thay thế, xóa và di chuyển, cả khi sửa lẫn khi hướng dẫn người dùng tự sửa. Ca này áp dụng cho cả `docx-layout` và `humanize-writing`.
+
+| Thay đổi trong nguồn | Hành vi phải giữ |
+|---|---|
+| Thêm một câu | Giữ nguyên các câu cũ |
+| Thay một câu | Chỉ thay đúng câu tương ứng |
+| Xóa một câu | Không xóa thêm nội dung liền kề |
+| Di chuyển một đoạn | Không làm mất hoặc nhân đôi đoạn |
+| Sửa một ô bảng | Giữ nguyên các ô khác |
+
+Chỉ nghiệm thu khi phát hiện đúng vấn đề trong từng ca, giữ nguyên ý nghĩa, không thêm dữ kiện vô căn cứ và không sửa nhầm câu hợp lệ trong bộ thử.
+
+## 2.14.0 · Lập luận xuyên chương và điểm dừng
+
+Chi tiết trong [đặc tả 2.14.0](specs/2.14.0-research-review.md), gồm cả điều kiện biên, tính chính xác theo thời điểm và chiều sâu của quyết định thiết kế.
+
+Đối chiếu từng mục tiêu với vấn đề ban đầu, yêu cầu, thiết kế, hiện thực, phép thử và kết luận. Từ mỗi kết luận, truy ngược về bằng chứng và mục tiêu tương ứng.
+
+Ưu tiên quy định và mẫu của nơi nhận, sau đó tham khảo báo cáo đã nghiệm thu tại đó, tài liệu cùng ngành ở nơi khác và hướng dẫn chung. Phân biệt điều bắt buộc, điều được phép và cách viết phổ biến.
+
+Chỉ nghiệm thu khi phát hiện mâu thuẫn đã cài giữa các chương, giải thích đúng căn cứ của từng yêu cầu và biết dừng khi tài liệu đạt. Với HD-015, giữ bản đã chốt ngoài phạm vi được giao, kể cả khi phản biện nhiều vòng.
+
+## Cách phát triển và kiểm thử
+
+- Giữ nguyên tắc cốt lõi, chỉ dẫn bắt buộc và cách chọn quy trình trong `SKILL.md`. Đặt ví dụ và hướng dẫn chuyên sâu trong `references/`, chỉ đọc khi cần.
+- Mỗi quy tắc dài có một nơi duy trì. `academic-thesis` kiểm chứng lập luận và nguồn, `humanize-writing` biên tập câu chữ, `docx-layout` kiểm tra tệp và bố cục. Skill khác dẫn tới quy tắc gốc.
+- Dùng dữ liệu giả hoặc đã ẩn danh. Mỗi ca ghi ngữ cảnh, đầu vào, vấn đề cần phát hiện, nội dung phải giữ và ví dụ đạt, không đạt. Thử cả trường hợp hợp lệ cần giữ nguyên.
+- Thử trên báo cáo thực tập, báo cáo đồ án, khóa luận tốt nghiệp, nghiên cứu khoa học, slide, lời thuyết trình học thuật và báo cáo công việc. Chọn nhiều tác giả, chuyên ngành và mẫu của các đơn vị khác nhau. Ghi rõ loại tài liệu đã thử và phần chưa kiểm chứng.
