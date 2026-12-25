@@ -15,11 +15,11 @@ Báo cáo công việc cần rõ ràng, ngắn gọn và trung thực về kết
 
 ## 2.12.1 · Phân trang, mục lục và đối chiếu tệp Word (tạm hoãn)
 
-Hoãn ngày 25/12/2026 vì chưa qua nghiệm thu: có phiên thử vẫn gợi ý dựng lại tệp Word khi chưa kiểm chứng. Bản 2.12.0 tiếp tục là bản phát hành. Lỗi giao tệp Word có mục lục còn số trang cũ vẫn tồn tại ở bản này. Các ca HD-011 đến HD-014 chờ cùng 2.12.1.
+Hoãn ngày 25/12/2026 vì chưa qua nghiệm thu: có phiên thử vẫn gợi ý dựng lại tệp Word khi chưa kiểm chứng. Lỗi giao tệp Word có mục lục còn số trang cũ vẫn tồn tại ở 2.12.0 và 2.13.0. Các ca HD-011 đến HD-014 chờ cùng 2.12.1.
 
 ## 2.13.0 · Văn phong học thuật và bằng chứng
 
-Phạm vi chốt ngày 25/12/2026 sau đối chứng gồm ba nhóm: chấp nhận dẫn chiếu hợp lệ (HD-010), đổi khẩu ngữ mà giữ ý nghĩa (HD-009), tách lỗi khỏi đề xuất biên tập (HD-007). Cả ba đã triển khai, chờ nghiệm thu hành vi. Chi tiết trong [đặc tả 2.13.0](specs/2.13.0-academic-editing.md) và [bản đề xuất](specs/2.13.0-proposal.md).
+Phạm vi chốt ngày 25/12/2026 sau đối chứng gồm ba nhóm: chấp nhận dẫn chiếu hợp lệ (HD-010), đổi khẩu ngữ mà giữ ý nghĩa (HD-009), tách lỗi khỏi đề xuất biên tập (HD-007). Cả ba đã triển khai và được chấp nhận phát hành có ngoại lệ, giới hạn ghi trong [kết quả nghiệm thu](specs/2.13.0-acceptance-results.md). Chi tiết trong [đặc tả 2.13.0](specs/2.13.0-academic-editing.md) và [bản đề xuất](specs/2.13.0-proposal.md).
 
 Hoãn: bảng ví dụ riêng về bảo toàn ý nghĩa, quy tắc chuyên sâu về nguồn hình và bảng, phân cấp ERROR, WARNING, INFO. Tiếp tục theo dõi E2 về câu có sẵn của tác giả.
 
