@@ -65,11 +65,17 @@ Các lỗi dưới đây chưa khắc phục. Bản sau phải chạy lại nh�
 
 Kết quả thử cài mới và cập nhật nằm trong [bản kiểm tra cài đặt](specs/2.13.0-maintenance.md).
 
-## 2.14.0 · Lập luận xuyên chương và điểm dừng
+## 2.14.0 · Danh sách, công thức và kiểm tra bố cục Word
+
+Đã triển khai trên nhánh `feat/lists-formulas`, chưa phát hành. Người duyệt chọn số phiên bản này ngày 26/12/2026 vì bản có thêm chức năng công khai: danh sách nhiều cấp, `ws.equation`, `ws.math` và quy tắc F14. Phần lập luận xuyên chương vì vậy chuyển sang 2.15.0, nội dung giữ nguyên.
+
+Còn phải nghiệm thu bằng phiên agent theo [kế hoạch](specs/2.14.0-acceptance-plan.md), gồm trường hợp phải giữ định dạng của mẫu và ba ca HD-004, HD-007, HD-009 trong danh sách hồi quy ở trên.
+
+## 2.15.0 · Lập luận xuyên chương và kiểm soát phản biện quá mức
 
 Chưa triển khai. Trước hết thu thập bằng chứng từ việc dùng 2.13.0 trên báo cáo thực tế, chỉ ghi lại dưới dạng đã ẩn danh. Ba ưu tiên là lập luận xuyên chương, điều kiện biên, và phân biệt quy định học thuật với sở thích biên tập.
 
-Chi tiết trong [đặc tả 2.14.0](specs/2.14.0-research-review.md), gồm cả điều kiện biên, tính chính xác theo thời điểm và chiều sâu của quyết định thiết kế.
+Chi tiết trong [đặc tả 2.15.0](specs/2.15.0-research-review.md), gồm cả điều kiện biên, tính chính xác theo thời điểm và chiều sâu của quyết định thiết kế.
 
 Đối chiếu từng mục tiêu với vấn đề ban đầu, yêu cầu, thiết kế, hiện thực, phép thử và kết luận. Từ mỗi kết luận, truy ngược về bằng chứng và mục tiêu tương ứng.
 
