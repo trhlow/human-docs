@@ -1,0 +1,249 @@
+"""Kiểm thử hồi quy cho công thức (F14) của docx-layout, ca M01–M16. Dữ liệu giả.
+
+    python tests/docx-layout/formulas.py
+"""
+import os
+import re
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "skills", "docx-layout", "scripts"))
+sys.path.insert(0, HERE)
+import check_docx as cd  # noqa: E402
+import docx  # noqa: E402
+import word_style as ws  # noqa: E402
+from docx.oxml import parse_xml  # noqa: E402
+from docx.oxml.ns import nsdecls, qn  # noqa: E402
+from docx.shared import Cm, Pt  # noqa: E402
+from lists import new  # noqa: E402
+
+TMP = tempfile.mkdtemp()
+M = cd.M
+s, r = (lambda i: ws.sub("s", str(i))), (lambda i: ws.sub("r", str(i)))
+SCORE = ["s = ", s(1), " + ", ws.frac(["(r - ", r(1), ")(", s(2), " - ", s(1), ")"], [r(2), " - ", r(1)])]
+
+
+def found(d, *codes, template=None):
+    """Mọi cảnh báo của tệp, bỏ mã không hỏi tới khi có codes."""
+    ws.metadata(d, author="Người viết", title="Mẫu")
+    path = os.path.join(TMP, "ca.docx")
+    d.save(path)
+    return [f"{c}: {m}" for c, m in cd.check(path, template=template) if not codes or c in codes]
+
+
+def math_of(d, k=-1):
+    return cd.math_text(list(d.element.body.iter(f"{M}oMath"))[k])
+
+
+def m01_rieng_dong():
+    for profile in ("thesis", "report"):
+        d = new(profile)
+        ws.paragraph(d, "Điểm quy đổi được nội suy giữa hai mốc:")
+        p = ws.equation(d, SCORE)
+        f = p.paragraph_format
+        assert (f.first_line_indent, f.left_indent, f.right_indent) == (0, 0, 0)
+        assert p._p.find(f".//{M}oMathPara/{M}oMathParaPr/{M}jc").get(f"{M}val") == "center"
+        assert d.paragraphs[-2].paragraph_format.keep_with_next  # đi cùng câu dẫn
+        assert not f.keep_with_next  # nối tiếp nhau thì cả chuỗi bị dồn sang trang mới, trang trước trống
+        ws.paragraph(d, "Trong đó r là điểm gốc.")
+        assert not found(d, "F14", "F2"), found(d)
+
+
+def m02_trong_dong():
+    d = new()
+    p = ws.paragraph(d, "Với ")
+    ws.math(p, r(1), " < ", r(2))
+    p.add_run(" thì mẫu số luôn dương, nên phép chia có nghĩa trong mọi trường hợp được xét ở bảng quy đổi.")
+    assert not found(d), found(d)  # kể cả máy quét văn phong: chỗ công thức không thành hai dấu cách
+
+
+def m03_m04_phan_so_can():
+    d = new()
+    ws.equation(d, SCORE)
+    assert math_of(d) == "s=s_1+((r−r_1)(s_2−s_1))/(r_2−r_1)", math_of(d)
+    body = d.element.body
+    assert len(list(body.iter(f"{M}f"))) == 1 and len(list(body.iter(f"{M}sSub"))) == 6
+    ws.equation(d, ["d = ", ws.root([ws.sup("x", "2"), " + ", ws.sup("y", "2")])])
+    assert math_of(d) == "d=√(x^2+y^2)", math_of(d)
+    ws.equation(d, ["v = ", ws.root("x", "3")])
+    assert math_of(d) == "v=√[3](x)"
+    assert not found(d, "F14", "F2"), found(d)
+
+
+def m05_dai():
+    d = new()
+    p = ws.equation(d, ["T = (a + b) × (c - d)"], ["+ (e + f) × (g - h)"], ["= k"])
+    assert [cd.math_text(e) for e in p._p.iterfind(f".//{M}eqArr/{M}e")] == ["T&=(a+b)×(c−d)", "&+ (e+f)×(g−h)", "&=k"]
+    assert not found(d, "F14"), found(d)
+    long = " + ".join(f"diem{i} × heso{i}" for i in range(1, 12))
+    d = new()  # một dòng thì Word tự ngắt ở dấu phép tính; tử số quá dài thì không ngắt được
+    ws.equation(d, ["T = " + long])
+    assert not found(d, "F14"), found(d)
+    ws.equation(d, ["T = ", ws.frac(long, "n")])
+    d = new()
+    ws.equation(d, ["T = a"], ["+"], ["b"])
+
+
+def m06_danh_so():
+    d = new()
+    ws.paragraph(d, "Công thức nội suy:")
+    ws.equation(d, SCORE, number="1.1", label="noi_suy")
+    t = d.tables[-1]
+    assert cd.layout_table(t._tbl) and len(t.columns) == 3
+    w = [int(c.width) for c in t.columns]
+    assert abs(w[0] - w[2]) < 700 and abs(sum(w) - Cm(ws.text_width_cm(d.sections[0]))) < 2000  # công thức giữa khổ chữ
+    num = t.rows[0].cells[2].paragraphs[0]
+    assert num.text == "(1.1)" and num.alignment == 2
+    ws.paragraph(d, "Hệ số trong công thức ({ref:noi_suy}) lấy từ bảng quy đổi.")
+    assert not found(d, "F2", "F4", "F7", "F10", "F13", "F14"), found(d)  # bảng dàn trang không bị đòi chú thích, tiêu đề
+    lech = new()
+    ws.equation(lech, SCORE, number="1.1")
+    lech.tables[-1].rows[0].cells[2].paragraphs[0].alignment = 0
+    lech = new()  # số gõ thẳng sau công thức: Word coi là công thức trong dòng, hết căn giữa
+    p = lech.add_paragraph()
+    ws.math(p, *SCORE)
+    p.add_run(" (1.1)")
+    tab = new()  # hai nấc tab giữa và phải: cách dàn hợp lệ của người dùng
+    p = tab.add_paragraph("\t")
+    p.paragraph_format.first_line_indent = 0
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(8), 1)
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(16), 2)
+    ws.math(p, *SCORE)
+    p.add_run("\t(1.1)")
+    assert not found(tab, "F2", "F14"), found(tab)
+
+
+def m07_tham_chieu():
+    d = new()
+    ws.paragraph(d, "Theo công thức ({ref:tb}), điểm được làm tròn.")  # nhắc trước, công thức đứng sau
+    ws.equation(d, ["m = ", ws.frac("a + b", "2")], number="1.1", label="tb")
+    codes = [c.strip() for c, _ in cd.field_results(d.element.body)]
+    assert codes == [r"REF HB_tb \h", r"STYLEREF 1 \s", r"SEQ Công_thức \* ARABIC \s 1"], codes
+    assert "công thức (1.1)" in d.paragraphs[1].text, d.paragraphs[1].text
+    assert not found(d, "F10", "F14"), found(d)
+    ws.paragraph(d, "So với công thức (3.7) thì cách này gọn hơn.")
+    d = new()  # số công thức của tài liệu khác, có dẫn nguồn
+    ws.paragraph(d, "Cách tính lấy theo công thức (3.7) của tài liệu [2].")
+    assert not found(d, "F14"), found(d)
+
+
+def m08_lech_do_thut():
+    d = new()  # đứng một mình thì Word không tính thụt đầu dòng của Normal (đo trên Word 16)
+    p = d.add_paragraph()
+    ws.math(p, *SCORE)
+    assert not found(d, "F14"), found(d)
+    p.paragraph_format.left_indent = Cm(2)
+    d = new()
+    d.add_paragraph("s = a + b").alignment = 1  # công thức gõ bằng chữ thì có tính
+
+
+def m09_m10_khung():
+    d = new()
+    ws.equation(d, ["a = b + c"], box=True)
+    assert d.element.body.find(f".//{M}borderBox") is not None and math_of(d) == "a=b+c"
+    ws.equation(d, ["a = b - c"])
+    assert len(list(d.element.body.iter(f"{M}borderBox"))) == 1  # không yêu cầu thì không đóng khung
+    assert not found(d, "F14"), found(d)
+
+
+def m11_trong_bang():
+    d = new()
+    ws.table(d, [["Đại lượng", "Cách tính"], ["Trung bình", ""]], caption="Bảng 1.1. Cách tính")
+    p = d.tables[-1].rows[1].cells[1].paragraphs[0]
+    p.paragraph_format.left_indent = Cm(1)
+    ws.math(p, "m = ", ws.frac("a + b", "2"))
+    assert not found(d, "F14"), found(d)
+
+
+def m12_khong_phai_toan():
+    d = new()
+    ws.code(d, ["s = s1 + (r - r1) * (s2 - s1) / (r2 - r1)", r"\frac{a}{b}"])
+    for t in ("Địa chỉ có dạng https://vi.example/tim?ten=a*b&trang=2 khi lọc theo tên.", "x = y + 1", "8 × 0,6 = 4,8",
+              "MAX_SIZE = 20", r"Tệp nằm ở C:\text\times\alpha trên máy chủ.", "7 / 10 = 0,7"):
+        d.add_paragraph(t)
+    assert not found(d, "F14"), found(d)
+    d = new()
+    ws.paragraph(d, "s = s1 + (r - r1) * (s2 - s1) / (r2 - r1)")
+    for tex in (r"Điểm tính theo \frac{a}{b} rồi làm tròn.", r"Giá trị $x_{1}^2$ được ghi lại."):
+        d = new()
+        ws.paragraph(d, tex)
+
+
+def m13_giu_phep_tinh():
+    d = new()
+    ws.equation(d, ["x = ", ws.frac("a + b", "c")])
+    ws.equation(d, ["x = a + ", ws.frac("b", "c")])
+    ws.equation(d, ["y ≤ ", ws.paren([ws.frac("a - b", "c")]), " × ", ws.words("Số ngày-công"), " - k"])
+    assert [math_of(d, k) for k in (0, 1, 2)] == ["x=(a+b)/(c)", "x=a+(b)/(c)", "y≤((a−b)/(c))×Số ngày-công−k"]
+    shared = ws.sub("x", "1")  # một phần dùng hai lần không bị dời khỏi chỗ đầu
+    ws.equation(d, [shared, " + ", shared])
+    assert math_of(d) == "x_1+x_1"
+    for bad in (r"\frac{a}{b}", "x^2"):
+        try:
+            ws.equation(d, [bad])
+        except ValueError:
+            continue
+        raise AssertionError(f"phải từ chối {bad}")
+    assert math_of(d) == "x_1+x_1"  # bị từ chối thì tài liệu không đổi
+
+
+def m14_ky_hieu_giu_nguyen():
+    d = new()
+    ws.paragraph(d, "Mật khẩu băm bằng SHA256, truyền qua HTTP2, khổ A4, cột x1 và mã SP2 giữ nguyên trong bảng dữ liệu.")
+    ws.equation(d, ["A2 + B1"])
+    assert not list(d.element.body.iter(f"{M}sSub")) and math_of(d) == "A2+B1"
+    assert "SHA256" in d.paragraphs[1].text and not found(d, "F14"), found(d)
+
+
+def m15_danh_so_lai():
+    d = new()
+    ws.equation(d, ["a = b"], number="1.1", label="mot")
+    ws.equation(d, ["a = c"], number="1.1")  # chèn mà chưa cập nhật trường
+    fields = [c for c, _ in cd.field_results(d.element.body)]
+    assert sum("SEQ Công_thức" in c for c in fields) == 2 and not any("SEQ Bảng" in c or "SEQ Hình" in c for c in fields)
+    d = new("report")  # tài liệu không đánh theo chương
+    ws.equation(d, ["a = b"], number="1")
+    assert [c.strip() for c, _ in cd.field_results(d.element.body)] == [r"SEQ Công_thức \* ARABIC"]
+    d.add_paragraph("Phần sau", style="Heading 1")
+    ws.equation(d, ["a = c"], number="2")
+    assert not found(d, "F14"), found(d)
+
+
+def m16_mau_can_trai():
+    d = new()
+    ws.equation(d, SCORE, align="left")
+    ws.equation(d, SCORE, align="left", number="1.1")
+    assert len(d.tables[-1].columns) == 2 and not found(d, "F14"), found(d)
+    d.add_paragraph()
+    d.paragraphs[-1].paragraph_format.left_indent = Cm(2)
+    d.paragraphs[-1]._p.append(parse_xml(f'<m:oMathPara {nsdecls("m")}><m:oMathParaPr><m:jc m:val="left"/></m:oMathParaPr>'
+                                         f'<m:oMath><m:r><m:t>a=b</m:t></m:r></m:oMath></m:oMathPara>'))
+    assert not found(d, "F14"), found(d)  # căn trái có chủ ý, thụt bao nhiêu là việc của mẫu
+
+
+def dong_cung_dong():
+    d = new()  # mẫu đặt giãn dòng cố định: equation() trả về dòng đơn, đoạn tự đặt thì nhắc
+    d.styles["Normal"].paragraph_format.line_spacing = Pt(15)
+    p = ws.equation(d, SCORE)
+    assert p.paragraph_format.line_spacing == 1.0 and not found(d, "F14"), found(d)
+    ws.math(d.add_paragraph(), *SCORE)
+
+
+def main():
+    cases = [v for k, v in globals().items() if callable(v) and re.match(r"m\d\d_|dong_", k)]
+    failed = 0
+    for case in cases:
+        try:
+            case()
+            print("đạt  ", case.__name__)
+        except Exception as e:
+            failed += 1
+            print("TRƯỢT", case.__name__, type(e).__name__, str(e)[:300])
+    print(f"{len(cases) - failed}/{len(cases)} ca đạt")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

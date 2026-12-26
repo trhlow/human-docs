@@ -70,6 +70,8 @@ F11. Thuộc tính tệp (File > Info) không để lộ công cụ: python-docx
 
 F12. Dựng trên mẫu của trường thì khổ giấy, hướng trang và lề của từng phần giống mẫu; không có mẫu thì giống bộ định dạng đã chọn. `check_docx.py --template mau.docx` so với mẫu; không có `--template` thì so với bộ trong `--profile` và nhắc chạy lại với mẫu nếu tài liệu thật ra dựng trên mẫu. Lệch dưới 1 mm là do Word làm tròn, không báo.
 
+F14. Công thức chính đặt trên dòng riêng, căn giữa khổ chữ, không thụt, không khung, dựng bằng công thức của Word (`ws.equation`; trong câu thì `ws.math`), không dùng ảnh hay để mã LaTeX. Đó là mặc định của skill: nơi nhận hay người dùng yêu cầu căn trái, đóng khung, đánh số thì theo yêu cầu đó. Chỉ đánh số khi nơi nhận yêu cầu hay bài có nhắc lại, bằng `number="2.1", label=...` và “công thức ({ref:nhan})”. Khi chuyển công thức gõ bằng chữ, giữ nguyên thứ tự phép tính, ngoặc, chỉ số, dấu và đơn vị; ký hiệu chưa rõ thì để nguyên và hỏi. Dấu “=” trong mã nguồn, địa chỉ web, cấu hình không phải công thức. Tài liệu có công thức thì đọc `references/formulas.md` trước khi dựng.
+
 ## Không bịa thông tin trên trang bìa
 
 Tên trường, khoa, lớp, mã sinh viên, họ tên sinh viên và giảng viên hướng dẫn, tên đề tài, ngày tháng là thông tin của người dùng. Thiếu thì hỏi trong lượt hỏi trước khi soạn, không điền tên hay số giả. Chỗ người dùng muốn để trống thì để dấu chấm ("Mã sinh viên: ........"), không để "[Điền tên]".

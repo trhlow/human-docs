@@ -34,6 +34,7 @@ CITE = __import__("re").compile(r"\[(\d+(?:\s*[,–-]\s*\d+)*)(?:,\s*tr\.[^\]]*)
 REF_HEADING = re.compile(r"tài liệu tham khảo|danh mục tài liệu", re.IGNORECASE)
 FIELD_ERROR = __import__("re").compile(r"\b(?:Error|Lỗi)! [^.!]{5,80}\.|No table of contents entries found")
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
 
 
 def style_chain(doc, style_id):
@@ -384,6 +385,52 @@ def text_outside(el, pattern, mark=""):
             elif not (e.tag == f"{W}tab" and e.getparent().tag != f"{W}r"):
                 out.append(" ")
     return "".join(out)
+
+
+def math_text(el):
+    """Công thức OMML viết trên một dòng, giữ nguyên thứ tự và nhóm phép tính: "(a + b)/(c)", "s_1", "x^2", "√(x)". Dùng
+    để đọc lại, đối chiếu và báo lỗi, không phải để đưa vào tài liệu."""
+    part = lambda name: math_text(el.find(f"{M}{name}")) if el.find(f"{M}{name}") is not None else ""
+    tag = el.tag.replace(M, "")
+    if tag == "f":
+        return f"({part('num')})/({part('den')})"
+    if tag in ("sSub", "sSup", "sSubSup"):
+        return part("e") + (f"_{part('sub')}" if tag != "sSup" else "") + (f"^{part('sup')}" if tag != "sSub" else "")
+    if tag == "rad":
+        return f"√[{part('deg')}]({part('e')})" if part("deg") else f"√({part('e')})"
+    if tag == "d":
+        return "(" + ", ".join(math_text(e) for e in el.findall(f"{M}e")) + ")"
+    if tag == "nary":
+        ch = el.find(f"{M}naryPr/{M}chr")
+        return f"{ch.get(f'{M}val') if ch is not None else '∫'}_({part('sub')})^({part('sup')}) {part('e')}"
+    if tag == "eqArr":
+        return "\n".join(math_text(e) for e in el.findall(f"{M}e"))
+    return "".join((c.text or "") if c.tag in (f"{M}t", f"{W}t") else math_text(c) for c in el
+                   if c.tag.startswith((M, W)) and not c.tag.endswith("Pr"))
+
+
+def prose_text(el):
+    """Chữ của đoạn cho máy quét văn phong: mỗi công thức trong dòng thành một chữ "x", để chỗ công thức không bị tưởng là
+    thiếu chữ hay hai dấu cách liền nhau. Đoạn chỉ có công thức thì rỗng."""
+    if el.find(f".//{M}oMath") is None or not text(el).strip():
+        return text(el)
+    return "".join("x" if e.tag == f"{M}oMath" else (e.text or "") if e.tag == f"{W}t" else " "
+                   for e in el.iter(f"{W}t", f"{W}br", f"{W}tab", f"{M}oMath")
+                   if not (e.tag == f"{W}tab" and e.getparent().tag != f"{W}r")
+                   and (e.tag == f"{M}oMath" or not any(a.tag == f"{M}oMath" for a in e.iterancestors())))
+
+
+FORMULA_NO = re.compile(r"\(\s*((?:PL\.)?\d+(?:\.\d+)*)\s*\)$")
+# Dấu của mã nguồn, địa chỉ, cấu hình: dòng có chúng không phải công thức gõ bằng chữ.
+CODE_SIGN = re.compile(r"""==|!=|:=|->|=>|://|[;{}\[\]?&"'$\\@]|\b(?:var|let|const|int|float|return|def|if|else|for)\b|\w\.\w+\(""")
+
+
+def text_formula(t):
+    """Dòng chữ là một công thức gõ tay: một vế trái ngắn, dấu quan hệ, vế phải chỉ gồm toán hạng và ít nhất một phép
+    tính; không có dấu của mã nguồn, không phải câu văn."""
+    m = re.fullmatch(r"([^=≈≤≥<>]{1,60}?)\s*[=≈≤≥<>]\s*(\S.*)", t.strip())
+    return bool(m) and len(t) <= 200 and not CODE_SIGN.search(t) and len(m.group(1).split()) <= 6 and \
+        bool(re.search(r"[\w)%]\s*[+−*/×·÷^-]\s*[\w(]", m.group(2))) and not re.search(r"[.!?:]$|\w[,.]\s+\w", t.strip())
 
 
 LIST_TOL = 113  # 0,2 cm (twip): lệch ít hơn thì mắt khó thấy; ngưỡng do skill chọn
@@ -881,7 +928,10 @@ def check(path, profile="thesis", template=None):
             next(a for a in el.iterancestors() if a.tag == f"{W}tbl").find(f"{W}tr") is next(a for a in el.iterancestors() if a.tag == f"{W}tr")
         if bold_runs and not first_row and not CAPTION.match(t):
             add("F8", f"In đậm ngoài tiêu đề: {bold_runs[0][:40]!r} trong {t[:50]!r}")
-        if not in_table and not has_drawing and t and not is_code and not CAPTION.match(t) and not REFERENCE.match(t) and not in_refs:
+        # công thức trên dòng riêng căn giữa, không căn đều như câu văn: dòng chữ là công thức, hay công thức kèm số "(2.1)"
+        formula = text_formula(t) or (el.find(f".//{M}oMath") is not None and FORMULA_NO.sub("", t).strip() == "")
+        if not in_table and not has_drawing and t and not is_code and not formula and not CAPTION.match(t) and \
+                not REFERENCE.match(t) and not in_refs:
             jc = inherited(doc, el, f"{W}jc")
             if jc is None or jc.get(f"{W}val") != "both":
                 add("F2", f"Đoạn nội dung không căn đều hai bên ({jc.get(f'{W}val') if jc is not None else 'left'}): {t[:50]!r}")
@@ -1140,7 +1190,7 @@ def check(path, profile="thesis", template=None):
         texts = []
         for el in paragraphs:
             fonts = {(run_font(doc, r, el) or FONT).lower() for r in el.iter(f"{W}r") if text(r).strip()}
-            texts.append("" if (fonts and fonts <= MONO) or toc_line(el) else text(el))
+            texts.append("" if (fonts and fonts <= MONO) or toc_line(el) else prose_text(el))
         # Số thứ tự ô bảng của từng đoạn (ô lồng trong ô lấy ô trong cùng). Không dùng id(): lxml tạo lại đối tượng.
         cell_of = {}
         for i, tc in enumerate(body.iter(f"{W}tc")):

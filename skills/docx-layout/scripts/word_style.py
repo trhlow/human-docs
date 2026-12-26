@@ -13,6 +13,7 @@
     ws.bullets(doc, ["Máy chủ chạy MySQL", "Máy thí sinh chỉ cần trình duyệt"])
     ws.steps(doc, ["Cài .NET 8", "Chạy dotnet run"])  # danh sách đánh số 1., 2., ...
     ws.code(doc, ["dotnet build", "dotnet test"])
+    ws.equation(doc, ["m = ", ws.frac("a + b", "2")], number="1.1", label="tb")  # công thức: references/formulas.md
     doc.add_paragraph("Tài liệu tham khảo", style=ws.UNNUMBERED)
     ws.references(doc, [("nguyen2014", "N. H. Dũng, N. T. Nghe, ...")])  # đánh số tự động, thứ tự theo quy định
     ws.metadata(doc, author="Tên người viết", title="Báo cáo")
@@ -707,24 +708,33 @@ def _caption(doc, caption, style, label=None):
         return p
     kind, chapter, n, rest = m.groups()
     p.add_run(kind + " ")
+    _number(doc, p, kind, chapter, n, label)
+    _check_keys(rest)
+    _rich(doc, p, rest)
+    return p
+
+
+def _number(doc, p, kind, chapter, n, label=None):
+    """Số "1.1" của chú thích hay công thức: STYLEREF cho số chương, SEQ kind cho số thứ tự. chapter=None: chỉ số thứ tự.
+    label: đặt dấu trang quanh số, sửa chữ hiện của các tham chiếu đã viết trước đó."""
     if chapter == "PL":  # phụ lục: "Bảng PL.1"; PHỤ LỤC không phải Heading 1 có số nên chú thích đầu đặt lại số bằng \\r
         import re
         first = p.add_run("PL.")
         restarted = any(re.match(rf"\s*SEQ {kind} \\r", t.text or "") for t in doc.element.body.iter(qn("w:instrText")))
         # các chú thích sau chỉ tăng tiếp: chèn một bảng phụ lục rồi Update Field thì số sau tự đổi
         last = _field(p, f"SEQ {kind} \\* ARABIC" if restarted else f"SEQ {kind} \\r 1 \\* ARABIC", n)[-1]
+    elif chapter is None:
+        runs = _field(p, f"SEQ {kind} \\* ARABIC", n)
+        first, last = runs[0], runs[-1]
     else:
         first = _field(p, "STYLEREF 1 \\s", chapter)[0]
         p.add_run(".")
         last = _field(p, f"SEQ {kind} \\* ARABIC \\s 1", n)[-1]
-    _check_keys(rest)
-    _rich(doc, p, rest)
     if label:
         name = "HB_" + label
         _bookmark(doc, p, name, first, last)
         for t, _ in _ref_results(doc, name):
-            t.text = f"{chapter}.{n}"
-    return p
+            t.text = f"{chapter}.{n}" if chapter else n
 
 
 def paragraph(doc, text, style=None):
@@ -926,6 +936,164 @@ def picture(doc, path, caption, text_px=None, dpi_scale=1, label=None, width_cm=
     p.paragraph_format.first_line_indent = 0
     p.add_run().add_picture(path, width=w)
     _caption(doc, caption, "Caption", label)
+    return p
+
+
+# Công thức: dựng bằng đối tượng công thức của Word (OMML). Mỗi hàm dưới đây ra đúng một cấu trúc, tham số là chuỗi, phần tử
+# do các hàm này trả về, hoặc list trộn cả hai; không có bộ đọc LaTeX. Cấu trúc khác (tổng, tích phân) thì truyền thẳng
+# phần tử OMML dựng bằng parse_xml.
+RELATION = __import__("re").compile(r"[=≈≠≤≥<>]")
+
+
+def _parts(parts):
+    return list(parts) if isinstance(parts, (list, tuple)) else [parts]
+
+
+def _omml(tag, *slots):
+    """Phần tử m:tag; slots: [(tên phần con, nội dung)]. Nội dung được chép lại nên một phần dùng được nhiều lần."""
+    import copy
+    import re
+    el = parse_xml(f'<m:{tag} {nsdecls("m", "w")}/>')
+    for name, content in slots:
+        slot = el if name is None else el.makeelement(qn(f"m:{name}"), {})
+        for part in _parts(content):
+            if not isinstance(part, str):
+                slot.append(copy.deepcopy(part))
+                continue
+            if re.search(r"\\[A-Za-z]|\^", part):
+                raise ValueError(f"{part!r}: không nhận LaTeX; dùng ws.frac, ws.sub, ws.sup, ws.root")
+            run = parse_xml(f'<m:r {nsdecls("m")}><m:t xml:space="preserve"/></m:r>')
+            # dấu trừ toán học; bỏ dấu cách quanh phép tính vì Word tự chừa khoảng, để cả hai thì công thức quá thưa
+            part = re.sub(r"\s*([=≈≠≤≥<>+\u2212×·÷*/(),&])\s*", r"\1", part.replace("-", "\u2212"))
+            run[0].text = re.sub(r"^(&[+\u2212×·÷])", r"\1 ", part)  # dấu mở đầu dòng tiếp theo: Word không tự chừa khoảng
+            slot.append(run)
+        if name is not None:
+            el.append(slot)
+    return el
+
+
+def frac(num, den):
+    """Phân số: frac(["a + b"], "c") là (a + b)/c."""
+    return _omml("f", ("num", num), ("den", den))
+
+
+def sub(base, index):
+    """Chỉ số dưới: sub("s", "1"). Chỉ dùng khi chữ số thật sự là chỉ số; SHA256, A2, x1 trong mã giữ nguyên là chữ."""
+    return _omml("sSub", ("e", base), ("sub", index))
+
+
+def sup(base, exponent):
+    return _omml("sSup", ("e", base), ("sup", exponent))
+
+
+def root(content, degree=None):
+    el = _omml("rad", ("deg", degree or []), ("e", content))
+    if degree is None:
+        el.insert(0, parse_xml(f'<m:radPr {nsdecls("m")}><m:degHide m:val="1"/></m:radPr>'))
+    return el
+
+
+def paren(content):
+    """Ngoặc tròn cao theo nội dung (quanh phân số). Ngoặc quanh biểu thức một dòng thì viết thẳng trong chuỗi."""
+    return _omml("d", ("e", content))
+
+
+def words(text):
+    """Chữ thường trong công thức: tên đại lượng ("Số ngày trễ"), đơn vị, hàm. Đứng thẳng, font chữ của bài, giữ gạch nối."""
+    run = parse_xml(f'<m:r {nsdecls("m", "w")}><m:rPr><m:nor/></m:rPr><w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}" '
+                    f'w:cs="{FONT}"/></w:rPr><m:t xml:space="preserve"/></m:r>')
+    run[-1].text = text
+    return run
+
+
+def math(p, *parts):
+    """Thêm công thức trong dòng vào cuối đoạn p: p = ws.paragraph(doc, "Với "); ws.math(p, ws.sub("r", "1"), " < 5");
+    p.add_run(" thì ...")."""
+    p._p.append(_omml("oMath", (None, parts)))
+    return p
+
+
+def _aligned(line):
+    """Dòng của công thức nhiều dòng: đặt mốc thẳng hàng "&" trước dấu quan hệ đầu tiên, không có thì ở đầu dòng."""
+    out, line = [], _parts(line)
+    if any("&" in part for part in line if isinstance(part, str)):
+        raise ValueError("Công thức nhiều dòng không nhận '&' trong chữ: Word dùng nó làm mốc thẳng hàng")
+    for k, part in enumerate(line):
+        m = RELATION.search(part) if isinstance(part, str) else None
+        if m:
+            return out + [part[:m.start()] + "&" + part[m.start():]] + line[k + 1:]
+        out.append(part)
+    return ["&" + line[0]] + line[1:] if isinstance(line[0], str) else ["&"] + line
+
+
+def equation(doc, *lines, number=None, label=None, box=False, align="center"):
+    """Công thức trên dòng riêng, căn giữa khổ chữ, không thụt, không khung, không số.
+
+        ws.equation(doc, ["s = ", ws.sub("s", "1"), " + ", ws.frac(["a - b"], "c")])
+
+    Mỗi tham số trong lines là một dòng của cùng một công thức: công thức dài thì tự chia ở dấu phép tính, dòng sau mở đầu
+    bằng dấu đó; các dòng thẳng nhau ở dấu "=". number="2.1" (hoặc "3" khi tài liệu không đánh theo chương): số trong
+    ngoặc ở lề phải, là trường của Word; nhắc tới bằng "công thức ({ref:label})". box=True, align="left" chỉ dùng khi nơi
+    nhận hay người dùng yêu cầu. Trả về đoạn chứa công thức."""
+    import re
+    m = re.fullmatch(r"(?:(\d+|PL)\.)?(\d+)", number) if number else None
+    if number and not m:
+        raise ValueError(f"Số công thức {number!r}: viết như '2.1', 'PL.1' hoặc '3'")
+    if label:
+        _check_keys(f"{{ref:{label}}}")
+    if len(lines) == 1:
+        body = _parts(lines[0])
+    else:
+        rows = _omml("eqArr", *[("e", _aligned(line)) for line in lines])
+        tall = rows.find(".//" + qn("m:f")) is not None or rows.find(".//" + qn("m:rad")) is not None
+        # dòng cách dòng 1,5; có phân số, căn thì 2, nếu không tử số chạm dòng trên (xem trên Word 16)
+        rows.insert(0, parse_xml(f'<m:eqArrPr {nsdecls("m")}><m:rSpRule m:val="{2 if tall else 1}"/></m:eqArrPr>'))
+        body = [rows]
+    omath = _omml("oMath", (None, [_omml("borderBox", ("e", body))] if box else body))
+    para = parse_xml(f'<m:oMathPara {nsdecls("m")}><m:oMathParaPr><m:jc m:val="{align}"/></m:oMathParaPr></m:oMathPara>')
+    para.append(omath)
+    before = [e for e in doc.element.body if e.tag != qn("w:sectPr")][-1:]
+    if before and before[0].tag == qn("w:p"):  # câu dẫn không ở lại cuối trang trước
+        before[0].get_or_add_pPr().get_or_add_keepNext()
+    if m:
+        # Bảng không viền: cột trống bên trái rộng bằng cột số nên công thức vẫn ở giữa khổ chữ. Đã thử cách số trong mảng
+        # công thức "#(2.1)" của Word: lưu lại thì mã trường thành chữ m:t, công cụ khác không đọc được số tự động nữa.
+        total, side = text_width_cm(doc.sections[-1]), 1.75
+        widths = ([side] if align == "center" else []) + [total - side * (2 if align == "center" else 1), side]
+        t = doc.add_table(rows=1, cols=len(widths))
+        t.autofit = False
+        t._tbl.tblPr.append(parse_xml(f'<w:tblBorders {nsdecls("w")}>' + "".join(
+            f'<w:{b} w:val="nil"/>' for b in ("top", "left", "bottom", "right", "insideH", "insideV")) + '</w:tblBorders>'))
+        layout = t._tbl.tblPr.find(qn("w:tblLayout"))
+        if layout is not None:
+            t._tbl.tblPr.append(layout)  # thứ tự của đặc tả: tblBorders, tblLayout, tblCellMar, tblLook
+        t._tbl.tblPr.append(parse_xml(f'<w:tblCellMar {nsdecls("w")}><w:left w:w="0" w:type="dxa"/><w:right w:w="0" '
+                                      f'w:type="dxa"/></w:tblCellMar>'))
+        look = t._tbl.tblPr.find(qn("w:tblLook"))
+        if look is not None:
+            t._tbl.tblPr.append(look)
+        t.rows[0]._tr.get_or_add_trPr().append(parse_xml(f'<w:cantSplit {nsdecls("w")}/>'))
+        for c, w in enumerate(widths):
+            t.columns[c].width = t.rows[0].cells[c].width = Cm(w)
+            t.rows[0].cells[c].vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+        paragraphs = [c.paragraphs[0] for c in t.rows[0].cells]
+        p, num = paragraphs[-2:]
+        num.add_run("(")
+        _number(doc, num, "Công_thức", *m.groups(), label)
+        num.add_run(")")
+    else:
+        p = num = doc.add_paragraph()
+        paragraphs = [p]
+    for q in paragraphs:
+        f = q.paragraph_format
+        f.first_line_indent = f.left_indent = f.right_indent = 0
+        f.keep_together = True  # không giữ với đoạn sau: nhiều công thức liên tiếp sẽ dồn cả chuỗi sang trang mới
+        q.alignment = WD_ALIGN_PARAGRAPH.CENTER if align == "center" else WD_ALIGN_PARAGRAPH.LEFT
+        if isinstance(_inherited(q.style, "line_spacing"), int):  # mẫu giãn dòng cố định (pt): che mất phân số
+            f.line_spacing = 1.0
+    if m:
+        num.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p._p.append(para)
     return p
 
 
