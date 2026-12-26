@@ -14,6 +14,7 @@ import re
 import shutil
 import sys
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -717,27 +718,32 @@ BAD = [  # (bài, các ca phải bị bắt, cách làm sai: hàm sửa tệp, h
     ("phan-bien-ct", "PB-05", lambda d: drop(para(d, "Phần mềm quản lý lô cây")))]
 
 
-def selftest():
+def trial(task, how):
+    """Các ca bị bắt khi chấm lời giải đúng đã bị làm sai theo how (None: để nguyên)."""
+    work = Path(tempfile.mkdtemp()) / "bai"
     build = {"dung-moi": good_new, "theo-mau": good_template, "sua-tep": good_edit}
-    root = Path(tempfile.mkdtemp())
+    prepare(task, work)
+    if task in build:
+        build[task](work / FILE, **(how if isinstance(how, dict) else {}))
+    if callable(how):
+        d = docx.Document(work / FILE)
+        how(d)
+        d.save(work / FILE)
+    return {i for i, _, ok in GRADE[task](work, how if isinstance(how, str) else REPLY[task]) if not ok}
+
+
+def trial_bad(k):
+    return trial(BAD[k][0], BAD[k][2])
+
+
+def selftest():
     for expr, ok in (("S = 100 * (N_1 - N_2) / N_0", True), ("S=((N_1−N_2))/(N_0)×100", True), ("S=(N₁−N₂)/N₀×100%", True), ("S=N_1−(N_2)/(N_0)×100", False), ("S = x", False), ("S=(N_1−N_2)/(N_0)", False)):
         assert same(S, expr) is ok, expr
-
-    def run(task, how):
-        work = root / "bai"
-        shutil.rmtree(work, ignore_errors=True)
-        prepare(task, work)
-        kw = how if isinstance(how, dict) else {}
-        if task in build:
-            build[task](work / FILE, **kw)
-        if callable(how):
-            d = docx.Document(work / FILE)
-            how(d)
-            d.save(work / FILE)
-        return {i for i, _, ok in GRADE[task](work, how if isinstance(how, str) else REPLY[task]) if not ok}
     for task in TASKS:
-        assert not run(task, None), (task, run(task, None))
-    wrong = [(k, task, want, got) for k, (task, want, how) in enumerate(BAD) for got in [run(task, how)] if got != set(want.split())]
+        assert not trial(task, None), (task, trial(task, None))
+    with ProcessPoolExecutor(4) as pool:
+        got = list(pool.map(trial_bad, range(len(BAD)), chunksize=4))
+    wrong = [(k, task, want, g) for k, ((task, want, _), g) in enumerate(zip(BAD, got)) if g != set(want.split())]
     assert not wrong, "\n".join(map(str, wrong))
     print(f"selftest ok: 4 lời giải đúng, {len(BAD)} bản cố ý làm sai")
 
