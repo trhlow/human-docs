@@ -13,7 +13,8 @@ Báo cáo đúng lúc viết có thể thành sai sau khi phần mềm đổi. S
 
 3. Các nhóm cần đưa vào bảng: tên đề tài, tên hệ thống và logo; phạm vi; vai trò và quyền; số chức năng; số bảng dữ liệu; phiên bản công nghệ; công thức, quy tắc nghiệp vụ; kết quả đo; mốc thời gian; hạn chế; kết luận.
 4. Lần ngược từng mục tiêu của đề cương: yêu cầu → chỗ thiết kế → mã → kiểm thử → trang báo cáo. Mắt xích nào trống thì báo. Mục tiêu bỏ hay đổi so với đề cương thì hỏi đã được giảng viên đồng ý chưa.
-5. Video: xem các khung hình chính, so giao diện và con số với bản hiện tại. Không xem được video thì ghi là chưa kiểm.
+5. Công thức: đặt công thức trong báo cáo cạnh biểu thức trong mã và một ví dụ tính tay. So thứ tự phép tính, mẫu số, điều kiện áp dụng (mẫu số khác 0, khoảng giá trị), đơn vị, cách làm tròn, rồi so kết quả với số trong bảng. Viết khác dạng mà ra cùng kết quả thì không phải chỗ lệch. Nguồn của công thức kiểm theo `sources.md`; cách trình bày thuộc F14 của docx-layout.
+6. Video: xem các khung hình chính, so giao diện và con số với bản hiện tại. Không xem được video thì ghi là chưa kiểm.
 
 Mỗi chỗ lệch ghi theo dạng phát hiện ở `review.md`. Chuẩn chưa rõ thì hỏi, không sửa hàng loạt theo một nguồn chưa xác minh.
 

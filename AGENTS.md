@@ -28,13 +28,15 @@ Ba skill phải nằm cạnh nhau: `check_docx.py` tìm `check.py` ở `../../hu
 ```bash
 python skills/humanize-writing/scripts/check.py --selftest
 python skills/docx-layout/scripts/check_docx.py --selftest
+python tests/docx-layout/lists.py
+python tests/docx-layout/formulas.py
 python tests/release/zip.py --selftest
 claude plugin validate --strict .
 ```
 
-GitHub Actions chạy ba lệnh Python ở trên trên Windows, macOS và Linux sau mỗi lần push.
+GitHub Actions chạy các lệnh Python ở trên trên Windows, macOS và Linux sau mỗi lần push.
 
-Thay đổi về trình bày (`word_style.py`, bộ định dạng) còn phải dựng một tệp mẫu, xuất PDF bằng Word hoặc LibreOffice và xem trang. Máy quét không thấy được ảnh mờ, khoảng trắng lạ hay dòng lệch tâm.
+Thay đổi về trình bày (`word_style.py`, bộ định dạng) còn phải dựng một tệp mẫu (`python tests/docx-layout/sample.py mau.docx` cho danh sách và công thức), xuất PDF bằng Word hoặc LibreOffice và xem trang. Máy quét không thấy được ảnh mờ, khoảng trắng lạ hay dòng lệch tâm.
 
 ## Phát hành
 

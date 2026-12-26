@@ -142,6 +142,7 @@ R7. Giọng tác giả. Viết như người làm ra hệ thống, không kể l
 
 - Đây là dấu hiệu, không phải bằng chứng. Văn bản đúng ngữ pháp, trang trọng hay dùng từ nối không tự động là văn AI.
 - Không thay máy móc mọi từ trong danh sách bằng từ đồng nghĩa: làm vậy chỉ giấu dấu hiệu chứ không sửa được câu rỗng.
+- Công thức không phải câu văn: không đổi tên biến, thứ tự phép tính, ngoặc, dấu, đơn vị. Chỉ sửa câu dẫn vào và đoạn giải thích ký hiệu. Cách trình bày thuộc F14 của docx-layout.
 - Thuật ngữ chuyên ngành ("vai trò" trong phân quyền, "tối ưu" khi có số đo) giữ nguyên nếu đúng nghĩa.
 - Không cố "lừa" máy dò AI bằng lỗi chính tả, tiếng lóng, từ viết tắt kiểu "kô", "cx": tài liệu trang trọng cần đúng chính tả. Máy dò báo nhầm khá nhiều: Liang và cộng sự (Patterns, 2023) thấy bảy máy dò xếp nhầm trung bình 61 % bài luận TOEFL của người không bản ngữ vào loại văn AI. Thứ người chấm nhận ra là nội dung rỗng và khuôn sáo, nên sửa thứ đó.
 - Một dấu hiệu lẻ không chứng minh gì; nhiều dấu hiệu dồn trong một đoạn mới đáng sửa.

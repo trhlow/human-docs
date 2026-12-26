@@ -102,8 +102,8 @@ Mã trong ngoặc vuông là số quy tắc trong `SKILL.md`, agent tra quy tắ
   | `report` | Báo cáo thực tập, báo cáo công việc | 1. / 1.1. / 1.1.1., đoạn thụt đầu dòng 1,27 cm |
 
 - Thông số của `thesis` chọn từ khảo sát quy định trình bày của 22 trường (26/11/2026): một lựa chọn vào bộ định dạng khi chiếm từ 80 % số văn bản có nêu nó.
-- `scripts/word_style.py` dựng tệp: `setup`, `table`, `picture`, `paragraph`, `references`, `toc`, `bullets`, `steps`, `code`, `metadata`, `smart_quotes`. Số chú thích, trích dẫn “[1]” và tham chiếu “Bảng 1.2” là trường của Word: thêm, bớt bảng hay nguồn rồi cập nhật trường thì số tự đổi, bấm vào thì tới đúng chỗ.
-- `scripts/check_docx.py` tìm chữ màu (và chữ mất màu của mẫu), tiêu đề gõ số tay hay có đường kẻ, chú thích và trích dẫn gõ số tay, liên kết trỏ tới dấu trang không có, ảnh cắt bằng Word, ô bảng xuống dòng còn một chữ, chữ lỗi trường Word, tham chiếu tới bảng, hình, tài liệu không có, số chú thích trùng; dựng trên mẫu của trường thì thêm `--template mau.docx` để so style, khổ giấy và lề với mẫu thay cho mặc định; nếu `humanize-writing` nằm cạnh thì quét luôn văn phong của chữ trong tệp.
+- `scripts/word_style.py` dựng tệp: `setup`, `table`, `picture`, `paragraph`, `references`, `toc`, `bullets`, `steps`, `equation`, `code`, `metadata`, `smart_quotes`. Số chú thích, trích dẫn “[1]” và tham chiếu “Bảng 1.2” là trường của Word: thêm, bớt bảng hay nguồn rồi cập nhật trường thì số tự đổi, bấm vào thì tới đúng chỗ.
+- `scripts/check_docx.py` tìm chữ màu (và chữ mất màu của mẫu), tiêu đề gõ số tay hay có đường kẻ, chú thích và trích dẫn gõ số tay, liên kết trỏ tới dấu trang không có, ảnh cắt bằng Word, ô bảng xuống dòng còn một chữ, chữ lỗi trường Word, tham chiếu tới bảng, hình, tài liệu không có, số chú thích trùng, danh sách thụt lệch, công thức lệch tâm hay tràn lề; dựng trên mẫu của trường thì thêm `--template mau.docx` để so style, khổ giấy và lề với mẫu thay cho mặc định; nếu `humanize-writing` nằm cạnh thì quét luôn văn phong của chữ trong tệp.
 
 ### academic-thesis: kiểm chứng và bảo vệ
 
@@ -288,17 +288,21 @@ Cần Python 3, `python-docx`; `pymupdf` và `pyyaml` để chạy đủ như CI
 pip install python-docx pymupdf pyyaml
 python skills/humanize-writing/scripts/check.py --selftest
 python skills/docx-layout/scripts/check_docx.py --selftest
+python tests/docx-layout/lists.py
+python tests/docx-layout/formulas.py
 python tests/release/zip.py --selftest
 claude plugin validate --strict .
 ```
 
-| Bộ kiểm thử | Lệnh | Kết quả (25/12/2026, Python 3.13, python-docx 1.2.0) |
+| Bộ kiểm thử | Lệnh | Kết quả (26/12/2026, Python 3.13, python-docx 1.2.0) |
 |---|---|---|
 | Máy quét văn phong | `check.py --selftest` | `selftest ok` |
 | Máy quét tệp Word | `check_docx.py --selftest` | `selftest ok` |
+| Danh sách, ca L01 đến L12 | `lists.py` | `13/13 ca đạt` |
+| Công thức, ca M01 đến M16 | `formulas.py` | `16/16 ca đạt` |
 | Đóng gói phát hành | `zip.py --selftest` | `zip: selftest ok` |
 
-[GitHub Actions](.github/workflows/test.yml) chạy ba selftest và kiểm frontmatter của `SKILL.md` bằng YAML chặt trên Windows, macOS và Linux sau mỗi lần push. Thay đổi về trình bày còn phải dựng một tệp mẫu, xuất PDF và xem trang; quy trình đầy đủ ở [AGENTS.md](AGENTS.md).
+[GitHub Actions](.github/workflows/test.yml) chạy các lệnh Python ở trên và kiểm frontmatter của `SKILL.md` bằng YAML chặt trên Windows, macOS và Linux sau mỗi lần push. Thay đổi về trình bày còn phải dựng một tệp mẫu, xuất PDF và xem trang; quy trình đầy đủ ở [AGENTS.md](AGENTS.md).
 
 <p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
 

@@ -1,5 +1,28 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành: danh sách và công thức trong tài liệu Word
+
+### Thêm
+
+- `docx-layout`, F14: `ws.equation` và `ws.math` dựng công thức bằng đối tượng công thức của Word, gồm phân số, chỉ số, căn, công thức nhiều dòng. Có thể đánh số bằng trường và nhắc tới bằng `{ref:...}`. Khung và căn trái chỉ dùng khi được yêu cầu. Quy tắc nằm trong `references/formulas.md`.
+- `check_docx.py`, F14: báo mã LaTeX thô, công thức lệch tâm hay tràn lề, số trùng, số đặt sai chỗ, nhắc số không có, giãn dòng cố định che phân số.
+- `check_docx.py`, F9: báo danh sách mà dòng thứ hai không thẳng với chữ đầu của ý, số thứ tự gõ tay, số rộng hơn chỗ dành cho nó. Có tệp PDF thì máy so vị trí thật của từng dòng.
+- `ws.bullets` và `ws.steps` nhận danh sách nhiều cấp.
+- `academic-thesis`: đối chiếu công thức với mã nguồn và kết quả. `humanize-writing`: không biên tập công thức như câu văn.
+
+### Sửa
+
+- Gọi `ws.steps` rồi `ws.references` làm danh mục tài liệu đánh số tiếp theo các bước (“3.” thay cho “[1]”). Tệp dựng bằng 2.13.0 trở về trước mà có cả hai thì nên xem lại số của danh mục.
+- Gọi `ws.bullets` với “•” sau khi đã dùng “-” vẫn ra “-”.
+- Danh sách từ 10 ý trở lên: khoảng hở sau số gần như mất ở số hai chữ số, và từ ý 100 chữ dòng đầu bị đẩy lệch. Tệp dựng mới thụt thêm 0,23 cm cho mỗi chữ số tăng thêm. Danh sách dưới 10 ý không đổi.
+- `check_docx.py` không còn báo “hai dấu cách” ở câu có công thức, và không báo nhầm danh sách dưới tiểu mục trong tệp đã lưu bằng Word.
+
+### Giới hạn đã biết
+
+- Đã xem trên PDF do Word 16 xuất. Chưa thử với LibreOffice, WPS hay Google Docs.
+- Máy không biết công thức đúng hay sai về toán và không đọc được công thức chèn bằng ảnh hay MathType.
+- Chưa chạy phiên agent nào để xem agent có tự dùng đúng các quy tắc mới hay không.
+
 ## 2.13.0 (25/12/2026): Cải thiện biên tập học thuật tiếng Việt
 
 ### Cải tiến
