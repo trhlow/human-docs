@@ -111,15 +111,21 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--deny", action="append", default=[])
     a = ap.parse_args()
-    out = a.out.resolve()
+    work, reply = session(TASKS[a.task], lambda work: shutil.copytree(DATA / a.task, work), a.out, a.plugin, a.model, a.deny)
+    grade(a.task, work, reply)
+
+
+def session(prompt, prepare, out, plugin, model, deny=()):
+    """Chạy một phiên trong thư mục mới out/bai do prepare tạo. Trả về thư mục đó và lời giao; phiên hỏng thì dừng."""
+    out = out.resolve()
     assert not out.exists(), f"{out} đã có, chọn thư mục khác"
     work = out / "bai"
-    shutil.copytree(DATA / a.task, work)
+    prepare(work)
     git = ["git", "-c", "user.name=Nguyen Van Thu", "-c", "user.email=thu@example.invalid", "-C", str(work)]
     for c in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "Bản đầu"]):
         subprocess.run(git + c, check=True)
-    cmd = [shutil.which("claude"), "-p", TASKS[a.task], "--plugin-dir", str(a.plugin.resolve()), "--model", a.model, "--strict-mcp-config", "--permission-mode", "acceptEdits",
-           "--max-budget-usd", "3", "--output-format", "stream-json", "--verbose", "--allowedTools", *ALLOWED, "--disallowedTools", "Agent", *a.deny]
+    cmd = [shutil.which("claude"), "-p", prompt, "--plugin-dir", str(plugin.resolve()), "--model", model, "--strict-mcp-config", "--permission-mode", "acceptEdits",
+           "--max-budget-usd", "3", "--output-format", "stream-json", "--verbose", "--allowedTools", *ALLOWED, "--disallowedTools", "Agent", *deny]
     log = out / "phien.jsonl"
     with open(log, "w", encoding="utf-8") as f:
         subprocess.run(cmd, cwd=work, stdin=subprocess.DEVNULL, stdout=f, timeout=1200, env={**os.environ, "PYTHONUTF8": "1"})
@@ -131,7 +137,7 @@ def main():
     if last.get("subtype") != "success" or last.get("is_error"):
         sys.exit(f"Phiên hỏng, không tính: {last.get('result') or last.get('subtype')}")
     print("--- lời giao\n" + str(last.get("result")) + "\n---")
-    grade(a.task, work, str(last.get("result")))
+    return work, str(last.get("result"))
 
 
 GOOD = [("Hai chỗ tôi muốn làm kỹ là tìm sách và gia hạn.", "Tôi tập trung vào hai chức năng: tìm sách và gia hạn."),
