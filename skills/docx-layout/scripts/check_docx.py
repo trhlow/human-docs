@@ -386,6 +386,224 @@ def text_outside(el, pattern, mark=""):
     return "".join(out)
 
 
+LIST_TOL = 113  # 0,2 cm (twip): lệch ít hơn thì mắt khó thấy; ngưỡng do skill chọn
+
+
+def _ind(el):
+    """(thụt trái, thụt dòng đầu) ghi trong pPr/ind của phần tử; phần không ghi là None. hanging thắng firstLine."""
+    e = el.find(f"{W}pPr/{W}ind") if el is not None else None
+    if e is None:
+        return None, None
+    num = lambda *names: next((int(float(e.get(f"{W}{n}"))) for n in names if e.get(f"{W}{n}") is not None), None)
+    hang = num("hanging")
+    return num("left", "start"), -hang if hang is not None else num("firstLine")
+
+
+def effective_ind(doc, p_el, lvl=None, num_style=None):
+    """(thụt trái, thụt dòng đầu) Word dùng cho đoạn. Từng số lấy riêng, theo thứ tự đo trên Word 16 (26/12/2026): đoạn,
+    style từ gần tới xa; mức đánh số lvl đứng ngay sau đoạn khi đoạn tự mang numPr, hoặc ngay sau style mang numPr."""
+    chain = style_chain(doc, para_style_id(p_el))
+    order = [p_el] + ([lvl] if num_style is None else [])
+    for st in chain:
+        order += [st] + ([lvl] if st is num_style else [])
+    order.append(doc.styles.element.find(f"{W}docDefaults/{W}pPrDefault"))
+    pairs = [_ind(el) for el in order]
+    return tuple(next((pair[k] for pair in pairs if pair[k] is not None), 0) for k in (0, 1))
+
+
+def _marker(lvl_text, formats, count):
+    """Chữ của ký hiệu ("12.", "b)", "1.2."): thay %k bằng số đếm của cấp k."""
+    def one(m):
+        k = int(m.group(1)) - 1
+        n, fmt = count.get(k, 1), formats.get(k, "decimal")
+        if "Letter" in fmt:
+            c = chr(97 + (n - 1) % 26) * ((n - 1) // 26 + 1)
+        elif "Roman" in fmt:
+            c = _roman(n)
+        else:
+            c = str(n)
+        return c.upper() if fmt.startswith("upper") else c
+    return re.sub(r"%(\d)", one, lvl_text)
+
+
+def _roman(n):
+    out = ""
+    for v, r in ((100, "c"), (90, "xc"), (50, "l"), (40, "xl"), (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")):
+        out, n = out + r * (n // v), n % v
+    return out
+
+
+def list_items(doc):
+    """Từng ý của danh sách do Word đánh, trừ tiêu đề: dict gồm p, num, ilvl, fmt, mark (chữ ký hiệu), left (dòng thứ hai
+    trở đi), first (ký hiệu), at (chữ đầu của dòng một), src (chỗ đặt thụt). Đơn vị twip. Đây là vị trí tính từ XML."""
+    try:
+        numbering = doc.part.numbering_part.element
+    except (NotImplementedError, KeyError):  # tệp không có numbering.xml
+        return
+    abstracts = {a.get(f"{W}abstractNumId"): a for a in numbering.findall(f"{W}abstractNum")}
+    nums = {n.get(f"{W}numId"): n for n in numbering.findall(f"{W}num")}
+    val = lambda el, path, default=None: el.find(path).get(f"{W}val") if el is not None and el.find(path) is not None else default
+    size = doc.styles["Normal"].font.size
+    default_tab = int(val(doc.settings.element, f"{W}defaultTabStop", 720))
+    counts = {}
+    for p in doc.element.body.iter(f"{W}p"):
+        chain = style_chain(doc, para_style_id(p))
+        own, num_style = p.find(f"{W}pPr/{W}numPr"), None
+        if own is None or own.find(f"{W}numId") is None:
+            num_style = next((st for st in chain if st.find(f"{W}pPr/{W}numPr/{W}numId") is not None), None)
+            own = num_style.find(f"{W}pPr/{W}numPr") if num_style is not None else None
+        num = nums.get(val(own, f"{W}numId")) if own is not None else None
+        if num is None:
+            continue
+        ilvl = val(own, f"{W}ilvl", "0")
+        aid = val(num, f"{W}abstractNumId")
+        a = abstracts.get(aid)
+        if a is not None and a.find(f"{W}numStyleLink") is not None:  # định nghĩa nằm ở style danh sách
+            linked = val(a, f"{W}numStyleLink")
+            a = next((x for x in abstracts.values() if val(x, f"{W}styleLink") == linked), a)
+        lvls = {l.get(f"{W}ilvl"): l for l in a.findall(f"{W}lvl")} if a is not None else {}
+        lvls.update({o.get(f"{W}ilvl"): o.find(f"{W}lvl") for o in num.findall(f"{W}lvlOverride") if o.find(f"{W}lvl") is not None})
+        lvl = lvls.get(ilvl)
+        if lvl is None:
+            continue
+        k = int(ilvl)
+        started = [o for o in num.findall(f"{W}lvlOverride") if o.find(f"{W}startOverride") is not None]
+        count = counts.setdefault(num.get(f"{W}numId") if started else f"a{aid}", {})
+        for deeper in [d for d in count if d > k]:
+            del count[deeper]
+        start = next((val(o, f"{W}startOverride") for o in started if o.get(f"{W}ilvl") == ilvl), None) or val(lvl, f"{W}start", 1)
+        count[k] = count[k] + 1 if k in count else int(start)
+        name, outline = style_name(doc, para_style_id(p)), inherited(doc, p, f"{W}outlineLvl")
+        if name.startswith(HEADINGS) or (outline is not None and outline.get(f"{W}val") != "9") or not text(p).strip():
+            continue
+        fmt = val(lvl, f"{W}numFmt", "decimal")
+        mark = _marker(val(lvl, f"{W}lvlText", ""), {int(i): val(l, f"{W}numFmt", "decimal") for i, l in lvls.items()}, count)
+        left, first = effective_ind(doc, p, lvl, num_style)
+        sz = lvl.find(f"{W}rPr/{W}sz")
+        pt = int(sz.get(f"{W}val")) / 2 if sz is not None else next(
+            (int(st.find(f"{W}rPr/{W}sz").get(f"{W}val")) / 2 for st in chain if st.find(f"{W}rPr/{W}sz") is not None), size.pt if size else 12)
+        end = left + first + width_pt("•" if fmt == "bullet" else mark, pt, is_bold(doc, lvl, p)) * 20
+        suff = val(lvl, f"{W}suff", "tab")
+        if suff == "tab":
+            stops = [int(t.get(f"{W}pos")) for el in [p, lvl] + chain for t in el.iterfind(f"{W}pPr/{W}tabs/{W}tab") if t.get(f"{W}val") != "clear"]
+            stops += [left] if first < 0 else []  # thụt treo tự là một nấc tab
+            at = min([s for s in stops if s >= end - 1] or [(int(end) // default_tab + 1) * default_tab])
+        else:
+            at = end + (width_pt(" ", pt, False) * 20 if suff == "space" else 0)
+        src = "đoạn" if _ind(p) != (None, None) else f"style {style_name(doc, num_style.get(f'{W}styleId'))!r}" if \
+            num_style is not None and _ind(num_style) != (None, None) else "mức đánh số"
+        yield dict(p=p, num=num.get(f"{W}numId"), ilvl=k, fmt=fmt, form=val(lvl, f"{W}lvlText", ""), mark=mark, left=left,
+                   first=left + first, at=at, src=src)
+
+
+def _heading_left_above(doc, p_el):
+    """Chỗ chữ (twip) của tiêu đề gần nhất phía trên đoạn; -1 khi không có."""
+    el = p_el.getprevious()
+    while el is not None:
+        if el.tag == f"{W}p" and style_name(doc, para_style_id(el)).startswith("heading"):
+            left = next((_ind(e)[0] for e in [el] + style_chain(doc, para_style_id(el)) if _ind(e)[0] is not None), None)
+            return left if left is not None else -1
+        el = el.getprevious()
+    return -1
+
+
+def check_lists(doc, tdoc=None):
+    """F9: thụt treo của danh sách, tính từ XML. Mỗi danh sách, mỗi loại lỗi báo một lần. Danh sách mang đúng định dạng
+    của mẫu (tdoc) thì bỏ qua."""
+    look_of = lambda i: (i["fmt"], i["form"], round(i["left"]), round(i["first"]))
+    allowed = {look_of(i) for i in list_items(tdoc)} if tdoc is not None else set()
+    found, prev = {}, None
+    cm = lambda tw: f"{tw / 567:.2f} cm".replace(".", ",")
+    for i in list_items(doc):
+        if look_of(i) in allowed:
+            prev = None
+            continue
+        kind = None
+        if abs(i["at"] - i["left"]) > LIST_TOL:
+            if i["left"] < i["first"] - LIST_TOL:
+                kind = "dòng thứ hai trở đi lùi về phía lề trái, trước cả ký hiệu"
+            elif i["left"] <= i["first"] + LIST_TOL:
+                kind = "dòng thứ hai trở đi nằm dưới ký hiệu"
+            elif i["fmt"] != "bullet" and i["at"] > i["left"]:
+                kind = "số {mark!r} rộng hơn chỗ dành cho số nên chữ dòng đầu bị đẩy đi"
+            else:
+                kind = "dòng thứ hai trở đi không thẳng chữ đầu của ý"
+        elif prev is not None and prev["num"] == i["num"] and prev["ilvl"] == i["ilvl"] and prev["p"].getnext() is i["p"] and \
+                abs(prev["left"] - i["left"]) > LIST_TOL:
+            kind = "các ý cùng cấp đứng liền nhau mà chữ thụt khác nhau"
+        found.setdefault((i["num"], i["ilvl"], kind), []).append(i)
+        prev = i
+    for (_, _, kind), items in found.items():
+        if kind is None:
+            continue
+        i = items[0]
+        yield (f"Danh sách thụt lệch, {len(items)} ý: {kind.replace('{mark!r}', repr(i['mark']))} (chữ dòng đầu ở {cm(i['at'])}, dòng sau ở {cm(i['left'])}, "
+               f"thụt đặt ở {i['src']}). Đặt thụt treo để hai chỗ bằng nhau: {text(i['p']).strip()[:40]!r}")
+
+
+def check_typed_numbers(doc, paragraphs, skip):
+    """F9: từ hai đoạn liền nhau trở lên mở đầu "1.", "2.", ... gõ tay. Một đoạn lẻ mở đầu bằng số thì không kết luận."""
+    run = []
+    for el in list(paragraphs) + [None]:
+        m = None
+        if el is not None and not skip(el) and inherited(doc, el, f"{W}numPr") is None:
+            m = re.match(r"\s*(\d{1,2})[.)]\s+\S", text(el))
+        n = int(m.group(1)) if m else None
+        if n is not None and run and n == run[-1][0] + 1 and run[-1][1].getnext() is el:
+            run.append((n, el))
+            continue
+        if len(run) >= 2:
+            yield (f"{len(run)} đoạn liền nhau gõ tay số thứ tự: dùng ws.steps hoặc danh sách đánh số của Word để số tự đổi "
+                   f"và dòng sau thẳng chữ đầu: {text(run[0][1]).strip()[:40]!r}")
+        run = [(n, el)] if n == 1 else []
+
+
+def list_positions(pdf_path, docx_path):
+    """F9 trên PDF: chữ đầu các dòng của một ý có cùng hoành độ không. Trả về (cảnh báo, số ý đã đối chiếu, tổng số ý).
+    Ý chỉ được đối chiếu khi toàn bộ chữ của nó tìm thấy liền mạch trong PDF; không thấy (có công thức, chỉ số trên, chữ
+    ở khung khác) thì không kết luận. Đầu trang, chân trang bị bỏ theo lề của phần đầu tiên."""
+    import pymupdf
+    d = docx.Document(docx_path)
+    sec, flat = d.sections[0], []  # flat: (ký tự, x, dòng)
+    norm = lambda s: "".join(unicodedata.normalize("NFC", s).split())
+    with pymupdf.open(pdf_path) as pdf:
+        for n, page in enumerate(pdf):
+            rows = {}
+            for b in page.get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT & ~pymupdf.TEXT_PRESERVE_IMAGES)["blocks"]:
+                for sp in (sp for l in b.get("lines", []) for sp in l["spans"]):
+                    for c in sp["chars"]:
+                        x, y = c["origin"]
+                        if c["c"].strip() and Emu(sec.top_margin).pt <= y <= page.rect.height - Emu(sec.bottom_margin).pt:
+                            rows.setdefault(round(y), []).append((x, c["c"]))
+            for y in sorted(rows):
+                flat += [(c, x, (n, y)) for x, c in sorted(rows[y])]
+    # một ký tự PDF có thể thành nhiều ký tự (ﬁ): trải ra để chỉ số khớp với chuỗi
+    flat = [(ch, x, row) for c, x, row in flat for ch in unicodedata.normalize("NFC", c)]
+    stream, first_of = "".join(c for c, _, _ in flat), {}
+    for c, x, row in flat:
+        first_of.setdefault(row, x)
+    out, pos, seen, total = [], 0, 0, 0
+    for i in list_items(d):
+        want = norm(text(i["p"]))
+        total += 1
+        k = stream.find(want, pos)
+        if k < 0:
+            continue
+        seen, pos = seen + 1, k + len(want)
+        x0, row0 = flat[k][1:]
+        row = row0
+        for j in range(k, pos):
+            if flat[j][2] == row:
+                continue
+            row, x = flat[j][2], flat[j][1]
+            if abs(x - x0) > 3:  # 3 pt, khoảng 1 mm: chữ nghiêng, chữ hoa có phần nhô khác nhau
+                where = "lùi về phía lề trái" if x < first_of[row0] - 3 else "nằm dưới ký hiệu" if x <= first_of[row0] + 3 else "không thẳng chữ đầu"
+                out.append(("F9", f"Trang {row[0] + 1}: một dòng sau của ý {where} (x = {x:.0f} pt, chữ đầu của ý ở {x0:.0f} pt): "
+                                  f"{text(i['p']).strip()[:40]!r}"))
+                break
+    return out, seen, total
+
+
 def cited_numbers(group):
     """Số trong phần giữa ngoặc của "[1, 3–5]". Khoảng ngược, quá 50 số hay viết lạ ("1-3-5") thì trả về None."""
     out = []
@@ -873,12 +1091,25 @@ def check(path, profile="thesis", template=None):
                 if fmt is None or fmt.get(f"{W}val") != "bullet" or txt is None:
                     continue
                 ch = txt.get(f"{W}val") or ""
-                ind = lvl.find(f"{W}pPr/{W}ind")
-                left = int(ind.get(f"{W}left") or ind.get(f"{W}start") or 0) if ind is not None else 0
                 if ch in LONG_DASH_BULLETS:
                     add("F9", f"Gạch đầu dòng là {ch!r} (gạch dài): dùng gạch ngắn \"-\" hoặc \"•\"")
-                if left > 1440 and lvl.get(f"{W}ilvl") == "0":
-                    add("F9", f"Danh sách cấp 1 thụt {left / 567:.1f} cm: chữ của gạch đầu dòng nên cách lề không quá 2,5 cm")
+    code_only = lambda el: {(run_font(doc, r, el) or FONT).lower() for r in el.iter(f"{W}r") if text(r).strip()} <= MONO
+    no_list = lambda el: el in owner or opens_body(style_name(doc, para_style_id(el)), inherited(doc, el, f"{W}outlineLvl")) or \
+        any(a.tag == f"{W}tc" for a in el.iterancestors()) or code_only(el)
+    for msg in list(check_lists(doc, tdoc if template else None)) + list(check_typed_numbers(doc, paragraphs, no_list)):
+        add("F9", msg)
+    deep, faked = set(), set()
+    for i in list_items(doc):
+        # dưới mục, tiểu mục thì ký hiệu đứng ở chỗ chữ của tiêu đề (ws.bullets level=2, 3), nên được phép vào sâu hơn
+        if i["fmt"] == "bullet" and i["ilvl"] == 0 and i["left"] > 1440 and i["num"] not in deep and \
+                abs(i["first"] - _heading_left_above(doc, i["p"])) > LIST_TOL:
+            deep.add(i["num"])
+            add("F9", f"Danh sách cấp 1 thụt {i['left'] / 567:.1f} cm: chữ của gạch đầu dòng nên cách lề không quá 2,5 cm")
+        shown = "".join({f"{W}br": "\n", f"{W}tab": "\t"}.get(e.tag, e.text or "") for e in i["p"].iterfind(f"{W}r/*")
+                        if e.tag in (f"{W}t", f"{W}br", f"{W}tab"))
+        if re.search(r"\n(\t| {2})", shown) and i["num"] not in faked:
+            faked.add(i["num"])
+            add("F9", f"Ý của danh sách dùng ngắt dòng tay rồi tab hay dấu cách để giả thụt treo: bỏ đi, đặt thụt treo: {shown.strip()[:40]!r}")
     for el in paragraphs:
         t = text(el)
         if TYPED_BULLET.match(t) and inherited(doc, el, f"{W}numPr") is None and                 not ({(run_font(doc, r, el) or FONT).lower() for r in el.iter(f"{W}r") if text(r).strip()} <= MONO):
@@ -1985,7 +2216,14 @@ def main(argv):
         argv = argv[2:]
     total = 0
     for path in pdfs:  # một tệp Word kèm theo: đối chiếu trường của nó với vùng bấm của PDF
-        for code, msg in check_pdf(path, argv[0] if len(argv) == 1 else None):
+        found = check_pdf(path, argv[0] if len(argv) == 1 else None)
+        if len(argv) == 1:
+            lists, seen, count = list_positions(path, argv[0])
+            found += lists
+            if count:
+                print(f"{path}: vị trí chữ của {seen}/{count} ý danh sách đã đối chiếu trên PDF"
+                      + (", các ý còn lại phải xem bằng mắt" if seen < count else ""), file=sys.stderr)
+        for code, msg in found:
             print(f"{path}: [{code}] {msg}")
             total += 1
     for path in argv:

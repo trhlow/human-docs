@@ -30,8 +30,12 @@ Có mẫu của nơi nhận thì dựng trên mẫu đó (`setup(doc, bộ, temp
 ## Danh sách
 
 - Ký hiệu: "-" (U+002D) font Times New Roman, hoặc "•". Gạch "–" (U+2013) rộng 0,5 em, gấp rưỡi gạch thường, nhìn như gạch dài.
-- Thụt: ký hiệu ở vị trí thụt đầu dòng của đoạn văn (Normal thụt 1,27 cm thì `w:left` 1077, `w:hanging` 357), chữ cách ký hiệu 0,63 cm. Đặt thụt trên cả từng đoạn của danh sách để không phụ thuộc thứ tự ưu tiên giữa style và numbering.
-- Danh sách đánh số (`steps`) tạo một `w:num` mới có `startOverride` mỗi lần gọi, để mỗi danh sách bắt đầu lại từ 1.
+- Thụt: ký hiệu ở vị trí thụt đầu dòng của đoạn văn (Normal thụt 1,27 cm thì `w:left` 1077, `w:hanging` 357), chữ cách ký hiệu 0,63 cm. Danh sách đánh số từ 10 ý trở lên cộng thêm bề rộng một chữ số (0,23 cm ở cỡ 13) cho mỗi chữ số tăng thêm, để khoảng hở sau số vẫn như cũ. Các số này là mặc định của skill, không phải quy định; mẫu của nơi nhận ghi khác thì theo mẫu. Thụt đặt cả trên từng đoạn để không phụ thuộc thứ tự ưu tiên giữa style và numbering.
+- Danh sách nhiều cấp: ký hiệu của cấp dưới đứng ở chỗ chữ của cấp trên. `steps` dùng 1. rồi a) rồi "-"; `bullets` luân phiên "-" và "•".
+- Danh sách đánh số (`steps`) tạo một `w:num` mới có `startOverride` mỗi lần gọi, để mỗi danh sách bắt đầu lại từ 1. Đến bản 2.13.0, gọi `steps` trước `references` làm danh mục tài liệu đánh số tiếp “3.” thay cho “[1]”: hai hàm dùng chung một `numId`. Tệp dựng bằng bản cũ mà có cả hai thì xem lại số của danh mục.
+- Thứ tự Word lấy thụt, đo trên Word 16 ngày 26/12/2026. Thụt trái và thụt dòng đầu xét riêng từng số: thụt trên đoạn đứng đầu; đoạn tự mang `numPr` thì kế đó là mức đánh số rồi mới tới style; `numPr` nằm ở style thì thụt của chính style đó và style con thắng mức đánh số, còn mức đánh số thắng các style cha. Một `w:ind` có cả `firstLine` và `hanging` thì Word dùng `hanging`. Vì vậy đoạn không có `w:hanging` trực tiếp vẫn có thể đúng.
+- `check_docx.py` tính vị trí chữ dòng đầu và dòng sau theo thứ tự trên, báo khi lệch quá 0,2 cm (ngưỡng của skill), kể cả với ý hiện chỉ có một dòng. Đây là vị trí tính từ XML. Vị trí thật nằm trong PDF: `check_docx.py --pdf bao-cao.pdf bao-cao.docx` so hoành độ chữ đầu các dòng của từng ý, và ghi số ý đã đối chiếu được. Ý có công thức hay chỉ số trên thì máy có thể không ghép được, phải xem bằng mắt.
+- Danh sách theo mẫu: chạy với `--template`, danh sách có cùng ký hiệu và cùng thụt với danh sách trong mẫu thì không bị báo, kể cả khi mẫu để dòng sau về sát lề.
 - Mẫu có sẵn có thể đã có style danh sách gắn với numbering của mẫu. Thêm một style cùng `styleId` thì Word vẫn dùng style của mẫu: sửa `lvlText` của numbering mà style của mẫu trỏ tới, hoặc đặt `styleId` mới.
 - Dò trong PDF: `page.get_text("rawdict")` của PyMuPDF cho mã ký tự của ký hiệu đầu dòng; 0x2013 là gạch dài.
 

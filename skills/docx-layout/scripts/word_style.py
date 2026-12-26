@@ -803,7 +803,7 @@ def references(doc, entries):
     bad = [k for k in keys if not KEY.fullmatch(k)] + sorted({k for k in keys if keys.count(k) > 1})
     if bad:  # kiểm trước khi chèn: khóa trùng sinh hai dấu trang cùng tên, trích dẫn trỏ nhầm nguồn
         raise ValueError(f"Khóa tài liệu không hợp lệ hoặc trùng: {bad} (chỉ chữ không dấu, số, _; mỗi nguồn một khóa)")
-    out = _list(doc, [text for _, text in entries], REFS_ID, "decimal", "[%1]", restart=False, indent=(851, 851))
+    out = _list(doc, [text for _, text in entries], REFS_ID, [("decimal", "[%1]")], False, 0, hang=851)
     for k, ((key, _), p) in enumerate(zip(entries, out), 1):
         name = "TLTK_" + key
         # dấu trang ở cuối mục: gõ một mục mới ở đầu đoạn rồi Enter thì dấu trang ở đầu bị kéo sang mục mới (thử trên
@@ -934,43 +934,93 @@ STEPS_ID = 9019
 REFS_ID = 9020
 
 
-def _list(doc, items, abstract_id, fmt, text, restart, indent=None):
-    """Danh sách của Word (numbering), không gõ tay ký tự đầu dòng. Ký hiệu thẳng hàng với thụt đầu dòng của đoạn văn
-    (0 nếu đoạn không thụt), chữ cách ký hiệu 0,63 cm như danh sách mặc định của Word. Thụt đặt cả trên từng đoạn để
-    không phụ thuộc thứ tự ưu tiên giữa style và numbering. indent=(left, hanging) twip thay cho cách tính đó."""
-    numbering = doc.part.numbering_part.element
-    fli = doc.styles["Normal"].paragraph_format.first_line_indent
-    dash = int((fli or 0) / 635)  # EMU -> twip
-    left, hang = indent or (dash + 357, 357)
-    if numbering.find(f'{qn("w:abstractNum")}[@{qn("w:abstractNumId")}="{abstract_id}"]') is None:
-        abstract = parse_xml(
-            f'<w:abstractNum {nsdecls("w")} w:abstractNumId="{abstract_id}"><w:multiLevelType w:val="singleLevel"/>'
-            f'<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="{fmt}"/><w:lvlText w:val="{text}"/>'
-            f'<w:lvlJc w:val="left"/><w:pPr><w:ind w:left="{left}" w:hanging="{hang}"/></w:pPr>'
-            f'<w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}"/></w:rPr></w:lvl></w:abstractNum>')
-        first_num = numbering.find(qn("w:num"))
-        if first_num is not None:
-            first_num.addprevious(abstract)  # mọi abstractNum phải đứng trước các num
-        else:
-            numbering.append(abstract)
-    num_id = abstract_id
-    if restart:  # mỗi danh sách đánh số bắt đầu lại từ 1
-        num_id = max([int(n.get(qn("w:numId"))) for n in numbering.findall(qn("w:num"))] + [STEPS_ID]) + 1
-    if numbering.find(f'{qn("w:num")}[@{qn("w:numId")}="{num_id}"]') is None:
-        override = '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride>' if restart else ""
-        numbering.append(parse_xml(f'<w:num {nsdecls("w")} w:numId="{num_id}"><w:abstractNumId w:val="{abstract_id}"/>{override}</w:num>'))
-    for item in items:
-        _check_keys(item)
+def _flat(items, depth=0):
+    """[(cấp, chữ)]: phần tử là list hay tuple là các ý con của ý đứng ngay trước nó."""
     out = []
     for item in items:
+        out += _flat(item, depth + 1) if isinstance(item, (list, tuple)) else [(depth, item)]
+    return out
+
+
+def _abstract(numbering, wanted_id, levels):
+    """abstractNumId của định nghĩa danh sách có đúng các mức levels [(kiểu số, chữ, thụt trái, thụt treo)]: dùng lại cái
+    đã có, chưa có thì tạo. Hai danh sách khác ký hiệu hay khác thụt là hai định nghĩa."""
+    root = lambda a: int(a.get(qn("w:abstractNumId")))
+    val = lambda lvl, tag: lvl.find(qn(tag)).get(qn("w:val"))
+    ids = []
+    for a in numbering.findall(qn("w:abstractNum")):
+        ids.append(root(a))
+        if root(a) >= BULLET_ID and [
+                (val(l, "w:numFmt"), val(l, "w:lvlText"), int(l.find(".//" + qn("w:ind")).get(qn("w:left"))),
+                 int(l.find(".//" + qn("w:ind")).get(qn("w:hanging")))) for l in a.findall(qn("w:lvl"))
+                if l.find(".//" + qn("w:ind")) is not None and l.find(".//" + qn("w:ind")).get(qn("w:hanging"))] == levels:
+            return root(a)
+    new_id = wanted_id if wanted_id not in ids else max(ids + [REFS_ID]) + 1
+    abstract = parse_xml(
+        f'<w:abstractNum {nsdecls("w")} w:abstractNumId="{new_id}">'
+        f'<w:multiLevelType w:val="{"singleLevel" if len(levels) == 1 else "multilevel"}"/>' + "".join(
+            f'<w:lvl w:ilvl="{i}"><w:start w:val="1"/><w:numFmt w:val="{fmt}"/><w:lvlText w:val="{text}"/>'
+            f'<w:lvlJc w:val="left"/><w:pPr><w:ind w:left="{left}" w:hanging="{hang}"/></w:pPr>'
+            f'<w:rPr><w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}"/></w:rPr></w:lvl>'
+            for i, (fmt, text, left, hang) in enumerate(levels)) + '</w:abstractNum>')
+    first_num = numbering.find(qn("w:num"))
+    if first_num is not None:
+        first_num.addprevious(abstract)  # mọi abstractNum phải đứng trước các num
+    else:
+        numbering.append(abstract)
+    return new_id
+
+
+def _list(doc, items, abstract_id, markers, restart, dash, hang=357):
+    """Danh sách của Word (numbering), không gõ tay ký tự đầu dòng. markers: [(kiểu số, chữ)] từng cấp, cấp sâu hơn dùng
+    lại cặp cuối. Ký hiệu cấp đầu ở dash (twip), ký hiệu cấp dưới ở chỗ chữ của cấp trên. Chữ cách ký hiệu hang; danh
+    sách đánh số từ 10 ý trở lên cộng thêm bề rộng của từng chữ số, để khoảng hở sau số không hẹp lại. Thụt đặt cả trên
+    từng đoạn để không phụ thuộc thứ tự ưu tiên giữa style và numbering."""
+    numbering = doc.part.numbering_part.element
+    flat = _flat(items)
+    for _, item in flat:
+        _check_keys(item)
+    size = doc.styles["Normal"].font.size
+    digit = round((size.pt if size else 12) * 10)  # chữ số Times New Roman rộng 0,5 em
+    levels, left, count, longest = [], dash, {}, {}
+    for depth, _ in flat:
+        count = {k: v for k, v in count.items() if k <= depth}  # sang ý cấp trên thì cấp dưới đánh lại từ đầu
+        count[depth] = count.get(depth, 0) + 1
+        longest[depth] = max(longest.get(depth, 0), count[depth])
+    for depth in range(max(longest, default=0) + 1):
+        fmt, text = markers[min(depth, len(markers) - 1)]
+        text = text.replace("%1", f"%{depth + 1}")
+        wide = hang + (len(str(longest.get(depth, 1))) - 1) * digit if fmt == "decimal" and hang == 357 else hang
+        left += wide
+        levels.append((fmt, text, left, wide))
+    abstract_id = _abstract(numbering, abstract_id, levels)
+    nums = numbering.findall(qn("w:num"))
+    num_id = None if restart else next(  # không đánh lại: dùng tiếp num đã trỏ tới định nghĩa này
+        (int(n.get(qn("w:numId"))) for n in nums if n.find(qn("w:abstractNumId")).get(qn("w:val")) == str(abstract_id)
+         and n.find(qn("w:lvlOverride")) is None), None)
+    if num_id is None:
+        num_id = max([int(n.get(qn("w:numId"))) for n in nums] + [REFS_ID]) + 1
+        override = '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride>' if restart else ""
+        numbering.append(parse_xml(f'<w:num {nsdecls("w")} w:numId="{num_id}"><w:abstractNumId w:val="{abstract_id}"/>{override}</w:num>'))
+    out = []
+    for depth, item in flat:
         p = _rich(doc, doc.add_paragraph(), item)
         numpr = p._p.get_or_add_pPr().get_or_add_numPr()
-        numpr.get_or_add_ilvl().val = 0
+        numpr.get_or_add_ilvl().val = depth
         numpr.get_or_add_numId().val = num_id
+        _, _, left, wide = levels[depth]
         p.paragraph_format.left_indent = Emu(left * 635)
-        p.paragraph_format.first_line_indent = Emu(-hang * 635)
+        p.paragraph_format.first_line_indent = Emu(-wide * 635)
         out.append(p)
     return out
+
+
+def _dash(doc, level):
+    """Chỗ đặt ký hiệu của cấp đầu (twip): chỗ chữ của tiêu đề cấp level, không có level thì chỗ chữ đầu đoạn thân bài."""
+    if level:
+        return _heading_text_left(doc, level)
+    normal = doc.styles["Normal"]
+    return max(0, round(sum(_inherited(normal, a) or 0 for a in ("left_indent", "first_line_indent")) / 635))
 
 
 def _heading_text_left(doc, level):
@@ -985,16 +1035,16 @@ def _heading_text_left(doc, level):
 def bullets(doc, items, char="-", level=None):
     """Gạch đầu dòng ngắn "-" (hoặc "•"), không dùng "–", "—": gạch dài trông dài hơn hẳn gạch đầu dòng thường.
     level=2 hoặc 3: danh sách nằm dưới mục, tiểu mục đó; gạch đặt ở chỗ chữ của tiêu đề cấp đó, dòng sau thẳng chữ đầu
-    của ý. Không có level thì gạch thẳng thụt đầu dòng của đoạn văn."""
-    indent = (_heading_text_left(doc, level) + 357, 357) if level else None
-    return _list(doc, items, BULLET_ID, "bullet", char, restart=False, indent=indent)
+    của ý. Không có level thì gạch thẳng thụt đầu dòng của đoạn văn. Ý con: đặt một list ngay sau ý cha,
+    ["Ý cha", ["ý con", "ý con"]]; cấp hai đổi sang ký hiệu còn lại."""
+    other = "•" if char == "-" else "-"
+    return _list(doc, items, BULLET_ID, [("bullet", char), ("bullet", other), ("bullet", char)], False, _dash(doc, level))
 
 
 def steps(doc, items, level=None):
     """Danh sách đánh số 1., 2., ... cho các bước (cài đặt, chạy thử, kịch bản kiểm thử). Mỗi lần gọi đánh lại từ 1.
-    level như bullets."""
-    indent = (_heading_text_left(doc, level) + 357, 357) if level else None
-    return _list(doc, items, STEPS_ID, "decimal", "%1.", restart=True, indent=indent)
+    level và ý con như bullets; cấp hai là a), b), cấp ba là "-"."""
+    return _list(doc, items, STEPS_ID, [("decimal", "%1."), ("lowerLetter", "%1)"), ("bullet", "-")], True, _dash(doc, level))
 
 
 def metadata(doc, author, title=""):
