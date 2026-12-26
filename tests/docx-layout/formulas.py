@@ -16,7 +16,7 @@ import word_style as ws  # noqa: E402
 from docx.oxml import parse_xml  # noqa: E402
 from docx.oxml.ns import nsdecls, qn  # noqa: E402
 from docx.shared import Cm, Pt  # noqa: E402
-from lists import new  # noqa: E402
+from lists import new, pdf_of  # noqa: E402
 
 TMP = tempfile.mkdtemp()
 M = cd.M
@@ -30,6 +30,11 @@ def found(d, *codes, template=None):
     path = os.path.join(TMP, "ca.docx")
     d.save(path)
     return [f"{c}: {m}" for c, m in cd.check(path, template=template) if not codes or c in codes]
+
+
+def one(d, *words):
+    got = found(d, "F14")
+    assert len(got) == 1 and all(w in got[0] for w in words), got
 
 
 def math_of(d, k=-1):
@@ -81,8 +86,10 @@ def m05_dai():
     ws.equation(d, ["T = " + long])
     assert not found(d, "F14"), found(d)
     ws.equation(d, ["T = ", ws.frac(long, "n")])
+    one(d, "rộng hơn")
     d = new()
     ws.equation(d, ["T = a"], ["+"], ["b"])
+    one(d, "chỉ có dấu")
 
 
 def m06_danh_so():
@@ -100,10 +107,12 @@ def m06_danh_so():
     lech = new()
     ws.equation(lech, SCORE, number="1.1")
     lech.tables[-1].rows[0].cells[2].paragraphs[0].alignment = 0
+    one(lech, "lề phải")
     lech = new()  # số gõ thẳng sau công thức: Word coi là công thức trong dòng, hết căn giữa
     p = lech.add_paragraph()
     ws.math(p, *SCORE)
     p.add_run(" (1.1)")
+    one(lech, "cùng đoạn")
     tab = new()  # hai nấc tab giữa và phải: cách dàn hợp lệ của người dùng
     p = tab.add_paragraph("\t")
     p.paragraph_format.first_line_indent = 0
@@ -123,6 +132,7 @@ def m07_tham_chieu():
     assert "công thức (1.1)" in d.paragraphs[1].text, d.paragraphs[1].text
     assert not found(d, "F10", "F14"), found(d)
     ws.paragraph(d, "So với công thức (3.7) thì cách này gọn hơn.")
+    one(d, "3.7")
     d = new()  # số công thức của tài liệu khác, có dẫn nguồn
     ws.paragraph(d, "Cách tính lấy theo công thức (3.7) của tài liệu [2].")
     assert not found(d, "F14"), found(d)
@@ -134,8 +144,10 @@ def m08_lech_do_thut():
     ws.math(p, *SCORE)
     assert not found(d, "F14"), found(d)
     p.paragraph_format.left_indent = Cm(2)
+    one(d, "lệch", "1,0 cm")
     d = new()
     d.add_paragraph("s = a + b").alignment = 1  # công thức gõ bằng chữ thì có tính
+    one(d, "lệch", "0,5 cm")
 
 
 def m09_m10_khung():
@@ -160,14 +172,18 @@ def m12_khong_phai_toan():
     d = new()
     ws.code(d, ["s = s1 + (r - r1) * (s2 - s1) / (r2 - r1)", r"\frac{a}{b}"])
     for t in ("Địa chỉ có dạng https://vi.example/tim?ten=a*b&trang=2 khi lọc theo tên.", "x = y + 1", "8 × 0,6 = 4,8",
-              "MAX_SIZE = 20", r"Tệp nằm ở C:\text\times\alpha trên máy chủ.", "7 / 10 = 0,7"):
+              "MAX_SIZE = 20", "Phí là $5 cho gói a_1 và $7 cho gói b_2.", "Giá trị p < 0,05 / 2 được coi là có ý nghĩa.",
+              "Tốc độ = 20 trang/phút", "Phương trình bậc 2 có hai nghiệm.", "Xem công thức (2) trong tài liệu [4].",
+              "Tệp cấu hình đặt timeout = 30 * 1000 rồi khởi động lại.", r"Tệp nằm ở C:\text\times\alpha trên máy chủ.", "7 / 10 = 0,7"):
         d.add_paragraph(t)
     assert not found(d, "F14"), found(d)
     d = new()
     ws.paragraph(d, "s = s1 + (r - r1) * (s2 - s1) / (r2 - r1)")
+    one(d, "Xem lại")
     for tex in (r"Điểm tính theo \frac{a}{b} rồi làm tròn.", r"Giá trị $x_{1}^2$ được ghi lại."):
         d = new()
         ws.paragraph(d, tex)
+        one(d, "LaTeX")
 
 
 def m13_giu_phep_tinh():
@@ -200,6 +216,7 @@ def m15_danh_so_lai():
     d = new()
     ws.equation(d, ["a = b"], number="1.1", label="mot")
     ws.equation(d, ["a = c"], number="1.1")  # chèn mà chưa cập nhật trường
+    one(d, "1.1", "hai")
     fields = [c for c, _ in cd.field_results(d.element.body)]
     assert sum("SEQ Công_thức" in c for c in fields) == 2 and not any("SEQ Bảng" in c or "SEQ Hình" in c for c in fields)
     d = new("report")  # tài liệu không đánh theo chương
@@ -228,10 +245,26 @@ def dong_cung_dong():
     p = ws.equation(d, SCORE)
     assert p.paragraph_format.line_spacing == 1.0 and not found(d, "F14"), found(d)
     ws.math(d.add_paragraph(), *SCORE)
+    one(d, "giãn dòng cố định")
+
+
+def tren_pdf():
+    d, pdf = new(), os.path.join(TMP, "ct.pdf")
+    path = os.path.join(TMP, "ct.docx")
+    d.save(path)
+    if not pdf_of([[(200, "a = b")]], pdf):
+        print("bỏ qua phần PDF của công thức: máy thiếu PyMuPDF hoặc font")
+        return
+    assert cd.formula_positions(pdf, path, math_font="") == []
+    pdf_of([[(514, "a = b   ")]], pdf)
+    assert cd.formula_positions(pdf, path, math_font="") == []  # chỉ dấu cách cuối dòng qua lề
+    pdf_of([[(500, "a = b + c + d")]], pdf)
+    got = cd.formula_positions(pdf, path, math_font="")
+    assert len(got) == 1 and got[0][0] == "F14" and "lề phải" in got[0][1], got
 
 
 def main():
-    cases = [v for k, v in globals().items() if callable(v) and re.match(r"m\d\d_|dong_", k)]
+    cases = [v for k, v in globals().items() if callable(v) and re.match(r"m\d\d_|dong_|tren_pdf", k)]
     failed = 0
     for case in cases:
         try:

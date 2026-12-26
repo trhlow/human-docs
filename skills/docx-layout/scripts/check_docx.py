@@ -433,6 +433,150 @@ def text_formula(t):
         bool(re.search(r"[\w)%]\s*[+−*/×·÷^-]\s*[\w(]", m.group(2))) and not re.search(r"[.!?:]$|\w[,.]\s+\w", t.strip())
 
 
+LATEX = re.compile(r"\\(?:frac|sqrt|sum|int|text|mathrm|mathbf|begin|left|right|overline|hat|bar)\s*[{(\[]|\\(?:cdot|leq|geq|neq|approx|infty)\b"
+                   r"|\$(?!\s)[^$\n]*[_^\\][^$\n]*(?<!\s)\$(?!\d)|\b\w[_^]\{[^}]*\}")
+FORMULA_MENTION = re.compile(r"(?:[Cc]ông thức|[Pp]hương trình|[Bb]iểu thức)\s*(?:\((?:PL\.)?(\d+(?:\.\d+)*)\)|((?:PL\.)?\d+\.\d+))")
+
+
+def math_width(el, pt):
+    """Bề rộng tối thiểu (pt) của phần công thức: chữ đo bằng Times New Roman, hẹp hơn Cambria Math, không tính khoảng
+    quanh dấu. Rộng hơn chỗ chứa theo số này thì chắc chắn tràn; hẹp hơn thì chưa chắc vừa, phải xem PDF."""
+    tag = el.tag.replace(M, "")
+    if tag == "t":
+        return width_pt((el.text or "").replace("&", ""), pt, False)
+    parts = [math_width(c, pt * (0.7 if c.tag in (f"{M}sub", f"{M}sup", f"{M}deg") else 1)) for c in el
+             if c.tag.startswith(M) and not c.tag.endswith("Pr")]
+    return max(parts, default=0) if tag in ("f", "eqArr") else sum(parts)
+
+
+def check_formulas(doc, paragraphs, skip, owner):
+    """F14: những lỗi công thức có đủ căn cứ trong XML. skip: đoạn mã nguồn; owner: đoạn thuộc mục lục. Công thức trong
+    dòng, không khung, không số, căn trái theo mẫu đều hợp lệ và không bị nhắc."""
+    cm = lambda tw: f"{tw / 567:.1f} cm".replace(".", ",")
+    side = lambda el, *names: next((int(float(e.get(f"{W}{n}"))) for src in [el] + style_chain(doc, para_style_id(el))
+                                    for e in [src.find(f"{W}pPr/{W}ind")] if e is not None for n in names if e.get(f"{W}{n}")), 0)
+    size = doc.styles["Normal"].font.size
+    pt = size.pt if size else 12
+    sects = [p.find(f"{W}pPr/{W}sectPr") for p in paragraphs if p.find(f"{W}pPr/{W}sectPr") is not None] + [doc.element.body.find(f"{W}sectPr")]
+    sect, chapter, numbers, mentions = 0, 0, {}, []
+    seen = set()
+
+    def width_of(sp):
+        page, mar = sp.find(f"{W}pgSz"), sp.find(f"{W}pgMar")
+        return int(page.get(f"{W}w")) - int(mar.get(f"{W}left", 1440)) - int(mar.get(f"{W}right", 1440))
+
+    for el in paragraphs:
+        room = width_of(sects[min(sect, len(sects) - 1)])
+        if el.find(f"{W}pPr/{W}sectPr") is not None:
+            sect += 1
+        if el in owner or skip(el):
+            continue
+        t, maths = text(el).strip(), list(el.iter(f"{M}oMath"))
+        if style_name(doc, para_style_id(el)).startswith("heading 1"):
+            chapter += 1
+        shown = "".join(math_text(m) for m in maths).replace("\n", " ")
+        name = repr((shown or t)[:50])
+        if LATEX.search(t) or LATEX.search(shown):
+            yield f"Còn mã LaTeX thô: người đọc thấy nguyên dấu lệnh. Dựng lại bằng ws.equation, ws.math: {(t or shown)[:50]!r}"
+            continue
+        cell = next((a for a in el.iterancestors() if a.tag == f"{W}tc"), None)
+        tbl = next((a for a in el.iterancestors() if a.tag == f"{W}tbl"), None)
+        layout = tbl is not None and layout_table(tbl)
+        if cell is not None:
+            w = cell.find(f"{W}tcPr/{W}tcW")
+            room = int(w.get(f"{W}w")) if w is not None and w.get(f"{W}type") == "dxa" else room
+        no = FORMULA_NO.search(t)
+        picture = el.find(f".//{W}drawing") is not None or el.find(f".//{W}object") is not None
+        row = next((a for a in el.iterancestors() if a.tag == f"{W}tr"), None) if layout else None
+        with_math = maths or picture or (row is not None and row.find(f".//{M}oMath") is not None)
+        if no and with_math and not t[:no.start()].strip():  # số của công thức: cùng đoạn, hoặc ô bên cạnh của bảng dàn trang
+            key = (no.group(1), None if "." in no.group(1) else chapter)
+            numbers.setdefault(key, []).append(el)
+            if row is not None and not maths:
+                jc = inherited(doc, el, f"{W}jc")
+                if jc is None or jc.get(f"{W}val") not in ("right", "end"):
+                    yield f"Số công thức {no.group(0)} không nằm sát lề phải: căn phải ô chứa số"
+        elif t:
+            mentions.append((t, el))
+        if not maths:
+            jc = inherited(doc, el, f"{W}jc")
+            if cell is None and text_formula(t):
+                left, first = effective_ind(doc, el)
+                shift = (left + first - side(el, "right", "end")) / 2
+                if jc is not None and jc.get(f"{W}val") == "center" and abs(shift) > LIST_TOL:
+                    yield f"Công thức gõ bằng chữ căn giữa nhưng lệch {cm(abs(shift))} do thụt đầu dòng: đặt thụt 0: {t[:50]!r}"
+                elif re.search(r"\*|\^|\)\s*/|/\s*\(|√|sqrt\(", t) and re.search(r"[A-Za-zÀ-ỹ]", t.split("=")[-1]):
+                    yield (f"Xem lại: dòng này giống công thức gõ bằng chữ thường. Là công thức thì dựng bằng ws.equation (phân số, chỉ số "
+                           f"thật), là mã thì dùng ws.code; chưa rõ ký hiệu thì hỏi tác giả, không tự đổi: {t[:50]!r}")
+            continue
+        in_list = inherited(doc, el, f"{W}numPr") is not None
+        alone = not t
+        para = el.find(f".//{M}oMathPara")
+        jc = para.find(f"{M}oMathParaPr/{M}jc") if para is not None else None
+        centred = jc is None or jc.get(f"{M}val") in ("center", "centerGroup")
+        if alone and centred and not in_list and (cell is None or layout):
+            # đứng một mình thì Word bỏ qua thụt dòng đầu, chỉ thụt trái, phải làm lệch (đo trên Word 16, 26/12/2026)
+            shift = (effective_ind(doc, el)[0] - side(el, "right", "end")) / 2
+            if layout and row is not None:
+                tcs = [int(c.find(f"{W}tcPr/{W}tcW").get(f"{W}w")) for c in row.findall(f"{W}tc") if c.find(f"{W}tcPr/{W}tcW") is not None]
+                k = row.findall(f"{W}tc").index(cell)
+                if len(tcs) == len(row.findall(f"{W}tc")) and all(tcs):
+                    shift += (sum(tcs[:k]) - sum(tcs[k + 1:])) / 2
+            if abs(shift) > LIST_TOL:
+                yield f"Công thức căn giữa nhưng lệch {cm(abs(shift))} khỏi giữa khổ chữ do thụt lề hay độ rộng cột: {name}"
+        if no and not t[:no.start()].strip() and cell is None and not in_list:
+            tabs = [e for src in [el] + style_chain(doc, para_style_id(el)) for e in src.iterfind(f"{W}pPr/{W}tabs/{W}tab")]
+            if not ({"center", "right"} <= {e.get(f"{W}val") for e in tabs} and el.find(f"{W}r/{W}tab") is not None):
+                yield (f"Số {no.group(0)} gõ cùng đoạn với công thức: Word coi là công thức trong dòng, không căn giữa, phân số bị thu "
+                       f"nhỏ. Dùng ws.equation(..., number=...): {name}")
+        tall = any(el.find(f".//{M}{k}") is not None for k in ("f", "rad", "eqArr", "nary"))
+        spacing = next((e for src in [el] + style_chain(doc, para_style_id(el)) for e in [src.find(f"{W}pPr/{W}spacing")]
+                        if e is not None and e.get(f"{W}line")), None)
+        if tall and spacing is not None and spacing.get(f"{W}lineRule") == "exact" and int(spacing.get(f"{W}line")) < 40 * pt:
+            yield (f"Đoạn giãn dòng cố định {int(spacing.get(f'{W}line')) / 20:g} pt mà công thức có phân số, căn: có thể bị che mất phần "
+                   f"trên, dưới. Đặt giãn dòng đơn cho đoạn này: {name}")
+        for part in el.iter(f"{M}f", f"{M}rad", f"{M}eqArr", f"{M}borderBox"):
+            wide = math_width(part, pt)
+            if wide * 20 > room and not any(a.tag in (f"{M}f", f"{M}rad", f"{M}eqArr", f"{M}borderBox") for a in part.iterancestors()):
+                yield (f"Công thức có phần không ngắt dòng được rộng hơn {wide / 28.35:.1f} cm, chỗ chứa chỉ {cm(room)}: sẽ tràn lề. Tách tử số "
+                       f"thành đại lượng riêng hoặc chia dòng ở dấu phép tính, không thu nhỏ: {name}")
+        for line in (e for a in el.iter(f"{M}eqArr") for e in a.findall(f"{M}e")):
+            if re.fullmatch(r"[&\s]*[=+−×·÷*/<>≤≥-]\s*", math_text(line)):
+                yield f"Công thức nhiều dòng có một dòng chỉ có dấu {math_text(line).strip('& ')!r}: để dấu ở đầu dòng kế tiếp: {name}"
+    for (number, _), els in numbers.items():
+        if len(els) > 1:
+            yield f"Số công thức ({number}) dùng {'hai' if len(els) == 2 else len(els)} lần: cập nhật trường, số gõ tay thì đổi sang trường"
+    have = {n for n, _ in numbers}
+    for t, el in mentions:
+        for m in FORMULA_MENTION.finditer(t):
+            n = m.group(1) or m.group(2)
+            if n not in {h.replace("PL.", "") for h in have} and not CITE.search(t) and n not in seen:
+                seen.add(n)
+                yield f"Nhắc công thức ({n}) nhưng không có công thức nào mang số đó: {t[:50]!r}"
+
+
+def formula_positions(pdf_path, docx_path, math_font="Math"):
+    """F14 trên PDF: khối chữ có công thức (font toán) lấn ra ngoài lề. Lề lấy phần rộng rãi nhất trong các phần của tệp."""
+    import pymupdf
+    d = docx.Document(docx_path)
+    left, right = (min(Emu(getattr(s, k)).pt for s in d.sections) for k in ("left_margin", "right_margin"))
+    out = []
+    with pymupdf.open(pdf_path) as pdf:
+        for n, page in enumerate(pdf, 1):
+            math = {b["number"] for b in page.get_text("dict")["blocks"] for l in b.get("lines", []) for sp in l["spans"]
+                    if math_font in sp["font"]}
+            for k in sorted(math):
+                words = [w for w in page.get_text("words") if w[5] == k]  # từng từ: dấu cách cuối dòng được phép qua lề
+                if not words:
+                    continue
+                over = max(w[2] for w in words) - (page.rect.width - right)
+                under = left - min(w[0] for w in words)
+                if max(over, under) > 3:  # 3 pt: phần nhô của chữ nghiêng
+                    out.append(("F14", f"Trang {n}: công thức tràn qua lề {'phải' if over >= under else 'trái'} {max(over, under):.0f} pt: "
+                                       f"{' '.join(w[4] for w in words)[:50]!r}"))
+    return out
+
+
 LIST_TOL = 113  # 0,2 cm (twip): lệch ít hơn thì mắt khó thấy; ngưỡng do skill chọn
 
 
@@ -480,8 +624,8 @@ def _roman(n):
     return out
 
 
-def list_items(doc):
-    """Từng ý của danh sách do Word đánh, trừ tiêu đề: dict gồm p, num, ilvl, fmt, mark (chữ ký hiệu), left (dòng thứ hai
+def list_items(doc, headings=False):
+    """Từng ý của danh sách do Word đánh, trừ tiêu đề (headings=True: cả tiêu đề, có khóa heading): dict gồm p, num, ilvl, fmt, mark (chữ ký hiệu), left (dòng thứ hai
     trở đi), first (ký hiệu), at (chữ đầu của dòng một), src (chỗ đặt thụt). Đơn vị twip. Đây là vị trí tính từ XML."""
     try:
         numbering = doc.part.numbering_part.element
@@ -521,7 +665,8 @@ def list_items(doc):
         start = next((val(o, f"{W}startOverride") for o in started if o.get(f"{W}ilvl") == ilvl), None) or val(lvl, f"{W}start", 1)
         count[k] = count[k] + 1 if k in count else int(start)
         name, outline = style_name(doc, para_style_id(p)), inherited(doc, p, f"{W}outlineLvl")
-        if name.startswith(HEADINGS) or (outline is not None and outline.get(f"{W}val") != "9") or not text(p).strip():
+        heading = name.startswith(HEADINGS) or (outline is not None and outline.get(f"{W}val") != "9")
+        if (heading and not headings) or not text(p).strip():
             continue
         fmt = val(lvl, f"{W}numFmt", "decimal")
         mark = _marker(val(lvl, f"{W}lvlText", ""), {int(i): val(l, f"{W}numFmt", "decimal") for i, l in lvls.items()}, count)
@@ -540,18 +685,7 @@ def list_items(doc):
         src = "đoạn" if _ind(p) != (None, None) else f"style {style_name(doc, num_style.get(f'{W}styleId'))!r}" if \
             num_style is not None and _ind(num_style) != (None, None) else "mức đánh số"
         yield dict(p=p, num=num.get(f"{W}numId"), ilvl=k, fmt=fmt, form=val(lvl, f"{W}lvlText", ""), mark=mark, left=left,
-                   first=left + first, at=at, src=src)
-
-
-def _heading_left_above(doc, p_el):
-    """Chỗ chữ (twip) của tiêu đề gần nhất phía trên đoạn; -1 khi không có."""
-    el = p_el.getprevious()
-    while el is not None:
-        if el.tag == f"{W}p" and style_name(doc, para_style_id(el)).startswith("heading"):
-            left = next((_ind(e)[0] for e in [el] + style_chain(doc, para_style_id(el)) if _ind(e)[0] is not None), None)
-            return left if left is not None else -1
-        el = el.getprevious()
-    return -1
+                   first=left + first, at=at, src=src, heading=heading)
 
 
 def check_lists(doc, tdoc=None):
@@ -1144,15 +1278,21 @@ def check(path, profile="thesis", template=None):
                 if ch in LONG_DASH_BULLETS:
                     add("F9", f"Gạch đầu dòng là {ch!r} (gạch dài): dùng gạch ngắn \"-\" hoặc \"•\"")
     code_only = lambda el: {(run_font(doc, r, el) or FONT).lower() for r in el.iter(f"{W}r") if text(r).strip()} <= MONO
+    code_only_text = lambda el: bool(text(el).strip()) and code_only(el)
     no_list = lambda el: el in owner or opens_body(style_name(doc, para_style_id(el)), inherited(doc, el, f"{W}outlineLvl")) or \
         any(a.tag == f"{W}tc" for a in el.iterancestors()) or code_only(el)
     for msg in list(check_lists(doc, tdoc if template else None)) + list(check_typed_numbers(doc, paragraphs, no_list)):
         add("F9", msg)
-    deep, faked = set(), set()
-    for i in list_items(doc):
+    for msg in check_formulas(doc, paragraphs, code_only_text, owner):
+        add("F14", msg)
+    deep, faked, under = set(), set(), None  # under: chỗ chữ của tiêu đề đánh số gần nhất phía trên
+    for i in list_items(doc, headings=True):
+        if i["heading"]:
+            under = i["left"]
+            continue
         # dưới mục, tiểu mục thì ký hiệu đứng ở chỗ chữ của tiêu đề (ws.bullets level=2, 3), nên được phép vào sâu hơn
         if i["fmt"] == "bullet" and i["ilvl"] == 0 and i["left"] > 1440 and i["num"] not in deep and \
-                abs(i["first"] - _heading_left_above(doc, i["p"])) > LIST_TOL:
+                (under is None or abs(i["first"] - under) > LIST_TOL):
             deep.add(i["num"])
             add("F9", f"Danh sách cấp 1 thụt {i['left'] / 567:.1f} cm: chữ của gạch đầu dòng nên cách lề không quá 2,5 cm")
         shown = "".join({f"{W}br": "\n", f"{W}tab": "\t"}.get(e.tag, e.text or "") for e in i["p"].iterfind(f"{W}r/*")
@@ -2185,6 +2325,8 @@ def check_pdf(path, docx_path=None):
             body_tokens.append((num.group(0), where))
             caps = [(y, m.group(1), m.group(2)) for y, s in window for m in [CAP_START.match(s)] if m and y <= to.y + 20]
             ok = caps and caps[-1][2] == num.group(0) and (kind is None or caps[-1][1] == kind)
+            # công thức: số trong ngoặc ở cuối dòng của chính công thức, không phải câu nhắc "công thức (2.1)"
+            ok = ok or (kind is None and any(t.endswith(f"({num.group(0)})") and "công thức" not in t.lower() for _, t in window))
             if not ok:
                 got = f"{caps[-1][1]} {caps[-1][2]}" if caps else "không có chú thích"
                 out.append(("F10", f"Tham chiếu {kind or ''} {num.group(0)} tới sai đích (gần điểm đích: {got}), {where}".replace("  ", " ")))
@@ -2269,7 +2411,7 @@ def main(argv):
         found = check_pdf(path, argv[0] if len(argv) == 1 else None)
         if len(argv) == 1:
             lists, seen, count = list_positions(path, argv[0])
-            found += lists
+            found += lists + formula_positions(path, argv[0])
             if count:
                 print(f"{path}: vị trí chữ của {seen}/{count} ý danh sách đã đối chiếu trên PDF"
                       + (", các ý còn lại phải xem bằng mắt" if seen < count else ""), file=sys.stderr)

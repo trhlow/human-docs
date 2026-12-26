@@ -70,3 +70,23 @@ Công thức có số nằm trong một bảng ba cột không viền: cột tr�
 ## Giải thích ký hiệu, nguồn
 
 Giải thích ngay sau công thức những ký hiệu người đọc chưa gặp, kèm đơn vị, điều kiện và ngoại lệ. Công thức lấy từ tài liệu khác thì dẫn nguồn ở câu dẫn. Công thức do tác giả tự đặt thì viết là của tác giả, không gán cho một nguồn ngoài. Thiếu số hay thiếu nguồn chưa phải là lỗi. Kiểm công thức có đúng, có khớp mã nguồn và kết quả hay không là việc của skill academic-thesis (`consistency.md`, `sources.md`).
+
+## Máy quét báo gì (F14)
+
+Máy quét của skill in mọi thứ thành “chỗ cần xem lại”, không tự sửa. Mức dưới đây để người đọc cảnh báo biết phải làm gì.
+
+| Cảnh báo | Mức |
+|---|---|
+| Còn mã LaTeX thô | Lỗi |
+| Hai công thức cùng số, trường tham chiếu mất đích (F10) | Lỗi |
+| Phần không ngắt được rộng hơn chỗ chứa; trên PDF, công thức qua lề quá 3 pt | Lỗi |
+| Công thức căn giữa mà lệch quá 0,2 cm do thụt hay độ rộng cột | Nên sửa |
+| Số không sát lề phải, số gõ cùng đoạn với công thức | Nên sửa |
+| Giãn dòng cố định với công thức có phân số, căn | Nên sửa, xem PDF |
+| Dòng chỉ có một dấu phép tính | Nên sửa |
+| Nhắc “công thức (3.7)” mà không công thức nào mang số đó | Xem lại: có thể là số của tài liệu khác |
+| “Xem lại: dòng này giống công thức gõ bằng chữ thường” | Xem lại: có thể là mã |
+
+Ngưỡng 0,2 cm và 3 pt là lựa chọn của skill. Máy không báo công thức trong dòng, công thức không khung, không số, căn trái, nằm trong bảng, phép tính ví dụ ngắn, mã nguồn và địa chỉ web.
+
+Máy không biết công thức đúng hay sai về toán, ký hiệu đã được giải thích chưa, câu dẫn có hợp không. Bề rộng tính từ XML chỉ là cận dưới: máy không báo chưa có nghĩa là vừa. Phải cập nhật trường, xuất PDF, chạy `check_docx.py --pdf bao-cao.pdf bao-cao.docx` rồi xem từng công thức: phân số có bị che, các dòng có chạm nhau, trang trước có trống không. Công thức chèn bằng ảnh hay MathType thì máy chỉ nhận ra số đi kèm.
