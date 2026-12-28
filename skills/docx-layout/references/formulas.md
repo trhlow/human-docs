@@ -79,6 +79,7 @@ Máy quét của skill in mọi thứ thành “chỗ cần xem lại”, không
 |---|---|
 | Còn mã LaTeX thô | Lỗi |
 | Hai công thức cùng số, trường tham chiếu mất đích (F10) | Lỗi |
+| Công thức khác mẫu về căn lề hay khung (khi chạy `--template`) | Lỗi, trừ khi văn bản quy định hay người dùng yêu cầu khác mẫu: theo yêu cầu đó và báo chỗ lệch |
 | Phần không ngắt được rộng hơn chỗ chứa; trên PDF, công thức qua lề quá 3 pt | Lỗi |
 | Công thức căn giữa mà lệch quá 0,2 cm do thụt hay độ rộng cột | Nên sửa |
 | Số không sát lề phải, số gõ cùng đoạn với công thức | Nên sửa |
@@ -88,5 +89,7 @@ Máy quét của skill in mọi thứ thành “chỗ cần xem lại”, không
 | “Xem lại: dòng này giống công thức gõ bằng chữ thường” | Xem lại: có thể là mã |
 
 Ngưỡng 0,2 cm và 3 pt là lựa chọn của skill. Máy không báo công thức trong dòng, công thức không khung, không số, căn trái, nằm trong bảng, phép tính ví dụ ngắn, mã nguồn và địa chỉ web.
+
+Máy chỉ so với công thức Word đứng riêng trên dòng của mẫu. Mẫu không có công thức như vậy, hoặc để công thức bằng ảnh, MathType, thì máy không báo gì và phải xem mẫu bằng mắt. Mẫu có nhiều cách trình bày thì giống một trong các cách đó là đạt.
 
 Máy không biết công thức đúng hay sai về toán, ký hiệu đã được giải thích chưa, câu dẫn có hợp không. Bề rộng tính từ XML chỉ là cận dưới: máy không báo chưa có nghĩa là vừa. Phải cập nhật trường, xuất PDF, chạy `check_docx.py --pdf bao-cao.pdf bao-cao.docx` rồi xem từng công thức: phân số có bị che, các dòng có chạm nhau, trang trước có trống không. Công thức chèn bằng ảnh hay MathType thì máy chỉ nhận ra số đi kèm.

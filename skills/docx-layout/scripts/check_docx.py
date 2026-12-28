@@ -449,6 +449,51 @@ def math_width(el, pt):
     return max(parts, default=0) if tag in ("f", "eqArr") else sum(parts)
 
 
+def display_formulas(doc):
+    """[(chữ, kiểu căn, có khung)] của từng công thức Word đứng riêng trên dòng, kể cả trong bảng chỉ chứa công thức và số.
+    Khung: khung của công thức, viền đoạn, viền ô hay viền bảng."""
+    default = doc.settings.element.find(f"{M}mathPr/{M}defJc")
+    lined = lambda b: b is not None and any(e.get(f"{W}val") not in ("nil", "none", None) for e in b)
+    out = []
+    for p in doc.element.body.iter(f"{W}p"):
+        math = p.find(f".//{M}oMath")
+        if math is None or text(p).strip():
+            continue
+        cell, tbl = (next((a for a in p.iterancestors() if a.tag == f"{W}{k}"), None) for k in ("tc", "tbl"))
+        borders = None
+        if tbl is not None:
+            if re.sub(r"\(\s*(?:PL\.)?\d+(?:\.\d+)*\s*\)|\s", "", text(tbl)):
+                continue  # bảng dữ liệu
+            style = tbl.find(f"{W}tblPr/{W}tblStyle")
+            chain = style_chain(doc, style.get(f"{W}val")) if style is not None else []
+            borders = next((b for b in [cell.find(f"{W}tcPr/{W}tcBorders")] + [e.find(f"{W}tblPr/{W}tblBorders") for e in [tbl] + chain]
+                            if b is not None), None)
+        # không ghi kiểu căn thì Word theo defJc của tệp, bỏ qua căn lề của đoạn (đo trên Word 16, 28/12/2026)
+        jc = next((e.get(f"{M}val") for e in (math.getparent().find(f"{M}oMathParaPr/{M}jc"), default) if e is not None), "center")
+        box = math.find(f".//{M}borderBox") is not None or lined(inherited(doc, p, f"{W}pBdr")) or lined(borders)
+        out.append((math_text(math), "center" if jc == "centerGroup" else jc, box))
+    return out
+
+
+def check_template_formulas(doc, tdoc):
+    """F14: công thức căn lề, đóng khung khác mọi công thức trong mẫu. Mẫu không có công thức thì không suy ra gì."""
+    align = lambda a: {"left": "căn trái", "right": "căn phải"}.get(a, "căn giữa")
+    box = lambda b: "có khung" if b else "không khung"
+    want = list(dict.fromkeys(k[1:] for k in display_formulas(tdoc)))
+    odd = {}
+    for name, *look in display_formulas(doc):
+        if want and tuple(look) not in want:
+            odd.setdefault(tuple(look), []).append(name)
+    for (a, b), names in odd.items():
+        if len(want) == 1:
+            (wa, wb), = want
+            says = ", ".join([f"{align(a)} (mẫu {align(wa)})"] * (a != wa) + [f"{box(b)} (mẫu {box(wb)})"] * (b != wb))
+        else:
+            says = f"{align(a)}, {box(b)} (mẫu có {len(want)} cách: " + "; ".join(f"{align(x)}, {box(y)}" for x, y in want) + ")"
+        yield (f"{len(names)} công thức khác mẫu: {says}. Làm theo mẫu; văn bản quy định hay người dùng yêu cầu khác mẫu thì "
+               f"theo yêu cầu đó và báo chỗ lệch: {names[0][:50]!r}")
+
+
 def check_formulas(doc, paragraphs, skip, owner):
     """F14: những lỗi công thức có đủ căn cứ trong XML. skip: đoạn mã nguồn; owner: đoạn thuộc mục lục. Công thức trong
     dòng, không khung, không số, căn trái theo mẫu đều hợp lệ và không bị nhắc."""
@@ -1283,7 +1328,7 @@ def check(path, profile="thesis", template=None):
         any(a.tag == f"{W}tc" for a in el.iterancestors()) or code_only(el)
     for msg in list(check_lists(doc, tdoc if template else None)) + list(check_typed_numbers(doc, paragraphs, no_list)):
         add("F9", msg)
-    for msg in check_formulas(doc, paragraphs, code_only_text, owner):
+    for msg in list(check_formulas(doc, paragraphs, code_only_text, owner)) + list(check_template_formulas(doc, tdoc) if template else []):
         add("F14", msg)
     deep, faked, under = set(), set(), None  # under: chỗ chữ của tiêu đề đánh số gần nhất phía trên
     for i in list_items(doc, headings=True):

@@ -1,4 +1,4 @@
-"""Kiểm thử hồi quy cho công thức (F14) của docx-layout, ca M01–M16. Dữ liệu giả.
+"""Kiểm thử hồi quy cho công thức (F14) của docx-layout, ca M01–M21. Dữ liệu giả.
 
     python tests/docx-layout/formulas.py
 """
@@ -237,6 +237,97 @@ def m16_mau_can_trai():
     d.paragraphs[-1]._p.append(parse_xml(f'<m:oMathPara {nsdecls("m")}><m:oMathParaPr><m:jc m:val="left"/></m:oMathParaPr>'
                                          f'<m:oMath><m:r><m:t>a=b</m:t></m:r></m:oMath></m:oMathPara>'))
     assert not found(d, "F14"), found(d)  # căn trái có chủ ý, thụt bao nhiêu là việc của mẫu
+
+
+def school(*looks, prepare=None):
+    """Tệp mẫu của một trường giả: mỗi phần tử của looks là một công thức mẫu, ghi bằng tham số của ws.equation."""
+    d = new()
+    for k in looks:
+        d.add_paragraph("Công thức trình bày như sau:")
+        ws.equation(d, ["y = a + b"], **k)
+    if prepare:
+        prepare(d)
+    path = os.path.join(tempfile.mkdtemp(dir=TMP), "mau.docx")
+    d.save(path)
+    return path
+
+
+def against(mau, **k):
+    """Cảnh báo F14 của một tài liệu có hai công thức cùng cách trình bày k, đối chiếu với mẫu."""
+    d = new()
+    for parts in (["S = ", ws.frac("a - b", "c")], ["D = m + n"]):
+        d.add_paragraph("Giá trị được tính như sau:")
+        ws.equation(d, parts, **k)
+    return found(d, "F14", template=mau)
+
+
+LEFT_BOX, PLAIN = dict(align="left", box=True), {}
+
+
+def m17_khac_mau():
+    boxed = school(dict(LEFT_BOX, number="1"))
+    assert not against(boxed, **LEFT_BOX), against(boxed, **LEFT_BOX)
+    for k, says in ((dict(box=True), "căn giữa (mẫu căn trái)"), (dict(align="left"), "không khung (mẫu có khung)"),
+                    (PLAIN, "căn giữa (mẫu căn trái), không khung (mẫu có khung)")):
+        got = against(boxed, **k)
+        assert len(got) == 1 and got[0].startswith(f"F14: 2 công thức khác mẫu: {says}. "), (k, got)
+    got = against(school(PLAIN), **LEFT_BOX)  # mẫu để mặc định, tài liệu tự đóng khung
+    assert len(got) == 1 and "căn trái (mẫu căn giữa), có khung (mẫu không khung)" in got[0], got
+
+
+def m18_mau_khong_co_cong_thuc():
+    def khac(d):  # công thức trong câu và trong bảng dữ liệu không cho biết cách đặt công thức trên dòng riêng
+        ws.math(d.add_paragraph("Với "), "Q > 0")
+        ws.table(d, [["Đại lượng", "Cách tính"], ["Trung bình", ""]], caption="Bảng 1.1. Cách tính")
+        ws.math(d.tables[-1].rows[1].cells[1].paragraphs[0], "m = a + b")
+        d.add_paragraph("y = a + b")
+    for mau in (school(), school(prepare=khac)):
+        for k in (PLAIN, LEFT_BOX):
+            assert not against(mau, **k), against(mau, **k)
+
+
+def m19_mau_co_nhieu_cach():
+    mau = school(LEFT_BOX, PLAIN)
+    for k in (LEFT_BOX, PLAIN):
+        assert not against(mau, **k), against(mau, **k)
+    got = against(mau, align="left")  # không giống cách nào: nêu đủ các cách của mẫu, không chọn hộ
+    assert len(got) == 1 and "căn trái, có khung" in got[0] and "căn giữa, không khung" in got[0], got
+
+
+def m20_quy_dinh_khac_mau():
+    got = against(school(LEFT_BOX), **PLAIN)  # máy không đọc được quy định: nêu chỗ lệch, để người biên tập đối chiếu
+    assert len(got) == 1 and "quy định" in got[0] and "báo" in got[0], got
+
+
+def m21_cach_dung_khac_cua_mau():
+    def border(tag):
+        return parse_xml(f'<w:{tag} {nsdecls("w")}>' + "".join(f'<w:{b} w:val="single" w:sz="4" w:space="1" w:color="auto"/>'
+                                                              for b in ("top", "left", "bottom", "right")) + f"</w:{tag}>")
+
+    def vien_doan(d):
+        d.paragraphs[-1]._p.get_or_add_pPr().insert_element_before(border("pBdr"), "w:shd", "w:spacing", "w:ind", "w:jc")
+
+    def o_bang(style):
+        def make(d):
+            t = d.add_table(rows=1, cols=2, style=style)
+            ws.math(t.rows[0].cells[0].paragraphs[0], "y = a + b")
+            t.rows[0].cells[1].text = "(1)"
+        return make
+
+    def can_trai_ca_tep(d):  # công thức không ghi kiểu căn thì Word theo defJc của tệp, bỏ qua căn lề của đoạn (đo trên Word 16)
+        s = d.settings.element
+        for e in s.findall(qn("m:mathPr")):
+            s.remove(e)
+        s.append(parse_xml(f'<m:mathPr {nsdecls("m")}><m:defJc m:val="left"/></m:mathPr>'))
+        ws.math(d.add_paragraph(), "y = a + b")
+        d.paragraphs[-1].alignment = 1
+    for name, mau, k in (("viền đoạn", school(dict(align="left"), prepare=vien_doan), LEFT_BOX),
+                         ("viền từ style của bảng", school(prepare=o_bang("Table Grid")), dict(box=True)),
+                         ("bảng không viền", school(prepare=o_bang("Normal Table")), PLAIN),
+                         ("căn trái theo tệp", school(prepare=can_trai_ca_tep), dict(align="left"))):
+        assert not against(mau, **k), (name, against(mau, **k))
+        other = dict(k, align="center" if k.get("align") else "left")
+        assert len(against(mau, **other)) == 1, (name, "phải báo khi khác", against(mau, **other))
 
 
 def dong_cung_dong():
