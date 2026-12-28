@@ -1,6 +1,6 @@
 # Nhật ký thay đổi
 
-## Chưa phát hành: danh sách và công thức trong tài liệu Word
+## 2.14.0 (28/12/2026): Danh sách nhiều cấp và công thức trong Word
 
 Phiên bản 2.14.0 bổ sung công cụ dựng và kiểm tra danh sách, công thức trong Word, đồng thời sửa một số lỗi định dạng của phiên bản trước. Nghiệm thu hành vi agent được chấp nhận có ngoại lệ. Các phiên đối chứng chưa đủ để kết luận mức độ cải thiện chung so với 2.13.0.
 
@@ -26,7 +26,7 @@ Các phiên chạy trên Claude Code với tài liệu ngắn, dữ liệu giả
 | Đợt | Bản thử | Số phiên |
 |---|---|---:|
 | 26/12/2026 | `66e5f27`, trước hai bản sửa về công thức | 2 |
-| 28/12/2026 | `a2264f0`, mã sẽ phát hành | 11 |
+| 28/12/2026 | `a2264f0`, skill giống hệt bản phát hành | 11 |
 | 28/12/2026 | 2.13.0, để đối chứng | 5 |
 
 - Đợt đầu dừng vì agent dựng công thức khác mẫu của trường. Sau khi sửa, Haiku, Sonnet và Opus đều dựng đúng căn lề và khung của mẫu, mỗi mô hình một phiên.
@@ -49,6 +49,7 @@ Kết quả từng phiên nằm trong [tài liệu nghiệm thu](specs/2.14.0-ac
 - Công thức được nhắc lại trong bài có thể không có số và tham chiếu (CT-01). Cần thì yêu cầu agent đánh số.
 - Lời giao có thể không nói rằng quy định và mẫu của trường đánh số công thức khác nhau (MAU-04b).
 - `check_docx.py`, F10 báo nhầm khi một tham chiếu trỏ tới tiêu đề, như “mục 2.1”.
+- Mục lục trong tệp Word có thể còn số trang cũ sau khi agent sửa tệp. Lỗi này có từ 2.12.0 và chưa sửa.
 - Haiku vẫn có thể xếp góp ý cho câu trích dẫn đúng vào mức VỪA. Agent vẫn có thể để sót khẩu ngữ. Hai giới hạn này có từ các bản trước.
 - Chưa thấy agent gặp cảnh báo F14 về công thức khác mẫu, nên chưa biết nó có tự sửa theo cảnh báo hay không.
 - Mỗi tổ hợp bài và mô hình thường chỉ có một phiên. Chưa thử với tệp Word dài, Codex hay các agent khác.

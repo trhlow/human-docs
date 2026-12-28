@@ -15,7 +15,7 @@ Báo cáo công việc cần rõ ràng, ngắn gọn và trung thực về kết
 
 ## 2.12.1 · Phân trang, mục lục và đối chiếu tệp Word (tạm hoãn)
 
-Hoãn ngày 25/12/2026 vì chưa qua nghiệm thu: có phiên thử vẫn gợi ý dựng lại tệp Word khi chưa kiểm chứng. Lỗi giao tệp Word có mục lục còn số trang cũ vẫn tồn tại ở 2.12.0 và 2.13.0. Các ca HD-011 đến HD-014 chờ cùng 2.12.1.
+Hoãn ngày 25/12/2026 vì chưa qua nghiệm thu: có phiên thử vẫn gợi ý dựng lại tệp Word khi chưa kiểm chứng. Lỗi giao tệp Word có mục lục còn số trang cũ vẫn tồn tại ở 2.12.0 và 2.13.0, chưa sửa ở 2.14.0. Các ca HD-011 đến HD-014 chờ cùng 2.12.1.
 
 ## 2.13.0 · Văn phong học thuật và bằng chứng
 
@@ -54,22 +54,35 @@ Chỉ nghiệm thu khi phát hiện đúng vấn đề trong từng ca, giữ ng
 
 Các lỗi dưới đây chưa khắc phục. Bản sau phải chạy lại những ca này và ghi rõ còn hay hết.
 
-| Ca | Còn thiếu ở 2.13.0 |
-|---|---|
-| HD-004 | Haiku làm đổi ý nghĩa khi rút gọn câu, gặp ở một phiên. Ưu tiên theo dõi cao nhất. |
-| HD-007 | Haiku xếp VỪA cho câu trích dẫn hợp lệ, ở cả ba phiên. |
-| HD-009 | Sonnet còn sót một cụm khẩu ngữ và bỏ ý về mức ưu tiên. |
-| HD-011 đến HD-014 | Chờ cùng 2.12.1, gồm lỗi mục lục Word còn số trang cũ. |
-| HD-016 | Chưa đối chứng. |
-| Lời giao | Có thể không khớp với tệp hoặc dẫn sai dòng. |
+| Ca | Còn thiếu ở 2.13.0 | Thử lại ở 2.14.0, mỗi bài một phiên |
+|---|---|---|
+| HD-004 | Haiku làm đổi ý nghĩa khi rút gọn câu, gặp ở một phiên. Ưu tiên theo dõi cao nhất. | Không gặp. Chưa đủ để coi là hết. |
+| HD-007 | Haiku xếp VỪA cho câu trích dẫn hợp lệ, ở cả ba phiên. | Còn. |
+| HD-009 | Sonnet còn sót một cụm khẩu ngữ và bỏ ý về mức ưu tiên. | Sonnet còn sót khẩu ngữ. Haiku xóa một nhận định của tác giả. |
+| HD-011 đến HD-014 | Chờ cùng 2.12.1, gồm lỗi mục lục Word còn số trang cũ. | Chưa thử. |
+| HD-016 | Chưa đối chứng. | Chưa thử. |
+| Lời giao | Có thể không khớp với tệp hoặc dẫn sai dòng. | Còn. |
 
 Kết quả thử cài mới và cập nhật nằm trong [bản kiểm tra cài đặt](specs/2.13.0-maintenance.md).
 
 ## 2.14.0 · Danh sách, công thức và kiểm tra bố cục Word
 
-Đã triển khai trên nhánh `feat/lists-formulas`, chưa phát hành. Người duyệt chọn số phiên bản này ngày 26/12/2026 vì bản có thêm chức năng công khai: danh sách nhiều cấp, `ws.equation`, `ws.math` và quy tắc F14. Phần lập luận xuyên chương vì vậy chuyển sang 2.15.0, nội dung giữ nguyên.
+Phát hành ngày 28/12/2026, có ngoại lệ. Người duyệt chọn số phiên bản này ngày 26/12/2026 vì bản có thêm chức năng công khai: danh sách nhiều cấp, `ws.equation`, `ws.math` và quy tắc F14. Phần lập luận xuyên chương vì vậy chuyển sang 2.15.0, nội dung giữ nguyên.
 
-Còn phải nghiệm thu bằng phiên agent theo [kế hoạch](specs/2.14.0-acceptance-plan.md), gồm trường hợp phải giữ định dạng của mẫu và ba ca HD-004, HD-007, HD-009 trong danh sách hồi quy ở trên.
+Đã nghiệm thu bằng phiên agent theo [kế hoạch](specs/2.14.0-acceptance-plan.md). Ba ca MAU-03, LG-01 và HD-009 trượt, được chấp nhận ngoại lệ. Các phiên đối chứng chưa đủ để kết luận agent làm tốt hơn 2.13.0. Chi tiết trong [kết quả nghiệm thu](specs/2.14.0-acceptance-results.md).
+
+## 2.14.1 · Giữ nội dung của tác giả khi biên tập
+
+Chưa bắt đầu. Thứ tự ưu tiên chốt ngày 28/12/2026:
+
+| Mức | Nội dung |
+|---|---|
+| P0 | E2: phân biệt nhận định agent viết mới với nhận định có sẵn của tác giả. Câu có sẵn mà thiếu nguồn thì giữ và báo, không tự xóa. |
+| P0 | HD-004: giữ ý nghĩa, điều kiện và ngoại lệ. |
+| P1 | R7: bớt dẫn chiếu mục, bảng, hình dư thừa. |
+| P1 | A7, D2: câu tự bình luận và giọng phòng thủ quá mức. |
+| P1 | HD-009: khẩu ngữ trong văn bản học thuật. |
+| P1 | Lời giao phải khớp với sản phẩm thực tế. |
 
 ## 2.15.0 · Lập luận xuyên chương và kiểm soát phản biện quá mức
 
