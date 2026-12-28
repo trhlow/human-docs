@@ -83,7 +83,7 @@ Phát hành ngày 28/12/2026, có ngoại lệ. Người duyệt chọn số phi
 
 ## 2.14.1 · Giữ nội dung của tác giả khi biên tập
 
-Chưa bắt đầu. Thứ tự ưu tiên chốt ngày 28/12/2026:
+Tạm hoãn sau nghiệm thu, chưa phát hành. Thứ tự ưu tiên chốt ngày 28/12/2026:
 
 | Mức | Nội dung |
 |---|---|

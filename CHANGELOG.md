@@ -17,7 +17,7 @@ Script đang truyền sai cấu trúc sẽ dừng với `ValueError` thay vì t�
 
 Bọc cả danh sách thêm một lớp để thụt vào, `[["a", "b"]]`, cũng không còn được nhận. Dùng `level=2` hoặc `level=3`. Danh sách viết đúng dạng không đổi.
 
-**Bản vá không sửa tệp Word đã tạo trước đây.** Tệp có danh sách nhiều cấp dựng bằng 2.14.0 thì nên mở ra xem lại cấp và số thứ tự. `check_docx.py` không báo lỗi này. Muốn sửa thì sửa lời gọi trong script rồi dựng lại, hoặc chỉnh cấp danh sách ngay trong Word.
+**Bản vá không sửa tệp Word đã tạo trước đây.** Tệp có danh sách nhiều cấp dựng bằng 2.14.0 thì nên mở ra xem lại cấp và số thứ tự. `check_docx.py` không báo lỗi này. Có thể chỉnh cấp danh sách trực tiếp trong Word. Nếu sửa script để dựng lại, hãy tạo tệp mới và đối chiếu với bản hiện tại trước khi thay thế, đặc biệt khi tài liệu đã được chỉnh sửa thủ công.
 
 ### Đã nghiệm thu
 
