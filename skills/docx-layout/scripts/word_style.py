@@ -1110,10 +1110,16 @@ REFS_ID = 9020
 
 
 def _flat(items, depth=0):
-    """[(cấp, chữ)]: phần tử là list hay tuple là các ý con của ý đứng ngay trước nó."""
-    out = []
+    """[(cấp, chữ)]: phần tử là list hay tuple là các ý con của ý đứng ngay trước nó. Không có ý cha thì báo lỗi, không
+    đoán: lùi cấp âm thầm làm hai bước đầu “1. 2.” thành “a) b)”."""
+    out, parent = [], False
     for item in items:
-        out += _flat(item, depth + 1) if isinstance(item, (list, tuple)) else [(depth, item)]
+        nested = isinstance(item, (list, tuple))
+        if nested and not parent:
+            raise ValueError(f"Danh sách con {str(item)[:80]} không có ý cha đứng ngay trước. Viết ý cha là chữ, rồi tới list các ý con; "
+                             'không bọc ý cha và ý con vào chung một list: ["Bước một", ["ý con"], "Bước hai"]')
+        out += _flat(item, depth + 1) if nested else [(depth, item)]
+        parent = not nested
     return out
 
 
@@ -1151,10 +1157,10 @@ def _list(doc, items, abstract_id, markers, restart, dash, hang=357):
     lại cặp cuối. Ký hiệu cấp đầu ở dash (twip), ký hiệu cấp dưới ở chỗ chữ của cấp trên. Chữ cách ký hiệu hang; danh
     sách đánh số từ 10 ý trở lên cộng thêm bề rộng của từng chữ số, để khoảng hở sau số không hẹp lại. Thụt đặt cả trên
     từng đoạn để không phụ thuộc thứ tự ưu tiên giữa style và numbering."""
-    numbering = doc.part.numbering_part.element
-    flat = _flat(items)
+    flat = _flat(items)  # kiểm hết trước khi đụng tới tài liệu: bị từ chối thì tài liệu không đổi
     for _, item in flat:
         _check_keys(item)
+    numbering = doc.part.numbering_part.element
     size = doc.styles["Normal"].font.size
     digit = round((size.pt if size else 12) * 10)  # chữ số Times New Roman rộng 0,5 em
     levels, left, count, longest = [], dash, {}, {}

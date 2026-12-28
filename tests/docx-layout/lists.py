@@ -1,4 +1,4 @@
-"""Kiểm thử hồi quy cho danh sách (F9) của docx-layout, ca L01–L12. Dữ liệu giả.
+"""Kiểm thử hồi quy cho danh sách (F9) của docx-layout, ca L01–L13. Dữ liệu giả.
 
     python tests/docx-layout/lists.py
 """
@@ -15,6 +15,7 @@ import word_style as ws  # noqa: E402
 from docx.oxml import parse_xml  # noqa: E402
 from docx.oxml.ns import nsdecls, qn  # noqa: E402
 from docx.shared import Cm  # noqa: E402
+from lxml import etree  # noqa: E402
 
 LONG = ("Kho lưu phiếu mượn theo từng ngày, thủ thư lọc được theo tên sách, tên bạn đọc và hạn trả ngay trên cùng một "
         "màn hình mà không phải mở thêm trang nào khác.")
@@ -225,6 +226,32 @@ def l12_mau_cua_truong():
     d.add_paragraph(LONG)._p.insert(0, parse_xml(first._p.pPr.xml))
     assert not f9(d, template=tpl_path), f9(d, template=tpl_path)  # theo đúng mẫu: không báo
     assert len(f9(d)) == 1  # không đưa mẫu thì nhắc xem lại
+
+
+def l13_y_con_thieu_y_cha():
+    """DS-03: agent bọc mỗi bước cùng ý con vào một list. Trước đây hai bước đầu lùi xuống “a) b)”, bước cuối thành “1.”."""
+    wrapped = [["Chuẩn bị lô cây.", ["Đếm số hạt.", "Dán mã lên khay."]], ["Nhập lô vào phần mềm.", ["Quét mã khay.", "Nhập số hạt."]],
+               "In thẻ mới."]
+    state = lambda d: (etree.tostring(d.element), etree.tostring(d.part.numbering_part.element))
+    for make in (ws.steps, ws.bullets):
+        for bad in (wrapped, tuple(map(tuple, wrapped[:2])), [["Ý con"]], ["Một", [["Hai", ["Ba"]]]],
+                    ["In thẻ mới.", *wrapped[:2]]):  # hai list liền nhau: bước sau bị nhét vào làm ý con của “In thẻ mới.”
+            d = new()
+            make(d, ["Danh sách có trước"])
+            before = state(d)
+            try:
+                make(d, bad)
+            except ValueError as e:
+                assert '["Bước một", ["ý con"], "Bước hai"]' in str(e), e
+            else:
+                raise AssertionError(f"{make.__name__} nhận danh sách lồng sai: {bad}")
+            assert state(d) == before, "bị từ chối mà tài liệu vẫn đổi"
+    d = new()
+    ps = ws.steps(d, ["Chuẩn bị lô cây.", ["Đếm số hạt.", "Dán mã lên khay."], "Nhập lô vào phần mềm.", ("Quét mã khay.", "Nhập số hạt."),
+                      "In thẻ mới."])
+    assert [p._p.pPr.numPr.ilvl.val for p in ps] == [0, 1, 1, 0, 1, 1, 0]
+    assert [marker(d, p) for p in ps] == ["%1.", "%2)", "%2)", "%1.", "%2)", "%2)", "%1."]
+    assert len(ws.bullets(d, ["Một", [], "Hai"])) == 2 and not f9(d), f9(d)
 
 
 def go_tay():

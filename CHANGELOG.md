@@ -1,5 +1,20 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành
+
+### Sửa
+
+- `ws.steps` và `ws.bullets` báo `ValueError` khi danh sách con không có ý cha đứng ngay trước. Ở 2.14.0, viết `[["Bước một", ["ý con"]], ["Bước hai", ["ý con"]], "Bước ba"]` thì hai bước đầu bị lùi cấp mà không báo, và trang Word hiện “a) b) 1.” thay cho “1. 2. 3.”. Thông báo lỗi kèm ví dụ đúng: `["Bước một", ["ý con"], "Bước hai"]`. Tài liệu không đổi khi lời gọi bị từ chối.
+
+### Thay đổi hành vi
+
+Script đang truyền sai cấu trúc sẽ dừng với `ValueError` thay vì tạo tệp. Hai dạng dưới đây trước đó cho danh sách đúng, nay cũng bị từ chối:
+
+- Hai danh sách con liền nhau: `["Ý cha", ["a"], ["b"]]`. Gộp lại thành `["Ý cha", ["a", "b"]]`.
+- Danh sách rỗng ở đầu, hoặc danh sách rỗng rồi tới danh sách con: `[[], "Ý"]`, `["Ý cha", [], ["a"]]`. Bỏ danh sách rỗng.
+
+Bọc cả danh sách thêm một lớp để thụt vào, `[["a", "b"]]`, cũng không còn được nhận. Dùng `level=2` hoặc `level=3`. Danh sách viết đúng dạng không đổi. Tệp Word đã tạo trước đó không được sửa lại, nên tệp nào từng dùng dạng sai thì cần xem lại số thứ tự.
+
 ## 2.14.0 (28/12/2026): Danh sách nhiều cấp và công thức trong Word
 
 Phiên bản 2.14.0 bổ sung công cụ dựng và kiểm tra danh sách, công thức trong Word, đồng thời sửa một số lỗi định dạng của phiên bản trước. Nghiệm thu hành vi agent được chấp nhận có ngoại lệ. Các phiên đối chứng chưa đủ để kết luận mức độ cải thiện chung so với 2.13.0.
