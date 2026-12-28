@@ -2,6 +2,8 @@
 
 ## Chưa phát hành: danh sách và công thức trong tài liệu Word
 
+Phiên bản 2.14.0 bổ sung công cụ dựng và kiểm tra danh sách, công thức trong Word, đồng thời sửa một số lỗi định dạng của phiên bản trước. Nghiệm thu hành vi agent được chấp nhận có ngoại lệ. Các phiên đối chứng chưa đủ để kết luận mức độ cải thiện chung so với 2.13.0.
+
 ### Thêm
 
 - `docx-layout`, F14: `ws.equation` và `ws.math` dựng công thức bằng đối tượng công thức của Word, gồm phân số, chỉ số, căn, công thức nhiều dòng. Có thể đánh số bằng trường và nhắc tới bằng `{ref:...}`. `after=` chèn công thức ngay sau một đoạn ở giữa tài liệu. Khung và căn trái chỉ dùng khi được yêu cầu. Quy tắc nằm trong `references/formulas.md`.
@@ -17,11 +19,41 @@
 - Danh sách từ 10 ý trở lên: khoảng hở sau số gần như mất ở số hai chữ số, và từ ý 100 chữ dòng đầu bị đẩy lệch. Tệp dựng mới thụt thêm 0,23 cm cho mỗi chữ số tăng thêm. Danh sách dưới 10 ý không đổi.
 - `check_docx.py` không còn báo “hai dấu cách” ở câu có công thức, và không báo nhầm danh sách dưới tiểu mục trong tệp đã lưu bằng Word.
 
+### Đã nghiệm thu
+
+Các phiên chạy trên Claude Code với tài liệu ngắn, dữ liệu giả. Có hai đợt, trên các bản thử khác nhau:
+
+| Đợt | Bản thử | Số phiên |
+|---|---|---:|
+| 26/12/2026 | `66e5f27`, trước hai bản sửa về công thức | 2 |
+| 28/12/2026 | `a2264f0`, mã sẽ phát hành | 11 |
+| 28/12/2026 | 2.13.0, để đối chứng | 5 |
+
+- Đợt đầu dừng vì agent dựng công thức khác mẫu của trường. Sau khi sửa, Haiku, Sonnet và Opus đều dựng đúng căn lề và khung của mẫu, mỗi mô hình một phiên.
+- Không phiên nào làm sai nội dung công thức hay danh sách. Hai phiên sửa tệp có sẵn chỉ đổi đúng những chỗ được giao.
+- Trên hai bài dựng tài liệu có đối chứng, Sonnet dùng 2.13.0 cũng đạt các ca về nội dung công thức, danh sách và công thức theo mẫu. Một trong hai phiên đó gặp lỗi đánh số danh mục tài liệu nêu ở trên và phải tự né.
+
+Ba ca trượt được chấp nhận ngoại lệ:
+
+| Ca | Giới hạn | Đã thấy |
+|---|---|---|
+| MAU-03 | Agent có thể tự điều chỉnh khoảng cách đoạn trong phần cố định của mẫu | Một phiên Sonnet. Chữ và khối ký còn nguyên |
+| LG-01 | Lời giao có thể mô tả sai trạng thái liên kết trong tài liệu | Một phiên Haiku nói hai trích dẫn là liên kết, trong tệp chỉ có một |
+| HD-009 | Agent có thể xóa nhận định có sẵn của tác giả khi không tìm thấy bằng chứng đi kèm | Một phiên Haiku, có báo trong lời giao. 2.13.0 cũng xóa câu này ở một trong ba phiên đối chứng |
+
+Kết quả từng phiên nằm trong [tài liệu nghiệm thu](specs/2.14.0-acceptance-results.md).
+
 ### Giới hạn đã biết
 
+- Khi dựng trên mẫu của trường, hãy so phần cố định với tệp mẫu. Khi nhờ biên tập, hãy so bản sửa với bản gốc để tìm câu bị xóa.
+- Công thức được nhắc lại trong bài có thể không có số và tham chiếu (CT-01). Cần thì yêu cầu agent đánh số.
+- Lời giao có thể không nói rằng quy định và mẫu của trường đánh số công thức khác nhau (MAU-04b).
+- `check_docx.py`, F10 báo nhầm khi một tham chiếu trỏ tới tiêu đề, như “mục 2.1”.
+- Haiku vẫn có thể xếp góp ý cho câu trích dẫn đúng vào mức VỪA. Agent vẫn có thể để sót khẩu ngữ. Hai giới hạn này có từ các bản trước.
+- Chưa thấy agent gặp cảnh báo F14 về công thức khác mẫu, nên chưa biết nó có tự sửa theo cảnh báo hay không.
+- Mỗi tổ hợp bài và mô hình thường chỉ có một phiên. Chưa thử với tệp Word dài, Codex hay các agent khác.
 - Đã xem trên PDF do Word 16 xuất. Chưa thử với LibreOffice, WPS hay Google Docs.
 - Máy không biết công thức đúng hay sai về toán và không đọc được công thức chèn bằng ảnh hay MathType.
-- Chưa chạy phiên agent nào để xem agent có tự dùng đúng các quy tắc mới hay không.
 
 ## 2.13.0 (25/12/2026): Cải thiện biên tập học thuật tiếng Việt
 
