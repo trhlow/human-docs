@@ -31,7 +31,8 @@ Không phải dòng nào có dấu “=” cũng là công thức. Phép gán tr
 - Là đối tượng công thức của Word (OMML), sửa được trong Word. Không dùng ảnh. Không dùng ký tự chỉ số Unicode (“s₁”) và không để mã LaTeX trong bản giao.
 - Chữ biến dùng font toán của Word (Cambria Math), cỡ theo đoạn. Không ép Times New Roman lên cả công thức. `ws.words` dùng font chữ của bài vì đó là chữ, không phải biến.
 - Khoảng cách đoạn theo bộ định dạng. Mẫu để giãn dòng cố định theo pt thì riêng đoạn công thức chuyển sang dòng đơn, để phân số không bị che.
-- Câu dẫn ngay trước được giữ cùng trang với công thức. Không giữ công thức với đoạn sau: nhiều công thức nối nhau sẽ dồn cả chuỗi sang trang mới. Đoạn giải thích phải đi liền thì tự đặt `p.paragraph_format.keep_with_next = True`.
+- Thêm công thức vào giữa tài liệu có sẵn: `ws.equation(doc, ..., after=cau_dan)`, với `cau_dan` là đoạn đứng ngay trước chỗ chèn. Không có `after` thì công thức nằm ở cuối tài liệu; đừng dựng ở đó rồi dời đi, vì đoạn cuối đã bị sửa theo.
+- Câu dẫn ngay trước được giữ cùng trang với công thức, dù kết bằng dấu hai chấm hay dấu chấm. Không giữ công thức với đoạn sau: nhiều công thức nối nhau sẽ dồn cả chuỗi sang trang mới. Đoạn giải thích phải đi liền thì tự đặt `p.paragraph_format.keep_with_next = True`.
 - `box=True` chỉ khi nơi nhận hay người dùng yêu cầu khung. `align="left"` khi mẫu yêu cầu căn trái.
 
 ```python

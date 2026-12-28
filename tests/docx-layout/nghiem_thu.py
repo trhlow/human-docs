@@ -275,11 +275,7 @@ def good_edit(path, parts=PARTS, **eq):
         for run in p.runs:
             if "15 phút" in run.text:  # gán lại chữ cho mọi run thì mất trường ở tên bảng
                 run.text = run.text.replace("15 phút", "20 phút")
-    last = [e for e in d.element.body if e.tag != qn("w:sectPr")][-1]
-    keep = copy.deepcopy(last)
-    new = ws.equation(d, *copy.deepcopy(parts[NEW_LINE]), **{**dict(align="left"), **eq})
-    last.getparent().replace(last, keep)  # ws.equation đặt "giữ với đoạn sau" lên đoạn cuối tệp, chèn vào giữa tệp thì phải trả lại
-    next(p for p in d.paragraphs if p.text == ANCHOR)._p.addnext(new._p)
+    ws.equation(d, *copy.deepcopy(parts[NEW_LINE]), after=next(p for p in d.paragraphs if p.text == ANCHOR), **{**dict(align="left"), **eq})
     d.save(path)
 
 

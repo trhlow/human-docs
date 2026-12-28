@@ -1,4 +1,4 @@
-"""Kiểm thử hồi quy cho công thức (F14) của docx-layout, ca M01–M21. Dữ liệu giả.
+"""Kiểm thử hồi quy cho công thức (F14) của docx-layout, ca M01–M25. Dữ liệu giả.
 
     python tests/docx-layout/formulas.py
 """
@@ -16,6 +16,7 @@ import word_style as ws  # noqa: E402
 from docx.oxml import parse_xml  # noqa: E402
 from docx.oxml.ns import nsdecls, qn  # noqa: E402
 from docx.shared import Cm, Pt  # noqa: E402
+from lxml import etree  # noqa: E402
 from lists import new, pdf_of  # noqa: E402
 
 TMP = tempfile.mkdtemp()
@@ -328,6 +329,84 @@ def m21_cach_dung_khac_cua_mau():
         assert not against(mau, **k), (name, against(mau, **k))
         other = dict(k, align="center" if k.get("align") else "left")
         assert len(against(mau, **other)) == 1, (name, "phải báo khi khác", against(mau, **other))
+
+
+def body_xml(d):
+    """XML của từng phần tử trong thân bài, để so trước và sau khi chèn."""
+    return [etree.tostring(e) for e in d.element.body]
+
+
+LEADS = ("Độ chính xác được tính theo công thức sau:", "Độ chính xác được xác định theo biểu thức dưới đây.")
+
+
+def m22_chen_cuoi_tep():
+    for lead in LEADS:  # câu dẫn kết bằng dấu gì cũng được giữ cùng trang với công thức
+        for k in ({}, dict(number="1.1", label="a")):
+            d = new()
+            ws.paragraph(d, "Đoạn đứng trước câu dẫn, không liên quan tới công thức.")
+            ws.paragraph(d, lead)
+            before = body_xml(d)
+            ws.equation(d, SCORE, **k)
+            after = body_xml(d)
+            assert d.paragraphs[2].text == lead and d.paragraphs[2].paragraph_format.keep_with_next, (lead, k)
+            assert [i for i, x in enumerate(before[:-1]) if after[i] != x] == [2], (lead, k)  # chỉ câu dẫn đổi
+
+
+def m23_chen_giua_tep():
+    for lead in LEADS:
+        for k in ({}, dict(number="1.1", label="a"), dict(align="left", box=True)):
+            d = new()
+            ws.paragraph(d, "Đoạn đứng trước câu dẫn.")
+            p = ws.paragraph(d, lead)
+            ws.paragraph(d, "Trong đó r là điểm gốc.")
+            ws.table(d, [["Mốc", "Điểm"], ["A", "1"]], caption="Bảng 1.1. Các mốc")
+            ws.paragraph(d, "Đoạn cuối cùng của tài liệu.")
+            before = body_xml(d)
+            got = ws.equation(d, SCORE, after=p, **k)
+            after = body_xml(d)
+            assert p.paragraph_format.keep_with_next, (lead, k)
+            assert after[:2] == before[:2] and after[4:] == before[3:], (lead, k)  # chỉ câu dẫn đổi, thêm đúng một phần tử
+            made = d.element.body[3]
+            assert got._p is made or got._p in list(made.iter(qn("w:p"))), (lead, k)
+            assert cd.math_text(made.find(f".//{M}oMath")).startswith("s=s_1"), (lead, k)
+            assert not found(d, "F14", "F10"), found(d)
+
+
+def m24_chen_giua_phan_khac_kho():
+    d = new()  # phần đầu trang dọc, phần sau trang ngang: công thức có số rộng theo phần chứa nó
+    ws.paragraph(d, LEADS[0])
+    p = d.paragraphs[-1]
+    first = ws.text_width_cm(d.sections[0])
+    s = d.add_section()
+    s.page_width, s.page_height = s.page_height, s.page_width
+    ws.paragraph(d, LEADS[1])
+    q = d.paragraphs[-1]
+    ws.paragraph(d, "Đoạn cuối của phần ngang.")
+    last = ws.text_width_cm(d.sections[1])
+    assert last - first > 5
+    for lead, want in ((p, first), (q, last)):
+        ws.equation(d, SCORE, number="1.1", after=lead)
+        t = docx.table.Table(lead._p.getnext(), d)
+        assert abs(sum(c.width.cm for c in t.columns) - want) < 0.1, ([c.width.cm for c in t.columns], want)
+
+
+def m25_cong_thuc_lien_nhau():
+    d = new()
+    lead = ws.paragraph(d, "Với ")
+    ws.math(lead, "Q > 0")
+    lead.add_run(", hai đại lượng được tính như sau:")
+    a = ws.equation(d, ["a = b"])
+    ws.equation(d, ["c = d"])
+    ws.equation(d, ["e = f"], after=a)
+    # công thức đứng trước không phải câu dẫn: giữ cả chuỗi với nhau thì trang trước để trống
+    assert [p.paragraph_format.keep_with_next for p in d.paragraphs[1:]] == [True, None, None, None]
+    assert [cd.math_text(m) for m in d.element.body.iter(f"{M}oMath")] == ["Q>0", "a=b", "e=f", "c=d"]
+    d = new()  # công thức có số nằm trong bảng: chèn sau nó là sau cả bảng, không phải vào trong ô
+    a = ws.equation(d, ["a = b"], number="1.1")
+    ws.paragraph(d, "Đoạn cuối.")
+    ws.equation(d, ["c = d"], number="1.2", after=a)
+    assert [e.tag for e in d.element.body][1:5] == [qn("w:tbl"), qn("w:tbl"), qn("w:p"), qn("w:sectPr")]
+    assert not found(d, "F14"), found(d)
 
 
 def dong_cung_dong():

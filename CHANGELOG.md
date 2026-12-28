@@ -4,7 +4,7 @@
 
 ### Thêm
 
-- `docx-layout`, F14: `ws.equation` và `ws.math` dựng công thức bằng đối tượng công thức của Word, gồm phân số, chỉ số, căn, công thức nhiều dòng. Có thể đánh số bằng trường và nhắc tới bằng `{ref:...}`. Khung và căn trái chỉ dùng khi được yêu cầu. Quy tắc nằm trong `references/formulas.md`.
+- `docx-layout`, F14: `ws.equation` và `ws.math` dựng công thức bằng đối tượng công thức của Word, gồm phân số, chỉ số, căn, công thức nhiều dòng. Có thể đánh số bằng trường và nhắc tới bằng `{ref:...}`. `after=` chèn công thức ngay sau một đoạn ở giữa tài liệu. Khung và căn trái chỉ dùng khi được yêu cầu. Quy tắc nằm trong `references/formulas.md`.
 - `check_docx.py`, F14: báo mã LaTeX thô, công thức lệch tâm hay tràn lề, số trùng, số đặt sai chỗ, nhắc số không có, giãn dòng cố định che phân số. Có `--template` thì báo công thức căn lề, đóng khung khác mẫu.
 - `check_docx.py`, F9: báo danh sách mà dòng thứ hai không thẳng với chữ đầu của ý, số thứ tự gõ tay, số rộng hơn chỗ dành cho nó. Có tệp PDF thì máy so vị trí thật của từng dòng.
 - `ws.bullets` và `ws.steps` nhận danh sách nhiều cấp.

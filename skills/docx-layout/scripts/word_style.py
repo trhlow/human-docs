@@ -1026,7 +1026,7 @@ def _aligned(line):
     return ["&" + line[0]] + line[1:] if isinstance(line[0], str) else ["&"] + line
 
 
-def equation(doc, *lines, number=None, label=None, box=False, align="center"):
+def equation(doc, *lines, number=None, label=None, box=False, align="center", after=None):
     """Công thức trên dòng riêng, căn giữa khổ chữ, không thụt, không khung, không số.
 
         ws.equation(doc, ["s = ", ws.sub("s", "1"), " + ", ws.frac(["a - b"], "c")])
@@ -1034,7 +1034,9 @@ def equation(doc, *lines, number=None, label=None, box=False, align="center"):
     Mỗi tham số trong lines là một dòng của cùng một công thức: công thức dài thì tự chia ở dấu phép tính, dòng sau mở đầu
     bằng dấu đó; các dòng thẳng nhau ở dấu "=". number="2.1" (hoặc "3" khi tài liệu không đánh theo chương): số trong
     ngoặc ở lề phải, là trường của Word; nhắc tới bằng "công thức ({ref:label})". box=True, align="left" chỉ dùng khi nơi
-    nhận hay người dùng yêu cầu. Trả về đoạn chứa công thức."""
+    nhận hay người dùng yêu cầu. after: câu dẫn trong thân bài để chèn ngay sau, khi thêm vào giữa tài liệu; không có thì
+    thêm ở cuối. Đừng dựng ở cuối rồi dời đi: đoạn cuối tài liệu đã bị coi là câu dẫn. Ngoài câu dẫn (giữ cùng trang với công
+    thức), không đoạn nào khác bị sửa. Trả về đoạn chứa công thức."""
     import re
     m = re.fullmatch(r"(?:(\d+|PL)\.)?(\d+)", number) if number else None
     if number and not m:
@@ -1052,13 +1054,16 @@ def equation(doc, *lines, number=None, label=None, box=False, align="center"):
     omath = _omml("oMath", (None, [_omml("borderBox", ("e", body))] if box else body))
     para = parse_xml(f'<m:oMathPara {nsdecls("m")}><m:oMathParaPr><m:jc m:val="{align}"/></m:oMathParaPr></m:oMathPara>')
     para.append(omath)
-    before = [e for e in doc.element.body if e.tag != qn("w:sectPr")][-1:]
-    if before and before[0].tag == qn("w:p"):  # câu dẫn không ở lại cuối trang trước
-        before[0].get_or_add_pPr().get_or_add_keepNext()
+    lead = after._p if after is not None else next((e for e in reversed(doc.element.body) if e.tag != qn("w:sectPr")), None)
+    while after is not None and lead.getparent() is not doc.element.body:
+        lead = lead.getparent()  # đoạn trong ô bảng, như công thức có số: chèn sau cả bảng
+    if lead is not None and lead.tag == qn("w:p") and (lead.find(".//" + qn("m:oMath")) is None or any(t.text for t in lead.iter(qn("w:t")))):
+        lead.get_or_add_pPr().get_or_add_keepNext()  # câu dẫn không ở lại cuối trang trước; công thức đứng trước thì không phải câu dẫn
     if m:
         # Bảng không viền: cột trống bên trái rộng bằng cột số nên công thức vẫn ở giữa khổ chữ. Đã thử cách số trong mảng
         # công thức "#(2.1)" của Word: lưu lại thì mã trường thành chữ m:t, công cụ khác không đọc được số tự động nữa.
-        total, side = text_width_cm(doc.sections[-1]), 1.75
+        section = -1 if after is None else int(lead.xpath("count(preceding::w:pPr/w:sectPr | w:pPr/w:sectPr)"))  # phần chứa công thức
+        total, side = text_width_cm(doc.sections[section]), 1.75
         widths = ([side] if align == "center" else []) + [total - side * (2 if align == "center" else 1), side]
         t = doc.add_table(rows=1, cols=len(widths))
         t.autofit = False
@@ -1094,6 +1099,8 @@ def equation(doc, *lines, number=None, label=None, box=False, align="center"):
     if m:
         num.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     p._p.append(para)
+    if after is not None:
+        lead.addnext(t._tbl if m else p._p)
     return p
 
 
