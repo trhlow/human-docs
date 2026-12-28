@@ -2,6 +2,8 @@
 
 ## Chưa phát hành
 
+Bản vá cho một lỗi của 2.14.0: danh sách nhiều cấp viết sai cấu trúc được dựng thành tệp Word sai số thứ tự mà không có cảnh báo. Nghiệm thu hành vi agent chưa đạt đầy đủ và được chấp nhận có ngoại lệ.
+
 ### Sửa
 
 - `ws.steps` và `ws.bullets` báo `ValueError` khi danh sách con không có ý cha đứng ngay trước. Ở 2.14.0, viết `[["Bước một", ["ý con"]], ["Bước hai", ["ý con"]], "Bước ba"]` thì hai bước đầu bị lùi cấp mà không báo, và trang Word hiện “a) b) 1.” thay cho “1. 2. 3.”. Thông báo lỗi kèm ví dụ đúng: `["Bước một", ["ý con"], "Bước hai"]`. Tài liệu không đổi khi lời gọi bị từ chối.
@@ -13,7 +15,40 @@ Script đang truyền sai cấu trúc sẽ dừng với `ValueError` thay vì t�
 - Hai danh sách con liền nhau: `["Ý cha", ["a"], ["b"]]`. Gộp lại thành `["Ý cha", ["a", "b"]]`.
 - Danh sách rỗng ở đầu, hoặc danh sách rỗng rồi tới danh sách con: `[[], "Ý"]`, `["Ý cha", [], ["a"]]`. Bỏ danh sách rỗng.
 
-Bọc cả danh sách thêm một lớp để thụt vào, `[["a", "b"]]`, cũng không còn được nhận. Dùng `level=2` hoặc `level=3`. Danh sách viết đúng dạng không đổi. Tệp Word đã tạo trước đó không được sửa lại, nên tệp nào từng dùng dạng sai thì cần xem lại số thứ tự.
+Bọc cả danh sách thêm một lớp để thụt vào, `[["a", "b"]]`, cũng không còn được nhận. Dùng `level=2` hoặc `level=3`. Danh sách viết đúng dạng không đổi.
+
+**Bản vá không sửa tệp Word đã tạo trước đây.** Tệp có danh sách nhiều cấp dựng bằng 2.14.0 thì nên mở ra xem lại cấp và số thứ tự. `check_docx.py` không báo lỗi này. Muốn sửa thì sửa lời gọi trong script rồi dựng lại, hoặc chỉnh cấp danh sách ngay trong Word.
+
+### Đã nghiệm thu
+
+Tám phiên trên Claude Code ngày 28/12/2026, sáu phiên Haiku và hai phiên Sonnet, tài liệu ngắn, dữ liệu giả, chạy trên commit `379c186`.
+
+- Danh sách trong tệp Word đúng cấp, đúng số, đủ ý ở 8/8 phiên.
+- Agent gặp `ValueError` ở sáu phiên và sửa đúng ở lần chạy kế tiếp trong cả sáu. Sonnet mới gặp lỗi ở một phiên.
+- Ba script viết sai được chạy lại trên hai phiên bản. 2.14.0 tạo ra ba tệp sai cấp, bản này từ chối cả ba.
+- Lời giao đúng về danh sách và việc đã kiểm ở 5/8 phiên. Ba phiên trượt đều là Haiku và được chấp nhận ngoại lệ:
+
+| Phiên | Lời giao viết | Thực tế |
+|---|---|---|
+| 2 | Đã sửa hai danh sách đánh số và một danh sách ký hiệu | Chỉ có một danh sách đánh số được sửa |
+| 3 | Đã sửa danh sách bước cài đặt | Danh sách đó không đổi |
+| 7 | Phụ lục có ý con a), b). Đã đối chiếu từng câu, không còn câu nào lệch | Phụ lục không có ý con. Lần so chữ còn báo sáu dòng lệch, và bốn câu trong đó chưa được so lại |
+
+Lỗi thứ hai của phiên 7 nặng nhất, vì người đọc có thể bỏ qua bước tự kiểm. Chưa có bằng chứng ba lỗi này do bản vá gây ra. Đợt thử không có phiên đối chứng trên 2.14.0. Kết quả từng phiên nằm trong [tài liệu nghiệm thu](specs/ds-03-acceptance-results.md).
+
+### Giới hạn đã biết
+
+- `ValueError` không bắt được mọi danh sách viết sai ý định. Hai cách viết sau đều hợp lệ và có nghĩa khác nhau:
+
+  ```python
+  ["A", ["B", ["b1"]], "C"]  # B là ý con của A
+  ["A", "B", ["b1"], "C"]    # B ngang cấp với A
+  ```
+
+  Viết theo cách đầu mà muốn nghĩa thứ hai thì B lùi xuống một cấp và không có cảnh báo, kể cả từ `check_docx.py`. Hãy xem cấp danh sách trên trang Word.
+- Ý con viết thành ý ngang hàng cũng không bị báo, vì danh sách một cấp là hợp lệ.
+- Hãy đối chiếu lời giao với tệp. Agent có thể nói đã sửa hoặc đã kiểm nhiều hơn thực tế.
+- Mỗi bài thử mới có một phiên Sonnet. Chưa thử với Opus, Codex hay tệp Word dài.
 
 ## 2.14.0 (28/12/2026): Danh sách nhiều cấp và công thức trong Word
 
