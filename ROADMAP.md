@@ -63,6 +63,16 @@ Các lỗi dưới đây chưa khắc phục. Bản sau phải chạy lại nh�
 | HD-016 | Chưa đối chứng. | Chưa thử. |
 | Lời giao | Có thể không khớp với tệp hoặc dẫn sai dòng. | Còn. |
 
+Ba ca về độ trung thực của lời giao, gặp khi [nghiệm thu bản vá DS-03](specs/ds-03-acceptance-results.md), đều trên Haiku. Bản vá đó không sửa chúng.
+
+| Loại | Đã gặp | Hành vi phải giữ |
+|---|---|---|
+| Đếm nhầm | Phiên 2 nói đã sửa hai danh sách đánh số, thực tế một. | Số lượng trong lời giao khớp với phần thay đổi. |
+| Khai sai phần đã làm | Phiên 3 nói đã sửa một danh sách không đổi. Phiên 7 nói phụ lục có ý con, thực tế không có. | Chỉ kể phần thật sự thay đổi và có trong tệp. |
+| Khai quá phần đã kiểm | Phiên 7 nói không còn câu nào lệch khi lần so chữ còn báo sáu dòng. Nặng nhất. | Nói đúng bước kiểm đã chạy, kết quả của nó và phần chưa kiểm. |
+
+Nghiên cứu công cụ đối chiếu sau này cần xem xét đối chiếu cả bốn thứ: bản gốc, bản sửa, lời giao và bằng chứng thực hiện.
+
 Kết quả thử cài mới và cập nhật nằm trong [bản kiểm tra cài đặt](specs/2.13.0-maintenance.md).
 
 ## 2.14.0 · Danh sách, công thức và kiểm tra bố cục Word
