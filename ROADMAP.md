@@ -94,6 +94,12 @@ Tạm hoãn sau nghiệm thu, chưa phát hành. Thứ tự ưu tiên chốt ng�
 | P1 | HD-009: khẩu ngữ trong văn bản học thuật. |
 | P1 | Lời giao phải khớp với sản phẩm thực tế. |
 
+## 2.14.2 · Báo lỗi khi danh sách con thiếu ý cha
+
+Bản vá độc lập cho 2.14.0, không gồm thay đổi nào của 2.14.1. `ws.steps` và `ws.bullets` báo `ValueError` thay vì dựng tệp sai số thứ tự.
+
+Đã chạy tám phiên theo [kế hoạch](specs/ds-03-acceptance-plan.md). Tài liệu đúng ở cả tám phiên. Lời giao sai ở ba phiên, được chấp nhận ngoại lệ và đưa vào [danh sách hồi quy](#danh-sách-hồi-quy-sau-phát-hành). Danh sách ba cấp hợp lệ nhưng không đúng ý người viết vẫn không bị báo. Chi tiết trong [kết quả nghiệm thu](specs/ds-03-acceptance-results.md).
+
 ## 2.15.0 · Lập luận xuyên chương và kiểm soát phản biện quá mức
 
 Chưa triển khai. Trước hết thu thập bằng chứng từ việc dùng 2.13.0 trên báo cáo thực tế, chỉ ghi lại dưới dạng đã ẩn danh. Ba ưu tiên là lập luận xuyên chương, điều kiện biên, và phân biệt quy định học thuật với sở thích biên tập.

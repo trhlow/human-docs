@@ -21,7 +21,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-2.14.0-blue" alt="Phiên bản 2.14.0">
+    <img src="https://img.shields.io/badge/version-2.14.2-blue" alt="Phiên bản 2.14.2">
     <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3">
     <a href="https://github.com/trhlow/human-docs/actions/workflows/test.yml"><img src="https://github.com/trhlow/human-docs/actions/workflows/test.yml/badge.svg" alt="Kiểm thử trên GitHub Actions"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="Giấy phép MIT"></a>
@@ -251,7 +251,11 @@ Khi dựng trên mẫu của trường, hãy so phần cố định như tiêu �
 
 Tệp dựng bằng 2.13.0 trở về trước mà có cả danh sách bước và danh mục tài liệu tham khảo thì cần xem lại số của danh mục: số có thể nối tiếp các bước, như “3.” thay cho “[1]”. Cài bản mới không tự sửa tệp cũ.
 
-Chi tiết nằm trong kết quả nghiệm thu [2.14.0](specs/2.14.0-acceptance-results.md) và [2.13.0](specs/2.13.0-acceptance-results.md).
+Tệp có danh sách nhiều cấp dựng bằng 2.14.0 cũng cần mở ra xem lại cấp và số thứ tự, vì bản đó có thể lùi cấp một số bước mà không báo. Từ 2.14.2, danh sách con thiếu ý cha làm script dừng với `ValueError`; [CHANGELOG](CHANGELOG.md) có cách viết lại. Máy vẫn không biết một ý nằm ở cấp hai có đúng ý bạn không, nên hãy xem cấp danh sách trên trang Word.
+
+Lời giao của agent có thể nói đã sửa hoặc đã kiểm nhiều hơn thực tế. Hãy đối chiếu với tệp trước khi bỏ qua bước tự kiểm.
+
+Chi tiết nằm trong kết quả nghiệm thu [2.14.2](specs/ds-03-acceptance-results.md), [2.14.0](specs/2.14.0-acceptance-results.md) và [2.13.0](specs/2.13.0-acceptance-results.md).
 
 - Máy quét văn phong báo dấu hiệu, chưa phải lỗi chắc chắn. Văn trang trọng hay dùng từ nối không tự động là văn AI; nhiều dấu hiệu dồn trong một đoạn mới đáng sửa.
 - Tệp Word khác yêu cầu của trường hay khoa: đưa tệp mẫu cho agent.
@@ -280,7 +284,13 @@ Mục này dành cho bản cài bằng `npx skills`. Đừng nhờ Codex chạy 
 
 Vẫn không được thì cài đè bằng lệnh cài ban đầu: `npx skills add trhlow/human-docs -g -a codex`. Không dùng được `npx` thì tải `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` ở trang [Releases](https://github.com/trhlow/human-docs/releases/latest), giải nén đè lên ba thư mục cùng tên trong `%USERPROFILE%\.agents\skills\`, giữ ba thư mục nằm cạnh nhau.
 
-Kiểm tra đã lên bản 2.14.0: xem có tệp `%USERPROFILE%\.agents\skills\docx-layout\references\formulas.md` không. Bản 2.13.0 không có tệp này.
+Kiểm tra đã lên bản 2.14.2, trong cùng cửa sổ Command Prompt:
+
+```
+findstr /c:"parent = not nested" "%USERPROFILE%\.agents\skills\docx-layout\scripts\word_style.py"
+```
+
+Lệnh in ra một dòng là đã có bản mới. Không in gì thì vẫn là 2.14.0 hoặc cũ hơn.
 
 <p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
 
@@ -303,7 +313,7 @@ claude plugin validate --strict .
 |---|---|---|
 | Máy quét văn phong | `check.py --selftest` | `selftest ok` |
 | Máy quét tệp Word | `check_docx.py --selftest` | `selftest ok` |
-| Danh sách, ca L01 đến L12 | `lists.py` | `13/13 ca đạt` |
+| Danh sách, ca L01 đến L13 | `lists.py` | `14/14 ca đạt` |
 | Công thức, ca M01 đến M25 | `formulas.py` | `25/25 ca đạt` |
 | Bộ chấm phiên thử | `nghiem_thu.py --selftest` | `selftest ok: 4 lời giải đúng, 52 bản cố ý làm sai` |
 | Đóng gói phát hành | `zip.py --selftest` | `zip: selftest ok` |

@@ -1,8 +1,10 @@
 # Nhật ký thay đổi
 
-## Chưa phát hành
+## 2.14.2 (28/12/2026): Báo lỗi khi danh sách con thiếu ý cha
 
 Bản vá cho một lỗi của 2.14.0: danh sách nhiều cấp viết sai cấu trúc được dựng thành tệp Word sai số thứ tự mà không có cảnh báo. Nghiệm thu hành vi agent chưa đạt đầy đủ và được chấp nhận có ngoại lệ.
+
+Phiên bản 2.14.1 dành cho các thay đổi về biên tập học thuật đã tạm hoãn sau nghiệm thu và chưa từng được phát hành. Bản vá 2.14.2 kế tiếp phiên bản 2.14.0.
 
 ### Sửa
 
