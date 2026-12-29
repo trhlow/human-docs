@@ -25,6 +25,8 @@ jobs:
         run: python skills/humanize-writing/scripts/check.py --selftest
       - name: docx-layout selftest
         run: python skills/docx-layout/scripts/check_docx.py --selftest
+      - name: docx-layout comparison selftest
+        run: python skills/docx-layout/scripts/compare_docx.py --selftest
       - name: docx-layout list regression
         run: python tests/docx-layout/lists.py
       - name: docx-layout formula regression

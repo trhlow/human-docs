@@ -16,7 +16,7 @@ Skill trong repo này được người khác cài và dùng để soạn đồ 
 
 ```
 skills/humanize-writing/   SKILL.md, scripts/check.py
-skills/docx-layout/        SKILL.md, references/, scripts/word_style.py, scripts/check_docx.py
+skills/docx-layout/        SKILL.md, references/, scripts/word_style.py, scripts/check_docx.py, scripts/compare_docx.py
 skills/academic-thesis/    SKILL.md, references/ (không có script)
 .claude-plugin/            marketplace.json, plugin.json (Claude Code; các agent khác cài qua npx skills)
 ```
@@ -28,6 +28,7 @@ Ba skill phải nằm cạnh nhau: `check_docx.py` tìm `check.py` ở `../../hu
 ```bash
 python skills/humanize-writing/scripts/check.py --selftest
 python skills/docx-layout/scripts/check_docx.py --selftest
+python skills/docx-layout/scripts/compare_docx.py --selftest
 python tests/docx-layout/lists.py
 python tests/docx-layout/formulas.py
 python tests/docx-layout/nghiem_thu.py --selftest
