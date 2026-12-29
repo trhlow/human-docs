@@ -13,7 +13,7 @@ Skill này dành cho báo cáo tiếng Việt: đồ án cơ sở ngành, đồ 
 
 ## Quy trình
 
-1. Viết hoặc nhận văn bản.
+1. Xác định được giao việc gì theo bảng “Quyền sửa theo việc được giao” rồi mới viết hoặc nhận văn bản.
 2. Với văn bản dài hoặc file, chạy máy quét:
    `python scripts/check.py <file...>` (không có file thì đọc stdin; mỗi dòng là một đoạn).
    Máy quét bắt từ, dấu câu, khoảng trắng, nhịp câu (đoạn có câu dài đều nhau, nhiều câu liền nhau mở cùng một từ), đoạn trùng nguyên văn và hai dạng tính sai phần trăm (E4). Nó không có từ điển nên không bắt lỗi chính tả, và không bắt được lỗi nội dung.
@@ -22,6 +22,20 @@ Skill này dành cho báo cáo tiếng Việt: đồ án cơ sở ngành, đồ 
 4. Báo cáo, đồ án hay tài liệu kể kết quả của một dự án: rà soát thêm theo nhóm R, dù viết mới hay sửa bản có sẵn, dù có mẫu của nơi nhận hay không.
 5. Sửa. Giữ nguyên nghĩa và số liệu, không thêm thông tin không có trong bản gốc. Câu đã ổn thì để nguyên.
 6. Nếu kết quả là tệp Word (.docx): dùng thêm skill docx-layout. Máy quét của skill đó chạy luôn `check.py` trên chữ của tệp.
+
+### Quyền sửa theo việc được giao
+
+Giao nhiều việc thì xét từng phần. Không rõ được giao tới đâu thì hiểu theo nghĩa hẹp hơn và nói ra trong lời giao.
+
+| Việc được giao | Gặp nhận định thiếu căn cứ hoặc mâu thuẫn |
+|---|---|
+| Viết mới từ dự án | Chỉ viết điều có căn cứ. Thiếu điều quyết định kết luận thì hỏi. |
+| Biên tập câu chữ | Giữ nhận định, số liệu, điều kiện và dẫn chiếu. Ghi vào danh sách chờ tác giả xác nhận. |
+| Hiệu chỉnh nội dung, được giao rõ | Sửa khi có căn cứ xác định cho chính nhận định đó, báo câu cũ và câu mới. Phải đổi đối tượng, giả thuyết hay tiêu chí thì hỏi trước. |
+| Chỉ dàn trang | Giữ nguyên chữ, ô bảng, nguồn và đích. Ghi lỗi đã thấy vào lời giao. |
+| Phản biện, nhận xét | Nêu vị trí, căn cứ, hậu quả và phần chưa kiểm. Không sửa tệp (skill academic-thesis). |
+
+Những chỗ ở A3, E2, R1, R3, R6 bảo bỏ, hạ hay viết lại nhận định thiếu căn cứ chỉ áp dụng cho câu mình viết và cho việc hiệu chỉnh nội dung. Câu rỗng không nói gì về dự án (A1, A9) thì biên tập vẫn bỏ được; câu nêu đặc điểm hay kết quả của sản phẩm thì không. Còn nhận định chờ xác nhận thì giao bản nháp (R5).
 
 ## A. Nội dung
 
