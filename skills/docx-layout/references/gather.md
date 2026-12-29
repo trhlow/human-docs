@@ -27,7 +27,7 @@ Yêu cầu đã cho đọc dự án (agent đang chạy trong thư mục dự á
 
 ## Dàn ý
 
-Đề cương hay mẫu của nơi nhận (trường, khoa, công ty) thắng. Không có thì dùng dàn ý tối thiểu dưới đây. Đây là mặc định của skill, không phải quy định. Mục nào thiếu bằng chứng thì để trống có đánh dấu, không viết cho đủ. Mục “Bố cục báo cáo” kể lại các chương chỉ thêm khi quy định yêu cầu; chương, mục không mở bằng đoạn kể trước nội dung, tiểu kết không kết bằng câu giới thiệu chương sau (A7 của humanize-writing); mở đầu nêu lý do, mục đích, đối tượng, phạm vi theo quy định. Phụ lục cũng chỉ đưa vào khi cần để tái lập kết quả hoặc quy định bắt buộc, và không chép lại README hay khối lệnh đã có trong bài. Bỏ phụ lục thì bỏ cả tiêu đề, ngắt trang và dòng mục lục.
+Theo cấu trúc người dùng và nơi nhận đã giao. Khi có dàn ý, không lấy các mục dưới đây để chèn vào chỗ mẫu không nêu. Ví dụ, nếu Tóm tắt nối thẳng sang Chương 1 Tổng quan, trình bày bài toán và mục tiêu trong Chương 1. Chỉ dùng dàn ý dưới đây khi chưa có cấu trúc. Đây là mặc định của skill, không phải quy định. Mục nào thiếu bằng chứng thì để trống có đánh dấu, không viết cho đủ. Mục “Bố cục báo cáo” kể lại các chương chỉ thêm khi quy định yêu cầu; chương, mục không mở bằng đoạn kể trước nội dung, tiểu kết không kết bằng câu giới thiệu chương sau (A7 của humanize-writing); nếu có phần mở đầu thì trình bày theo yêu cầu nơi nhận. Phụ lục cũng chỉ đưa vào khi cần để tái lập kết quả hoặc quy định bắt buộc, và không chép lại README hay khối lệnh đã có trong bài. Bỏ phụ lục thì bỏ cả tiêu đề, ngắt trang và dòng mục lục.
 
 | Loại | Mục | Bằng chứng cần có |
 |---|---|---|

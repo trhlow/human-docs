@@ -1,0 +1,45 @@
+"""Kiểm phép so các phần chính của báo cáo với mẫu (template_outline_changes). Dùng: python outline.py"""
+import sys
+from pathlib import Path
+import docx
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/docx-layout/scripts"))
+import check_docx
+
+
+def selftest(compare):
+    def sample(names, typed=False):
+        d=docx.Document()
+        for name in names:
+            if typed: d.add_paragraph(name)
+            else: d.add_heading(name, level=1)
+        return d
+    ref=['TÓM TẮT','Tổng quan','Cài đặt','Đánh giá']
+    base=sample(['TÓM TẮT','CHƯƠNG 1: TỔNG QUAN','CHƯƠNG 2: CÀI ĐẶT','CHƯƠNG 3: ĐÁNH GIÁ'],True)
+    plus=ref[:1]+['MỞ ĐẦU']+ref[1:]
+    def verify(doc,template,expected):
+        msgs=compare(doc,template)
+        if bool(msgs)!=bool(expected) or expected and not any(expected in s for s in msgs):
+            raise ValueError((expected,msgs))
+    verify(sample(ref),base,None)
+    verify(sample(plus),base,'mở đầu')
+    verify(sample([s.upper() for s in plus],True),base,'mở đầu')
+    verify(sample(plus),sample(plus),None)
+    verify(sample(plus),sample(ref),'mở đầu')
+    verify(sample(plus),sample(['BÌA'],True),None)
+    verify(sample(plus),sample(['TÊN ĐỀ TÀI']),None)
+    verify(sample(ref[0:2]+ref[3:]),base,'cài đặt')
+    verify(sample([ref[0],ref[2],ref[1],ref[3]]),base,'vị trí')
+    verify(sample([ref[0],ref[1],'Thiết kế',ref[3]]),base,'thiết kế')
+    normal=sample(ref)
+    normal.paragraphs[1].insert_paragraph_before('Mở đầu bằng một câu ngắn.')
+    normal.paragraphs[1].insert_paragraph_before('Lý do chọn đề tài',style='Heading 2')
+    verify(normal,base,None)
+    normal.styles.add_style("TOC 1",1)
+    normal.paragraphs[0].insert_paragraph_before("MỞ ĐẦU   15",style="TOC 1")
+    verify(normal,base,None)
+    print('12/12 ca kiểm cấu trúc đạt.')
+
+
+if __name__ == "__main__":
+    selftest(check_docx.template_outline_changes)

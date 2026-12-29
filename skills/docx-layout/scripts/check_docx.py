@@ -844,6 +844,68 @@ def cited_numbers(group):
     return out
 
 
+def template_outline_changes(doc, template):
+    """Chỉ nhắc đối chiếu các phần chính có mốc rõ. Không sửa hoặc xóa nội dung."""
+    from difflib import SequenceMatcher
+    chapter = re.compile(r"^chương\s+(\d+)\s*[:.\-–—]\s*(.+)$", re.I)
+    def rows(d):
+        for p in d.paragraphs:
+            name = p.style.name.casefold() if p.style is not None else ""
+            if name.startswith(("toc", "table of figures", "mục lục", "caption")):
+                continue
+            s = " ".join(unicodedata.normalize("NFC", text(p._p)).split())
+            if not s or len(s) > 180 or re.search(r"\.{3,}\s*\d+$", s):
+                continue
+            m = chapter.fullmatch(s)
+            heading = name in ("heading 1", "heading 1 không số") or (
+                p._p.find(f"{W}pPr/{W}outlineLvl[@{W}val='0']") is not None)
+            if m or heading or s.isupper():
+                yield (m[2] if m else s).casefold(), bool(m or heading), int(m[1]) if m else None
+
+    ref, out = list(rows(template)), list(rows(doc))
+    if not ref or not out:
+        return []
+    numbered = [(i,n) for i,(_,_,n) in enumerate(ref) if n is not None]
+    if numbered:
+        if len(numbered) < 2 or [n for _,n in numbered] != list(range(1, len(numbered)+1)):
+            return []
+        first, last = numbered[0][0], numbered[-1][0]
+        # Dùng phần đứng ngay trước chương đầu làm mốc. Bìa, danh mục và chữ mẫu
+        # không nhất thiết dùng Heading 1. Chỉ so khi mốc có thật ở cả hai tệp.
+        if first == 0:
+            return []
+        anchor = ref[first-1][0]
+        positions = [i for i,(s,_,_) in enumerate(out) if s == anchor]
+        if len(positions) != 1:
+            return []
+        expected = [ref[i][0] for i,_ in numbered]
+        body = out[positions[0]+1:]
+        # Giới hạn phần so tại mốc cuối để không lẫn phụ lục, tài liệu tham khảo.
+        ends = [i for i,(s,_,_) in enumerate(body) if s == expected[-1]]
+        if len(ends) != 1:
+            return []
+        actual = []
+        for s, h, _ in body[:ends[0]+1]:
+            if h or s in expected or expected[0] not in actual:
+                actual.append(s)
+    else:
+        expected = [s for s,h,_ in ref if h]
+        actual = [s for s,h,_ in out if h]
+        if len(expected) < 2 or len(set(expected) & set(actual)) < 2:
+            return []
+    if len(set(expected)) != len(expected) or any(re.search(r"\.{3}|…|<[^>]+>|\[[^]]+\]", s) for s in expected):
+        return []
+    changes = []
+    for op, i, j, a, b in SequenceMatcher(None, expected, actual, autojunk=False).get_opcodes():
+        if op == "equal":
+            continue
+        if i != j:
+            changes.append("Kiểm phần thiếu, đổi tên hoặc đổi vị trí so với mẫu — " + " / ".join(expected[i:j]))
+        if a != b:
+            changes.append("Kiểm phần thêm, đổi tên hoặc đổi vị trí so với mẫu — " + " / ".join(actual[a:b]))
+    return changes
+
+
 def check(path, profile="thesis", template=None):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from word_style import PROFILES, template_body
@@ -854,6 +916,8 @@ def check(path, profile="thesis", template=None):
     tpl, tpl_colors, tpl_count = {}, {}, {}
     if template:
         tdoc = docx.Document(template)
+        for msg in template_outline_changes(doc, tdoc):
+            add("F12", msg)
         template_body(tdoc)  # mẫu đặt định dạng thân bài trên đoạn mẫu: so với định dạng nhìn thấy, như setup làm
         tpl = {el.get(f"{W}styleId"): canon(el) for el in tdoc.styles.element.iter(f"{W}style")}
         for root in [tdoc.element] + [s.header._element for s in tdoc.sections] + [s.footer._element for s in tdoc.sections]:
