@@ -1509,6 +1509,14 @@ def selftest():
     bad.core_properties.author = "python-docx"
     bad_path = os.path.join(tmp, "bad.docx")
     bad.save(bad_path)
+    # Lần lưu cuối bằng Word ghi tên tài khoản máy: phải thấy được, nhưng tên khác tác giả chưa phải lỗi.
+    luu = docx.Document()
+    ws.metadata(luu, "Nhóm A", "Báo cáo")
+    luu.core_properties.last_modified_by = "Tài khoản thử"
+    luu_path = os.path.join(tmp, "luu.docx")
+    luu.save(luu_path)
+    assert "“Nhóm A”" in properties(luu_path) and "“Tài khoản thử”" in properties(luu_path), properties(luu_path)
+    assert not any(c == "F11" for c, _ in check(luu_path))
     codes = {c for c, _ in check(bad_path)}
     assert {"F1", "F2", "F3", "F4", "F8", "F9", "F11", "F12", "C2", "C8"} <= codes, codes  # F12: lề mặc định của python-docx
     msgs = [m for c, m in check(bad_path) if c == "F3"]
@@ -2439,6 +2447,13 @@ def _links_vs_docx(docx_path, body_tokens, toc_rows):
     return out + _toc_vs_docx(body, toc_lines, toc_rows)
 
 
+def properties(path):
+    """Dòng thuộc tính tệp để người giao đối chiếu. Người sửa cuối khác tác giả chưa phải lỗi nên không tính là cảnh báo."""
+    cp = docx.Document(path).core_properties
+    return (f"{path}: thuộc tính tệp: tác giả “{cp.author or ''}”, người sửa cuối “{cp.last_modified_by or ''}”, tiêu đề “{cp.title or ''}”, "
+            f"lưu lần cuối {cp.modified or 'không ghi'} (UTC)")
+
+
 def main(argv):
     if argv == ["--selftest"]:
         return selftest()
@@ -2467,6 +2482,7 @@ def main(argv):
         for code, msg in check(path, profile, template):
             print(f"{path}: [{code}] {msg}")
             total += 1
+        print(properties(path), file=sys.stderr)
     print(f"{total} chỗ cần xem lại (bộ định dạng {profile}).", file=sys.stderr)
 
 

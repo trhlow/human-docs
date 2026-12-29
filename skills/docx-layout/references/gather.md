@@ -9,10 +9,10 @@ Gộp mọi câu hỏi vào một tin nhắn, trước khi bắt đầu viết. 
 Chỉ hỏi điều không tự suy ra được:
 
 - Loại tài liệu và nơi nhận: suy từ yêu cầu ("báo cáo đồ án" là `thesis`, "báo cáo thực tập" là `report`). Chỉ hỏi khi yêu cầu không nói.
-- Tên tác giả: lấy `git config user.name` của dự án nếu có. Chỉ hỏi khi không có và tài liệu cần ghi tác giả.
+- Tên tác giả: lấy từ hồ sơ, bìa hay mẫu đã điền mà người dùng đưa. Chỉ có `git config user.name` thì nêu tên đó trong lượt hỏi để người dùng xác nhận, vì máy hay kho có thể mang tên người khác.
 - Quyền đọc thư mục và chạy lệnh đo: luôn hỏi, trong cùng tin nhắn. Nói rõ thư mục nào, sẽ không đọc `.env`, khóa, mật khẩu, và lệnh nào sẽ chạy (chỉ lệnh đọc hoặc đo, xem dưới).
 
-Ví dụ: "Tôi sẽ viết báo cáo đồ án (bộ thesis), tác giả Nguyễn Văn A (lấy từ git). Cho tôi đọc thư mục `D:\du-an-x` (không đọc .env, khóa, mật khẩu) và chạy test, git log để lấy số liệu nhé?"
+Ví dụ: "Tôi sẽ viết báo cáo đồ án (bộ thesis), tên tác giả trong git là Nguyễn Văn A, có đúng tên ghi trên bìa không? Cho tôi đọc thư mục `D:\du-an-x` (không đọc .env, khóa, mật khẩu) và chạy test, git log để lấy số liệu nhé?"
 
 Người dùng không cho đọc thì viết từ những gì họ đưa trong cuộc trò chuyện.
 
