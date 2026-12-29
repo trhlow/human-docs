@@ -1,6 +1,6 @@
-# Thu thập nội dung cho tài liệu mới
+# Thu thập nội dung khi viết mới
 
-Dùng khi người dùng nhờ tạo một tài liệu mới hoàn toàn (báo cáo, đồ án, hướng dẫn) mà không đưa mẫu và chưa đưa đủ nội dung. Mọi tên, số, ngày trong tài liệu phải lấy từ người dùng hoặc từ dự án của họ, không do agent nghĩ ra (quy tắc E2 của humanize-writing). Nhưng người dùng nhờ để đỡ việc: hỏi càng ít càng tốt.
+Dùng khi phải viết nội dung mới cho báo cáo, đồ án mà người dùng chưa đưa đủ dữ kiện, có mẫu của nơi nhận hay không. Có mẫu thì các mục bắt buộc của mẫu là danh sách dữ kiện cần tìm. Mọi tên, số, ngày trong tài liệu phải lấy từ người dùng hoặc từ dự án của họ, không do agent nghĩ ra (quy tắc E2 của humanize-writing). Nhưng người dùng nhờ để đỡ việc: hỏi càng ít càng tốt.
 
 ## Hỏi một lượt trước khi soạn
 

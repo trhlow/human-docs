@@ -58,7 +58,7 @@ Các dòng không thay thế nhau: có kết quả mô phỏng không có nghĩa
 |---|---|
 | Hệ thống phục vụ được 500 người dùng cùng lúc | Hệ thống được thử với 500 người dùng mô phỏng, chạy trên một máy tính xách tay |
 | Hệ thống không có lỗi | Ba lượt thử tải không ghi nhận phản hồi HTTP 5xx |
-| Dữ liệu cập nhật trong 2 giây (chỉ có ở bảng yêu cầu) | Chỉ tiêu 2 giây chưa được đo |
+| Dữ liệu cập nhật trong 2 giây (chỉ có ở bảng yêu cầu) | Mục tiêu là cập nhật dữ liệu trong 2 giây; tài liệu được cung cấp chưa có kết quả đo tương ứng |
 
 ## Được nhờ nhận xét thì chỉ nhận xét
 
