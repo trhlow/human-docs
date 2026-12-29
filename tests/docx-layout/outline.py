@@ -38,7 +38,14 @@ def selftest(compare):
     normal.styles.add_style("TOC 1",1)
     normal.paragraphs[0].insert_paragraph_before("MỞ ĐẦU   15",style="TOC 1")
     verify(normal,base,None)
-    print('12/12 ca kiểm cấu trúc đạt.')
+    # Có mốc đứng sau chương cuối thì so tới mốc đó: chương thêm ở cuối hay thiếu chương cuối cũng phải báo.
+    end=['TÀI LIỆU THAM KHẢO']
+    base=sample(['TÓM TẮT','CHƯƠNG 1: TỔNG QUAN','CHƯƠNG 2: CÀI ĐẶT','CHƯƠNG 3: ĐÁNH GIÁ']+end,True)
+    verify(sample(ref+end+['PHỤ LỤC']),base,None)
+    verify(sample(ref+['Hướng phát triển']+end),base,'hướng phát triển')
+    verify(sample(ref[:3]+end),base,'đánh giá')
+    verify(sample(ref+['PHỤ LỤC']),base,None)
+    print('16/16 ca kiểm cấu trúc đạt.')
 
 
 if __name__ == "__main__":

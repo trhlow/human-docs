@@ -880,8 +880,12 @@ def template_outline_changes(doc, template):
             return []
         expected = [ref[i][0] for i,_ in numbered]
         body = out[positions[0]+1:]
-        # Giới hạn phần so tại mốc cuối để không lẫn phụ lục, tài liệu tham khảo.
-        ends = [i for i,(s,_,_) in enumerate(body) if s == expected[-1]]
+        # Giới hạn phần so để không lẫn phụ lục, tài liệu tham khảo: dừng trước phần đứng ngay sau
+        # chương cuối của mẫu nếu bài có phần đó, không có thì dừng tại chương cuối.
+        after = ref[last+1][0] if last + 1 < len(ref) else None
+        ends = [i-1 for i,(s,_,_) in enumerate(body) if s == after]
+        if len(ends) != 1:
+            ends = [i for i,(s,_,_) in enumerate(body) if s == expected[-1]]
         if len(ends) != 1:
             return []
         actual = []
