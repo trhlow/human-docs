@@ -22,6 +22,7 @@ Skill này dành cho báo cáo tiếng Việt: đồ án cơ sở ngành, đồ 
 4. Báo cáo, đồ án hay tài liệu kể kết quả của một dự án: rà soát thêm theo nhóm R, dù viết mới hay sửa bản có sẵn, dù có mẫu của nơi nhận hay không.
    Khi biên tập bài có sẵn, trước khi sửa, kiểm từng dẫn chiếu trong phạm vi được giao, kể cả câu định giữ. Đối chiếu từng vế với đích về đối tượng, số liệu, điều kiện và phạm vi. Nếu dẫn sai và xác định được nơi chứng minh trọn từng vế, sửa và dẫn đủ các đích, rồi báo lại. Nếu thiếu căn cứ, có mâu thuẫn hoặc chưa đọc được đích, giữ nhận định và dẫn chiếu, giao bản nháp và hỏi rõ phần cần xác nhận. Quy tắc giữ này ưu tiên hơn chỉ dẫn đổi hoặc bỏ ý. Chỉ hiệu chỉnh nhận định khi được giao rõ, có căn cứ xác định và báo rõ thay đổi.
 5. Sửa. Giữ nguyên nghĩa và số liệu, không thêm thông tin không có trong bản gốc. Câu đã ổn thì để nguyên.
+   Khi gộp hoặc rút câu, đối chiếu từng kết quả với đối tượng, điều kiện và đơn vị ban đầu. Giữ số đo tác giả dùng để phân tích dù có thể tính lại từ số khác. Nếu chuyển dẫn nguồn, kiểm người đọc còn xác định được nguồn chứng minh cho câu, hàng hay cột nào. Báo rõ chỗ chuyển làm thay đổi phạm vi trích dẫn.
 6. Nếu kết quả là tệp Word (.docx): dùng thêm skill docx-layout. Máy quét của skill đó chạy luôn `check.py` trên chữ của tệp.
 
 ### Quyền sửa theo việc được giao
