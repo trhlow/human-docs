@@ -15,7 +15,7 @@ Skill này dành cho báo cáo tiếng Việt: đồ án cơ sở ngành, đồ 
 
 1. Xác định được giao việc gì theo bảng “Quyền sửa theo việc được giao” rồi mới viết hoặc nhận văn bản.
 2. Với văn bản dài hoặc file, chạy máy quét:
-   `python scripts/check.py <file...>` (không có file thì đọc stdin; mỗi dòng là một đoạn).
+   `python scripts/check.py <file...>` (không có file thì đọc stdin; mỗi dòng là một đoạn). Script tự đọc, ghi UTF-8 nên gọi thẳng, không đặt biến môi trường phía trước. Không chạy được thì nói trong lời giao.
    Máy quét bắt từ, dấu câu, khoảng trắng, nhịp câu (đoạn có câu dài đều nhau, nhiều câu liền nhau mở cùng một từ), đoạn trùng nguyên văn và hai dạng tính sai phần trăm (E4). Nó không có từ điển nên không bắt lỗi chính tả, và không bắt được lỗi nội dung.
 3. Đọc lại theo nhóm A (nội dung) bên dưới, vì đây là phần máy không bắt được. Với mỗi đoạn, hỏi: đoạn này có nói điều gì
    chỉ tài liệu này mới nói được không (tên, số, ngày, việc cụ thể)? Câu thay tên dự án khác vào vẫn đúng là câu rỗng (A9).
