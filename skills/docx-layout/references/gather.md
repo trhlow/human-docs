@@ -59,7 +59,7 @@ Viết luôn, không gửi dàn ý chờ duyệt. Trước khi giao, rà soát t
 
 - Đã chọn gì thay người dùng (bộ định dạng, tác giả, dàn ý).
 - Thông tin chính lấy từ đâu.
-- Chỗ còn thiếu: trong tài liệu để trống có đánh dấu, không điền cho đủ. Kèm câu hỏi cụ thể cho tác giả, ví dụ “Vì sao dùng SignalR mà không dùng polling?”.
+- Chỗ còn thiếu: trong tài liệu để trống có đánh dấu, không điền cho đủ; thiếu lý do thiết kế thì viết theo R4 của humanize-writing. Kèm câu hỏi cụ thể cho tác giả, ví dụ “Vì sao dùng SignalR mà không dùng polling?”.
 
 Người dùng muốn sửa thì họ nói; đó là vòng chỉnh sửa, không phải câu hỏi trước khi làm.
 

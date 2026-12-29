@@ -136,7 +136,7 @@ Với tệp Word, agent hỏi trước bạn có mẫu của nơi nhận không.
 
 Cần một báo cáo mới mà chưa có nội dung, agent hỏi một lượt trước khi soạn, gộp trong một tin nhắn: những gì nó không tự suy ra được, quyền đọc thư mục dự án (không đụng tới `.env`, khóa, mật khẩu) và quyền chạy các lệnh chỉ đọc hoặc đo như chạy test.
 
-Viết xong, agent rà lại như người phản biện: chức năng ghi là đã làm phải có trong mã, số liệu phải khớp nguồn, mục tiêu chưa đo thì ghi là chưa đánh giá, lý do chọn công nghệ không có trong dự án thì để trống và hỏi bạn chứ không tự bịa. Khi giao tệp, nó nói rõ đã chọn gì thay bạn, mỗi con số lấy từ đâu và còn chỗ nào chờ bạn trả lời; còn chỗ chờ thì tệp được gọi là bản nháp.
+Viết xong, agent rà lại như người phản biện: chức năng ghi là đã làm phải có trong mã, số liệu phải khớp nguồn, mục tiêu chưa đo thì ghi là chưa đánh giá, lý do chọn công nghệ không có trong dự án thì ghi rõ là hồ sơ chưa nêu và hỏi bạn chứ không tự bịa. Khi giao tệp, nó nói rõ đã chọn gì thay bạn, mỗi con số lấy từ đâu và còn chỗ nào chờ bạn trả lời; còn chỗ chờ thì tệp được gọi là bản nháp.
 
 Tên trường, khoa, lớp, mã sinh viên, giảng viên hướng dẫn trên trang bìa là thông tin của bạn: agent hỏi, hoặc để dấu chấm, không đặt tên giả.
 
