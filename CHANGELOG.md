@@ -1,5 +1,36 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành: Giữ nội dung khi biên tập, theo dàn ý của mẫu Word
+
+### Thêm
+
+- `compare_text.py` (humanize-writing) so bản gốc với bản đã sửa và nêu chỗ số liệu, điều kiện, nhận định hay nguồn có thể đã mất. Đọc được `.docx`, `.md`, `.txt`.
+- `compare_docx.py` (docx-layout) so hai bản Word, kể cả trường hợp tham chiếu giữ nguyên chữ mà đích đã sang bảng khác.
+- `check_docx.py --template` báo phần chính thừa, thiếu, đổi chỗ so với mẫu và tên chương minh họa còn sót. Sau lần quét, script in tác giả, người sửa cuối và giờ lưu của tệp.
+
+### Thay đổi hành vi
+
+- Biên tập bài có sẵn: nhận định thiếu căn cứ được giữ nguyên và đưa thành câu hỏi, không tự bỏ hay hạ mức. Một bảng mới nêu quyền sửa cho năm loại việc.
+- Trước khi sửa, agent kiểm từng dẫn chiếu có trỏ đúng nơi chứng minh cho câu hay không.
+- Chỉ dàn trang thì khóa nội dung: không viết gọn ô bảng, không bỏ cột, không cắt chữ để vừa trang.
+- Có mẫu Word thì theo đúng tên, cấp và thứ tự phần của mẫu, không tự thêm Mở đầu. Dữ kiện còn thiếu thì vẫn thu thập dù đã có mẫu.
+- Hồ sơ không nêu lý do thiết kế thì báo cáo nói rõ điều đó một lần và ghi phần căn cứ là chờ xác nhận.
+- Tên tác giả lấy từ git phải được người dùng xác nhận.
+
+### Sửa
+
+- `check_docx.py --pdf` không còn báo nhầm mục lục khi tên chương viết “CHƯƠNG 1 – TÊN”.
+
+### Đã thử
+
+Các phiên thăm dò trên Claude Code ngày 30/12/2026, dữ liệu giả, một người chấm biết cấu hình, mỗi việc một phiên. Kết quả dùng để tìm lỗi, chưa phải nghiệm thu. Bản này chưa thử trên báo cáo thật và chưa có người đọc đánh giá mạch văn.
+
+### Giới hạn đã biết
+
+- `compare_text.py` có báo nhầm và bỏ sót. Trên một chương 3.320 từ, bảy điểm công cụ nêu đều là báo nhầm; trên chín bản cố ý làm sai, công cụ thấy sáu.
+- Phép so dàn ý chưa thấy mục cấp hai bị thiếu hoặc đổi chỗ.
+- Câu dẫn chỉ nhắc lại tên bảng, tên hình vẫn còn ở một số bài.
+
 ## 2.14.2 (28/12/2026): Báo lỗi khi danh sách con thiếu ý cha
 
 Bản vá cho một lỗi của 2.14.0: danh sách nhiều cấp viết sai cấu trúc được dựng thành tệp Word sai số thứ tự mà không có cảnh báo. Nghiệm thu hành vi agent chưa đạt đầy đủ và được chấp nhận có ngoại lệ.

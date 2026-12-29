@@ -89,6 +89,7 @@ Mã trong ngoặc vuông là số quy tắc trong `SKILL.md`, agent tra quy tắ
 - Nhóm R (7 bước) rà soát báo cáo trước khi giao: chức năng ghi là đã làm có trong mã không, số liệu, phép tính và chỉ số đánh giá có khớp định nghĩa và giữa các chương không, mục tiêu so với kết quả, lý do thiết kế, khi nào phải gọi là bản nháp, hiệu đính chính tả và câu chữ, giọng tác giả và lời nhắn biên tập còn sót.
 - Chỉ cho báo cáo tiếng Việt.
 - `scripts/check.py` quét từ vựng kiểu chatbot, cụm sáo rỗng, dấu gạch dài, khoảng trắng sai, nhịp câu dài đều nhau, đoạn trùng nguyên văn, chữ giữ chỗ của mẫu, ngoặc trộn nội dung với dẫn chiếu, đoạn dồn nhiều ngoặc dẫn chiếu và hai dạng tính sai phần trăm; không có từ điển nên không bắt lỗi chính tả; đọc tệp hoặc đầu vào chuẩn, chỉ dùng thư viện chuẩn của Python.
+- `scripts/compare_text.py` so bản gốc với bản đã sửa (`.docx`, `.md`, `.txt`), nêu chỗ số liệu, điều kiện, nhận định hay nguồn có thể đã mất để đọc lại. Công cụ có báo nhầm và bỏ sót, không tự sửa và không kết luận đạt.
 - Không bịa: số liệu, nguồn, tên không có thì agent báo thiếu, không tự điền.
 
 ### docx-layout: trình bày tệp Word
@@ -103,7 +104,8 @@ Mã trong ngoặc vuông là số quy tắc trong `SKILL.md`, agent tra quy tắ
 
 - Thông số của `thesis` chọn từ khảo sát quy định trình bày của 22 trường (26/11/2026): một lựa chọn vào bộ định dạng khi chiếm từ 80 % số văn bản có nêu nó.
 - `scripts/word_style.py` dựng tệp: `setup`, `table`, `picture`, `paragraph`, `references`, `toc`, `bullets`, `steps`, `equation`, `code`, `metadata`, `smart_quotes`. Danh sách có thể nhiều cấp. Công thức là đối tượng công thức của Word, sửa được trong Word. Số chú thích, trích dẫn “[1]” và tham chiếu “Bảng 1.2” là trường của Word: thêm, bớt bảng hay nguồn rồi cập nhật trường thì số tự đổi, bấm vào thì tới đúng chỗ.
-- `scripts/check_docx.py` tìm chữ màu (và chữ mất màu của mẫu), tiêu đề gõ số tay hay có đường kẻ, chú thích và trích dẫn gõ số tay, liên kết trỏ tới dấu trang không có, ảnh cắt bằng Word, ô bảng xuống dòng còn một chữ, chữ lỗi trường Word, tham chiếu tới bảng, hình, tài liệu không có, số chú thích trùng, danh sách thụt lệch, công thức lệch tâm hay tràn lề; dựng trên mẫu của trường thì thêm `--template mau.docx` để so style, khổ giấy và lề với mẫu thay cho mặc định; nếu `humanize-writing` nằm cạnh thì quét luôn văn phong của chữ trong tệp.
+- `scripts/check_docx.py` tìm chữ màu (và chữ mất màu của mẫu), tiêu đề gõ số tay hay có đường kẻ, chú thích và trích dẫn gõ số tay, liên kết trỏ tới dấu trang không có, ảnh cắt bằng Word, ô bảng xuống dòng còn một chữ, chữ lỗi trường Word, tham chiếu tới bảng, hình, tài liệu không có, số chú thích trùng, danh sách thụt lệch, công thức lệch tâm hay tràn lề; dựng trên mẫu của trường thì thêm `--template mau.docx` để so style, khổ giấy, lề và thứ tự các phần chính với mẫu thay cho mặc định; nếu `humanize-writing` nằm cạnh thì quét luôn văn phong của chữ trong tệp.
+- `scripts/compare_docx.py` so hai bản Word trước và sau khi sửa: chữ, bảng, ảnh, định dạng, đích của tham chiếu; phần chưa so được thì ghi UNKNOWN.
 
 ### academic-thesis: kiểm chứng và bảo vệ
 
@@ -301,18 +303,24 @@ Cần Python 3, `python-docx`; `pymupdf` và `pyyaml` để chạy đủ như CI
 ```bash
 pip install python-docx pymupdf pyyaml
 python skills/humanize-writing/scripts/check.py --selftest
+python skills/humanize-writing/scripts/compare_text.py --selftest
 python skills/docx-layout/scripts/check_docx.py --selftest
+python skills/docx-layout/scripts/compare_docx.py --selftest
 python tests/docx-layout/lists.py
 python tests/docx-layout/formulas.py
+python tests/docx-layout/outline.py
 python tests/docx-layout/nghiem_thu.py --selftest
 python tests/release/zip.py --selftest
 claude plugin validate --strict .
 ```
 
-| Bộ kiểm thử | Lệnh | Kết quả (28/12/2026, Python 3.13, python-docx 1.2.0) |
+| Bộ kiểm thử | Lệnh | Kết quả (30/12/2026, Python 3.13, python-docx 1.2.0) |
 |---|---|---|
 | Máy quét văn phong | `check.py --selftest` | `selftest ok` |
+| So nghĩa bản gốc với bản sửa | `compare_text.py --selftest` | `selftest ok` |
 | Máy quét tệp Word | `check_docx.py --selftest` | `selftest ok` |
+| So hai bản Word | `compare_docx.py --selftest` | `selftest ok` |
+| So dàn ý với mẫu | `outline.py` | `66/66 ca kiểm cấu trúc đạt.` |
 | Danh sách, ca L01 đến L13 | `lists.py` | `14/14 ca đạt` |
 | Công thức, ca M01 đến M25 | `formulas.py` | `25/25 ca đạt` |
 | Bộ chấm phiên thử | `nghiem_thu.py --selftest` | `selftest ok: 4 lời giải đúng, 52 bản cố ý làm sai` |
@@ -328,8 +336,8 @@ claude plugin validate --strict .
 ├── .claude-plugin/          marketplace.json, plugin.json cho Claude Code
 ├── .github/                 CI chạy selftest, mẫu issue "Đề xuất quy tắc"
 ├── skills/
-│   ├── humanize-writing/    SKILL.md, scripts/check.py
-│   ├── docx-layout/         SKILL.md, references/, scripts/word_style.py, scripts/check_docx.py
+│   ├── humanize-writing/    SKILL.md, scripts/check.py, scripts/compare_text.py
+│   ├── docx-layout/         SKILL.md, references/, scripts/word_style.py, scripts/check_docx.py, scripts/compare_docx.py
 │   └── academic-thesis/     SKILL.md, references/
 ├── specs/                   đặc tả, kế hoạch và kết quả nghiệm thu
 ├── tests/                   dữ liệu giả, bộ chấm phiên thử, kiểm gói phát hành
