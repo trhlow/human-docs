@@ -36,7 +36,7 @@ Chữ trong tài liệu viết theo skill humanize-writing. Nếu skill đó đ�
 1. Xác định tệp nào là bản chính thức, tệp nào là bản nháp. Không rõ thì hỏi.
 2. Tệp do script của dự án dựng (ví dụ `build_report.py`): đọc script trước khi chạy, xem nó ghi ra đường dẫn nào. Trích chữ của tệp Word hiện có rồi so với nguồn chữ của script; tệp Word có chỗ sửa tay mà nguồn không có thì không chạy lại script đè lên. Sửa thẳng trên bản sao của tệp Word, hoặc đưa chỗ sửa tay vào nguồn trước.
 3. Sao lưu tệp trước khi sửa, xem `git status` nếu tệp nằm trong kho Git.
-4. Chỉ sửa đúng phạm vi được yêu cầu. Sửa xong, sau lần lưu cuối, chạy `python scripts/compare_docx.py --da-sua <bản sao lưu> <bản đã sửa>`: mọi chỗ khác nhau phải thuộc phạm vi đó, chỗ nào ngoài phạm vi thì báo người dùng. Phần script ghi UNKNOWN là chưa so được, nói rõ trong lời giao.
+4. Chỉ sửa đúng phạm vi được yêu cầu. Sửa xong, sau lần lưu cuối, chạy `python scripts/compare_docx.py --da-sua <bản sao lưu> <bản đã sửa>`: mọi chỗ khác nhau phải thuộc phạm vi đó, chỗ nào ngoài phạm vi thì báo người dùng. Phần script ghi UNKNOWN là chưa so được, nói rõ trong lời giao. Có sửa câu chữ thì so thêm nghĩa theo bước 6 của humanize-writing.
 5. Chỉ nhờ dàn trang thì khóa nội dung: chữ, số, ô bảng, nguồn, tên bảng, hình và đích của tham chiếu giữ nguyên, kể cả khi còn cảnh báo hay vượt số trang. Chỉ định dạng và số do Word đánh lại được khác. Lỗi nội dung thì ghi vào lời giao.
 
 ## F. Quy tắc trình bày

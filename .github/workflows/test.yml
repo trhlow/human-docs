@@ -23,6 +23,8 @@ jobs:
         run: python -c "import yaml,glob; [print(p, sorted(yaml.safe_load(open(p,encoding='utf-8').read().split('---')[1]))) for p in glob.glob('skills/*/SKILL.md')]"
       - name: humanize-writing selftest
         run: python skills/humanize-writing/scripts/check.py --selftest
+      - name: So nghĩa bản gốc với bản sửa
+        run: python skills/humanize-writing/scripts/compare_text.py --selftest
       - name: docx-layout selftest
         run: python skills/docx-layout/scripts/check_docx.py --selftest
       - name: docx-layout comparison selftest
