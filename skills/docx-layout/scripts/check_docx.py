@@ -849,6 +849,10 @@ def template_outline_changes(doc, template):
     from difflib import SequenceMatcher
     chapter = re.compile(r"^chương\s+(\d+)\s*[:.\-–—]\s*(.+)$", re.I)
     front = ("mở đầu", "lời mở đầu", "lời nói đầu", "phần mở đầu")
+    def main_part(s, h):
+        # Dòng viết hoa trên bìa không phải phần chính; phần ghi "nếu có" thì được bỏ.
+        return "nếu có" not in s and not blank(s) and (h or s in front or s.startswith(
+            ("tóm tắt", "kết luận", "kiến nghị", "tài liệu tham khảo", "danh mục tài liệu", "phụ lục")))
     def blank(s):
         return bool(re.fullmatch(r"nội dung \d+|tên chương(?: \d+)?[\s.…]*|[\s.…_]+|<[^>]+>|\[[^]]+\]", s))
     def rows(d):
@@ -870,6 +874,9 @@ def template_outline_changes(doc, template):
     ref, out = list(rows(template)), list(rows(doc))
     if not ref or not out:
         return []
+    names = {s for s,_,_ in out}
+    changes = ["Còn tên chương minh họa của mẫu — " + s for s,h,n in out if (h or n) and len(s) > 8 and s not in front
+               and any(blank(r) and r[0] in "<[" and s in r for r,_,_ in ref)]
     numbered = [(i,n) for i,(_,_,n) in enumerate(ref) if n is not None]
     if numbered:
         if len(numbered) < 2 or [n for _,n in numbered] != list(range(1, len(numbered)+1)):
@@ -879,11 +886,16 @@ def template_outline_changes(doc, template):
         # không nhất thiết dùng Heading 1. Chỉ so khi mốc có thật ở cả hai tệp.
         if first == 0:
             return []
-        anchor = ref[first-1][0]
-        positions = [i for i,(s,_,_) in enumerate(out) if s == anchor]
+        # Bài thiếu chính phần đó thì lùi về phần trước nữa, phần thiếu vẫn nằm trong danh sách so.
+        start = next((i for i in range(first-1, -1, -1) if ref[i][0] in names), None)
+        positions = [i for i,(s,_,_) in enumerate(out) if start is not None and s == ref[start][0]]
         if len(positions) != 1:
-            return []
-        expected = [ref[i][0] for i,_ in numbered]
+            return changes
+        lead = [s for s,h,_ in ref[start+1:first] if main_part(s, h)]
+        expected = lead + [ref[i][0] for i,_ in numbered]
+        opening = expected[len(lead)]
+        changes += ["Kiểm phần thiếu hoặc đổi tên so với mẫu — " + s for s,h,_ in ref[last+1:]
+                    if main_part(s, h) and s not in names]
         body = out[positions[0]+1:]
         # Giới hạn phần so để không lẫn phụ lục, tài liệu tham khảo: dừng trước phần đứng ngay sau
         # chương cuối của mẫu nếu bài có phần đó, không có thì dừng tại chương cuối.
@@ -892,13 +904,13 @@ def template_outline_changes(doc, template):
         if len(ends) != 1:
             ends = [i for i,(s,_,_) in enumerate(body) if s == expected[-1]]
         if len(ends) != 1:
-            return []
+            return changes
         actual, numbers, started = [], [], False
         for s, h, n in body[:ends[0]+1]:
             if h or s in expected or not started:
                 actual.append(s)
                 numbers.append(n)
-            started = started or (bool(n or h and s not in front) if blank(expected[0]) else s == expected[0])
+            started = started or (bool(n or h and s not in front) if blank(opening) else s == opening)
     else:
         expected = [s for s,h,_ in ref if h]
         actual, numbers = [s for s,h,_ in out if h], [n for _,h,n in out if h]
@@ -920,13 +932,12 @@ def template_outline_changes(doc, template):
             stop = len(actual)
         else:
             stop = actual.index(expected[j], k) if expected[j] in actual[k:] else min(k + j - i, len(actual))
-        names = [actual[x] for x in range(k, stop) if actual[x] not in front or numbers[x]]
-        filled += (names[:1] if j - i == 1 else names) or [re.sub(r"[<>\[\].…_]", "", expected[i]).strip() or "tên chương"]
+        found = [actual[x] for x in range(k, stop) if actual[x] not in front or numbers[x]]
+        filled += (found[:1] if j - i == 1 else found) or [re.sub(r"[<>\[\].…_]", "", expected[i]).strip() or "tên chương"]
         i, k = j, stop
     expected = filled
     if len(set(expected)) != len(expected) or any(re.search(r"\.{3}|…|<[^>]+>|\[[^]]+\]", s) for s in expected):
-        return []
-    changes = []
+        return changes
     for op, i, j, a, b in SequenceMatcher(None, expected, actual, autojunk=False).get_opcodes():
         if op == "equal":
             continue

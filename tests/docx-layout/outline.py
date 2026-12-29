@@ -44,7 +44,7 @@ def selftest(compare):
     verify(sample(ref+end+['PHỤ LỤC']),base,None)
     verify(sample(ref+['Hướng phát triển']+end),base,'hướng phát triển')
     verify(sample(ref[:3]+end),base,'đánh giá')
-    verify(sample(ref+['PHỤ LỤC']),base,None)
+    verify(sample(ref+['PHỤ LỤC']),base,'tài liệu tham khảo')
     kw=sample(ref+end)
     kw.paragraphs[1].insert_paragraph_before("TỪ KHÓA: IOT, ESP32")
     verify(kw,base,None)
@@ -77,7 +77,21 @@ def selftest(compare):
     verify(caps,sample(['TÓM TẮT','CHƯƠNG 1: TÊN CHƯƠNG','CHƯƠNG 2: TÊN CHƯƠNG']+end,True),None)
     # Một chỗ điền đứng giữa các tên cố định chỉ thay cho một chương.
     verify(sample(['TÓM TẮT','Tổng quan','Thiết kế']+ref[2:]+end),example,'thiết kế')
-    print('58/58 ca kiểm cấu trúc đạt.')
+    # Mất chính phần làm mốc (Mở đầu bắt buộc, Kết luận) thì phải báo, không được im lặng.
+    full=['TÓM TẮT','MỞ ĐẦU','CHƯƠNG 1: TỔNG QUAN','CHƯƠNG 2: CÀI ĐẶT','CHƯƠNG 3: ĐÁNH GIÁ','KẾT LUẬN','TÀI LIỆU THAM KHẢO','PHỤ LỤC (NẾU CÓ)']
+    must=sample(['TRƯỜNG ĐẠI HỌC','TÊN ĐỀ TÀI']+full,True)
+    good=['TÓM TẮT','MỞ ĐẦU']+ref[1:]+['KẾT LUẬN']+end
+    verify(sample(good),must,None)
+    verify(sample([s for s in good if s!='MỞ ĐẦU']),must,'mở đầu')
+    verify(sample([s for s in good if s!='KẾT LUẬN']),must,'kết luận')
+    verify(sample([s for s in good if s!='TÀI LIỆU THAM KHẢO']),must,'tài liệu tham khảo')
+    verify(sample([s for s in good if s not in ('MỞ ĐẦU','Cài đặt')]),must,'cài đặt')
+    verify(sample(ref),sample(['TÊN ĐỀ TÀI','CHƯƠNG 1: TỔNG QUAN','CHƯƠNG 2: CÀI ĐẶT','CHƯƠNG 3: ĐÁNH GIÁ'],True),None)
+    # Tên minh họa của mẫu còn nằm trong bài.
+    example=sample(['TÓM TẮT','CHƯƠNG 1: TỔNG QUAN','CHƯƠNG 2: <TÊN CHƯƠNG, VÍ DỤ: THIẾT KẾ WEBSITE BÁN HÀNG>','CHƯƠNG 3: ĐÁNH GIÁ']+end,True)
+    verify(sample(ref+end),example,None)
+    verify(sample(['TÓM TẮT','Tổng quan','Thiết kế website bán hàng','Đánh giá']+end),example,'minh họa')
+    print('66/66 ca kiểm cấu trúc đạt.')
 
 
 if __name__ == "__main__":
