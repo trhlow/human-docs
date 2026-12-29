@@ -1552,6 +1552,9 @@ def selftest():
     import tempfile
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import word_style as ws
+    # Mẫu trường hay viết “CHƯƠNG 1 – TÊN”; dấu gạch là dấu ngăn, không thuộc tên chương.
+    assert [_num_name(s) for s in ("CHƯƠNG 1 – TỔNG QUAN", "Chương 1: Tổng quan", "Chương 1 Tổng quan")] == [("chương 1", "tổng quan")] * 3
+    assert _num_name("1.10. Quan hệ đối tượng – quan hệ") == ("1.10", "quan hệ đối tượng – quan hệ")
     tmp = tempfile.mkdtemp()
     wide = os.path.join(tmp, "wide.png")
     _png(wide, 3000, 1000)
@@ -2383,7 +2386,7 @@ def _num_name(text):
     """(số mục, tên) của một tiêu đề hay dòng mục lục: “1.10 Kết luận” -> ("1.10", "kết luận"), “CHƯƠNG 2: X” ->
     ("chương 2", "x"), “Bảng 3.1. Tên” -> ("bảng 3.1", "tên"), tiêu đề không số -> (None, tên)."""
     t = " ".join(unicodedata.normalize("NFC", text).lower().split())
-    m = re.match(r"(chương \d+|(?:bảng |hình )?(?:pl\.\d+|\d+(?:\.\d+)*))[.:]?(?:\s+|$)", t)
+    m = re.match(r"(chương \d+|(?:bảng |hình )?(?:pl\.\d+|\d+(?:\.\d+)*))(?:[.:]|\s*[–—-](?=\s))?(?:\s+|$)", t)
     return (m.group(1), t[m.end():].strip(" .:")) if m else (None, t.strip(" .:"))
 
 
