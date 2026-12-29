@@ -58,7 +58,26 @@ def selftest(compare):
     explicit=sample(ref+end)
     explicit.paragraphs[1].insert_paragraph_before("TỪ KHÓA: IOT",style='Heading 1')
     verify(explicit,base,'từ khóa')
-    print('23/23 ca kiểm cấu trúc đạt.')
+    # Từ hai chỗ điền liền nhau là dãy minh họa: số chương được khác mẫu, nhưng Mở đầu tự thêm vẫn phải báo.
+    for name in ('TÊN CHƯƠNG','Tên chương …','………','<Tên chương>','[Tên chương]'):
+        blank=sample(['TÓM TẮT']+[f'CHƯƠNG {i}: {name}' for i in (1,2,3)]+end,True)
+        verify(sample(ref+end),blank,None)
+        verify(sample(ref+['Hướng phát triển']+end),blank,None)
+        verify(sample(plus+end),blank,'mở đầu')
+        verify(sample(['TÓM TẮT','MỞ ĐẦU','CHƯƠNG 1: TỔNG QUAN','CHƯƠNG 2: CÀI ĐẶT']+end,True),blank,'mở đầu')
+        verify(sample(['TÓM TẮT','CHƯƠNG 1: MỞ ĐẦU','CHƯƠNG 2: CÀI ĐẶT']+end,True),blank,None)
+        verify(sample(['TÓM TẮT']+end),blank,'chương')
+    blank=sample(['TÓM TẮT','Nội dung 1','Nội dung 2']+end)
+    verify(sample(ref+end),blank,None)
+    verify(sample(plus+end),blank,'mở đầu')
+    verify(sample(['TÓM TẮT','MỞ ĐẦU']+ref[1:]+end),sample(['TÓM TẮT','MỞ ĐẦU','Nội dung 1','Nội dung 2']+end),None)
+    # Dòng viết hoa trong thân chương không phải phần chính.
+    caps=sample(ref+end)
+    caps.paragraphs[2].insert_paragraph_before('LƯU Ý KHI VẬN HÀNH')
+    verify(caps,sample(['TÓM TẮT','CHƯƠNG 1: TÊN CHƯƠNG','CHƯƠNG 2: TÊN CHƯƠNG']+end,True),None)
+    # Một chỗ điền đứng giữa các tên cố định chỉ thay cho một chương.
+    verify(sample(['TÓM TẮT','Tổng quan','Thiết kế']+ref[2:]+end),example,'thiết kế')
+    print('58/58 ca kiểm cấu trúc đạt.')
 
 
 if __name__ == "__main__":

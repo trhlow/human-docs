@@ -848,6 +848,9 @@ def template_outline_changes(doc, template):
     """Chỉ nhắc đối chiếu các phần chính có mốc rõ. Không sửa hoặc xóa nội dung."""
     from difflib import SequenceMatcher
     chapter = re.compile(r"^chương\s+(\d+)\s*[:.\-–—]\s*(.+)$", re.I)
+    front = ("mở đầu", "lời mở đầu", "lời nói đầu", "phần mở đầu")
+    def blank(s):
+        return bool(re.fullmatch(r"nội dung \d+|tên chương(?: \d+)?[\s.…]*|[\s.…_]+|<[^>]+>|\[[^]]+\]", s))
     def rows(d):
         for p in d.paragraphs:
             name = p.style.name.casefold() if p.style is not None else ""
@@ -890,20 +893,37 @@ def template_outline_changes(doc, template):
             ends = [i for i,(s,_,_) in enumerate(body) if s == expected[-1]]
         if len(ends) != 1:
             return []
-        actual = []
-        for s, h, _ in body[:ends[0]+1]:
-            if h or s in expected or expected[0] not in actual:
+        actual, numbers, started = [], [], False
+        for s, h, n in body[:ends[0]+1]:
+            if h or s in expected or not started:
                 actual.append(s)
+                numbers.append(n)
+            started = started or (bool(n or h and s not in front) if blank(expected[0]) else s == expected[0])
     else:
         expected = [s for s,h,_ in ref if h]
-        actual = [s for s,h,_ in out if h]
+        actual, numbers = [s for s,h,_ in out if h], [n for _,h,n in out if h]
         if len(expected) < 2 or len(set(expected) & set(actual)) < 2:
             return []
-    # Chỉ thay chỗ điền theo vị trí khi số phần khớp. Vẫn kiểm tên cố định bên cạnh.
-    if len(expected) == len(actual):
-        for i, title in enumerate(expected):
-            if re.fullmatch(r"nội dung \d+|tên chương", title) and actual[i] not in expected and actual[i] not in ("mở đầu", "lời nói đầu"):
-                expected[i] = actual[i]
+    # Thay chỗ điền bằng tên chương của bài. Một chỗ điền thay cho một chương; từ hai chỗ liền nhau
+    # là dãy minh họa nên số chương được khác mẫu. Phần Mở đầu không đánh số thì không được thay vào.
+    filled, i, k = [], 0, 0
+    while i < len(expected):
+        j = i
+        while j < len(expected) and blank(expected[j]):
+            j += 1
+        if j == i:
+            filled.append(expected[i])
+            k = actual.index(expected[i], k) + 1 if expected[i] in actual[k:] else k
+            i += 1
+            continue
+        if j == len(expected):
+            stop = len(actual)
+        else:
+            stop = actual.index(expected[j], k) if expected[j] in actual[k:] else min(k + j - i, len(actual))
+        names = [actual[x] for x in range(k, stop) if actual[x] not in front or numbers[x]]
+        filled += (names[:1] if j - i == 1 else names) or [re.sub(r"[<>\[\].…_]", "", expected[i]).strip() or "tên chương"]
+        i, k = j, stop
+    expected = filled
     if len(set(expected)) != len(expected) or any(re.search(r"\.{3}|…|<[^>]+>|\[[^]]+\]", s) for s in expected):
         return []
     changes = []
