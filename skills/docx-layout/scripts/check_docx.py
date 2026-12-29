@@ -859,6 +859,8 @@ def template_outline_changes(doc, template):
             m = chapter.fullmatch(s)
             heading = name in ("heading 1", "heading 1 không số") or (
                 p._p.find(f"{W}pPr/{W}outlineLvl[@{W}val='0']") is not None)
+            if not heading and re.match(r"^(?:từ khóa|từ khoá|keywords?)\s*:", s, re.I):
+                continue
             if m or heading or s.isupper():
                 yield (m[2] if m else s).casefold(), bool(m or heading), int(m[1]) if m else None
 
@@ -897,6 +899,11 @@ def template_outline_changes(doc, template):
         actual = [s for s,h,_ in out if h]
         if len(expected) < 2 or len(set(expected) & set(actual)) < 2:
             return []
+    # Chỉ thay chỗ điền theo vị trí khi số phần khớp. Vẫn kiểm tên cố định bên cạnh.
+    if len(expected) == len(actual):
+        for i, title in enumerate(expected):
+            if re.fullmatch(r"nội dung \d+|tên chương", title) and actual[i] not in expected and actual[i] not in ("mở đầu", "lời nói đầu"):
+                expected[i] = actual[i]
     if len(set(expected)) != len(expected) or any(re.search(r"\.{3}|…|<[^>]+>|\[[^]]+\]", s) for s in expected):
         return []
     changes = []

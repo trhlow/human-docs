@@ -45,7 +45,20 @@ def selftest(compare):
     verify(sample(ref+['Hướng phát triển']+end),base,'hướng phát triển')
     verify(sample(ref[:3]+end),base,'đánh giá')
     verify(sample(ref+['PHỤ LỤC']),base,None)
-    print('16/16 ca kiểm cấu trúc đạt.')
+    kw=sample(ref+end)
+    kw.paragraphs[1].insert_paragraph_before("TỪ KHÓA: IOT, ESP32")
+    verify(kw,base,None)
+    kw.paragraphs[2].insert_paragraph_before("MỞ ĐẦU")
+    verify(kw,base,'mở đầu')
+    example=sample(['TÓM TẮT','CHƯƠNG 1: NỘI DUNG 1','CHƯƠNG 2: CÀI ĐẶT','CHƯƠNG 3: ĐÁNH GIÁ']+end,True)
+    verify(sample(ref+end),example,None)
+    verify(sample(['TÓM TẮT','Cài đặt','Cài đặt','Đánh giá']+end),example,'nội dung 1')
+    verify(sample(plus+end),example,'mở đầu')
+    verify(sample(['TÓM TẮT','Tổng quan','Thiết kế','Đánh giá']+end),example,'thiết kế')
+    explicit=sample(ref+end)
+    explicit.paragraphs[1].insert_paragraph_before("TỪ KHÓA: IOT",style='Heading 1')
+    verify(explicit,base,'từ khóa')
+    print('23/23 ca kiểm cấu trúc đạt.')
 
 
 if __name__ == "__main__":
