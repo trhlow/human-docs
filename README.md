@@ -320,7 +320,7 @@ claude plugin validate --strict .
 | So nghĩa bản gốc với bản sửa | `compare_text.py --selftest` | `selftest ok` |
 | Máy quét tệp Word | `check_docx.py --selftest` | `selftest ok` |
 | So hai bản Word | `compare_docx.py --selftest` | `selftest ok` |
-| So dàn ý với mẫu | `outline.py` | `74/74 ca kiểm cấu trúc đạt.` |
+| So dàn ý với mẫu | `outline.py` | `87/87 ca kiểm cấu trúc đạt.` |
 | Danh sách, ca L01 đến L13 | `lists.py` | `14/14 ca đạt` |
 | Công thức, ca M01 đến M25 | `formulas.py` | `25/25 ca đạt` |
 | Bộ chấm phiên thử | `nghiem_thu.py --selftest` | `selftest ok: 4 lời giải đúng, 52 bản cố ý làm sai` |

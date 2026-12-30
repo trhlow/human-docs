@@ -17,7 +17,10 @@ def selftest(compare):
     ref=['TÓM TẮT','Tổng quan','Cài đặt','Đánh giá']
     base=sample(['TÓM TẮT','CHƯƠNG 1: TỔNG QUAN','CHƯƠNG 2: CÀI ĐẶT','CHƯƠNG 3: ĐÁNH GIÁ'],True)
     plus=ref[:1]+['MỞ ĐẦU']+ref[1:]
+    count=0
     def verify(doc,template,expected):
+        nonlocal count
+        count+=1
         msgs=compare(doc,template)
         if bool(msgs)!=bool(expected) or expected and not any(expected in s for s in msgs):
             raise ValueError((expected,msgs))
@@ -108,12 +111,30 @@ def selftest(compare):
     verify(body(one=('Mục tiêu','Bài toán')),tpl,'thứ tự mục')
     verify(body(two=('Phần cứng',)),tpl,'phần mềm')
     verify(body(intro=('1. Lý do chọn đề tài',)),tpl,'phạm vi')
-    verify(body(two=('Sơ đồ mạch','Chương trình nhúng')),tpl,None)
-    verify(body(two=()),tpl,None)
+    # Mất hết hay quá nửa mục con vẫn phải nhắc đối chiếu.
+    verify(body(two=('Sơ đồ mạch','Chương trình nhúng')),tpl,'thiếu 2/2 mục')
+    verify(body(two=()),tpl,'thiếu 2/2 mục')
+    verify(body(name='Triển khai',two=()),tpl,'triển khai')
     listed=body()
     listed.paragraphs[-1].insert_paragraph_before('2. Cắm dây LAN vào máy chủ.')
     verify(listed,tpl,None)
-    print('74/74 ca kiểm cấu trúc đạt.')
+    def marked(*lines):
+        return sub([('TÓM TẮT',[]),('CHƯƠNG 1 – TỔNG QUAN',lines),('CHƯƠNG 2 – CÀI ĐẶT',[]),('KẾT LUẬN',[])],True)
+    def one(*names):
+        return sub([('TÓM TẮT',[]),('Tổng quan',names),('Cài đặt',[]),('KẾT LUẬN',[])])
+    # Mục minh họa: không nhắc. Mẫu ghi ở đầu chương thì tính cả chương, ghi dưới một mục thì chỉ tính mục đó.
+    for hint in ('(Các mục dưới đây chỉ là ví dụ.)','(Số mục tùy đề tài.)','(Tên mục có thể thay đổi.)','(Gợi ý các mục:)','(Các mục sau không bắt buộc.)'):
+        verify(one('Khảo sát'),marked(hint,'1.1. Bài toán','1.2. Mục tiêu'),None)
+    verify(one('Khảo sát'),marked('1.1. Bài toán (ví dụ)','1.2. Mục tiêu (gợi ý)','1.3. Tên mục','1.4. Nội dung 1'),None)
+    verify(one('Bài toán'),marked('1.1. Bài toán','1.2. Mục tiêu','(Có thể bỏ mục này.)'),None)
+    verify(one('Mục tiêu'),marked('1.1. Bài toán','1.2. Mục tiêu','(Có thể bỏ mục này.)'),'bài toán')
+    # Câu hướng dẫn nội dung có chữ "ví dụ" không biến mục thành minh họa.
+    verify(one('Khảo sát'),marked('(Nêu ví dụ cho từng khái niệm.)','1.1. Bài toán','1.2. Mục tiêu'),'thiếu 2/2 mục')
+    # Mục mẫu ghi bắt buộc: nêu riêng, kể cả khi các mục khác chỉ là minh họa.
+    verify(one('Khảo sát'),marked('(Các mục dưới đây chỉ là ví dụ.)','1.1. Bài toán (bắt buộc)','1.2. Mục tiêu'),'mẫu ghi bắt buộc: bài toán')
+    verify(one('Mục tiêu'),marked('1.1. Bài toán','1.2. Mục tiêu','1.3. Phạm vi','(Mục bắt buộc.)'),'mẫu ghi bắt buộc: phạm vi')
+    verify(one('Bài toán','Mục tiêu'),marked('1.1. Bài toán (bắt buộc)','1.2. Mục tiêu'),None)
+    print(f'{count}/{count} ca kiểm cấu trúc đạt.')
 
 
 if __name__ == "__main__":

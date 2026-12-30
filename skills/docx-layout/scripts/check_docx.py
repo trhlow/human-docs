@@ -845,32 +845,60 @@ def cited_numbers(group):
 
 
 def template_section_changes(doc, template):
-    """Mục cấp hai thiếu hoặc đổi thứ tự so với mẫu, xét từng phần chính có cùng tên ở hai tệp. Dưới một nửa tên mục của mẫu
-    còn trong bài thì coi tên mục của mẫu là gợi ý, không nhắc."""
+    """Mục cấp hai thiếu hoặc đổi thứ tự so với mẫu, xét từng phần chính có cùng tên ở hai tệp. Mục mẫu ghi là ví dụ, gợi ý,
+    không bắt buộc thì bỏ qua; mục mẫu ghi bắt buộc thì nêu riêng. Chỉ nhắc đối chiếu, không kết luận bài sai."""
     # shortcut: chương mà mẫu chỉ có chỗ điền tên thì không so mục con; cần thì ghép chương theo số
+    SAMPLE, MUST = "minh họa", "bắt buộc"
+    sample_name = re.compile(r"[<>\[\]…]|\.{3}|^(?:tên (?:tiểu )?mục|mục|nội dung)(?: \d+)?$")
+    # Chỉ nhận câu nói về chính các mục: "Nêu ví dụ cho từng khái niệm" là hướng dẫn nội dung.
+    section = r"\bmục(?! tiêu| đích| lục)"
+    sample_note = re.compile(section + r"(?: (?:ví dụ|minh họa|gợi ý)|[^.]*(?:là (?:ví dụ|minh họa|gợi ý)|t(?:ùy|uỳ)|không bắt buộc|có thể (?:thay|đổi|bỏ|thêm|điều chỉnh)))"
+                             r"|(?:gợi ý|có thể (?:bỏ|đổi|thay))(?: (?:các|tên|một số))* " + section)
+    must_note = re.compile(section + r"[^.]*bắt buộc|bắt buộc[^.]*" + section)
+
     def parts(d):
-        out, cur, numbered = {}, None, False
+        out, default, cur, numbered = {}, {}, None, False
         for p in d.paragraphs:
             name = p.style.name.casefold() if p.style is not None else ""
             s = " ".join(unicodedata.normalize("NFC", text(p._p)).split())
-            if not s or len(s) > 180 or name.startswith(("toc", "mục lục", "table of figures", "caption")) or re.search(r"\.{3,}\s*\d+$", s):
+            if not s or name.startswith(("toc", "mục lục", "table of figures", "caption")) or re.search(r"\.{3,}\s*\d+$", s):
                 continue
             m = re.fullmatch(r"chương\s+\d+\s*[:.\-–—]\s*(.+)", s, re.I)
-            if m or name.startswith("heading 1") or s.isupper():
+            if len(s) <= 180 and (m or name.startswith("heading 1") or s.isupper()):
                 cur, numbered = (m[1] if m else s).casefold(), bool(m)
                 out.setdefault(cur, [])
-            elif cur and (name.startswith("heading 2") or re.match(r"\d+\.\d+\.?\s" if numbered else r"\d+\.(\d+\.?)?\s", s)):
-                out[cur].append(re.sub(r"^\d+(\.\d+)*\.?\s+", "", s).casefold())
+            elif cur and len(s) <= 180 and (name.startswith("heading 2") or re.match(r"\d+\.\d+\.?\s" if numbered else r"\d+\.(\d+\.?)?\s", s)):
+                s = re.sub(r"^\d+(\.\d+)*\.?\s+", "", s).casefold()
+                note = re.search(r"\s*\(([^)]*(?:ví dụ|minh họa|gợi ý|nếu có|t(?:ùy|uỳ)|bắt buộc)[^)]*)\)", s)
+                kind = default.get(cur, "")
+                if note:
+                    s = (s[:note.start()] + s[note.end():]).strip()
+                    kind = MUST if "bắt buộc" in note[1] and "không bắt buộc" not in note[1] else SAMPLE
+                out[cur].append([s, SAMPLE if sample_name.search(s) else kind])
+            elif cur:
+                s = s.casefold()
+                kind = SAMPLE if sample_note.search(s) else MUST if must_note.search(s) else ""
+                if kind and out[cur]:
+                    out[cur][-1][1] = kind
+                elif kind:
+                    default[cur] = kind
         return out
 
     ref, got, changes = parts(template), parts(doc), []
     for part, names in ref.items():
-        names = [s for s in names if "nếu có" not in s and not re.search(r"[<>\[\]…]|\.{3}", s)]
-        kept = [s for s in names if s in got.get(part, [])]
-        if not kept or 2 * len(kept) < len(names):
+        names = {s: kind for s, kind in names if kind != SAMPLE}
+        if part not in got or not names:
             continue
-        changes += [f"Kiểm mục thiếu hoặc đổi tên so với mẫu, phần “{part}” — {s}" for s in names if s not in kept]
-        if sorted(kept, key=got[part].index) != kept:
+        have = [s for s, _ in got[part]]
+        kept = [s for s in names if s in have]
+        lost = {label: [s for s in names if s not in kept and (names[s] == MUST) == must] for label, must in
+                (("mẫu ghi bắt buộc", True), ("mẫu không ghi là bắt buộc hay ví dụ", False))}
+        if 2 * len(kept) < len(names):
+            changes.append(f"Đối chiếu mục con với mẫu, phần “{part}” thiếu {len(names) - len(kept)}/{len(names)} mục — "
+                           + "; ".join(f"{label}: " + " / ".join(v) for label, v in lost.items() if v))
+        else:
+            changes += [f"Kiểm mục thiếu hoặc đổi tên so với mẫu, phần “{part}” — {label}: {s}" for label, v in lost.items() for s in v]
+        if sorted(kept, key=have.index) != kept:
             changes.append(f"Kiểm thứ tự mục so với mẫu, phần “{part}” — mẫu: " + " / ".join(kept))
     return changes
 
