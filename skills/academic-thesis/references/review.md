@@ -54,8 +54,8 @@ Xếp từ nặng tới nhẹ. Lỗi lặp nhiều chỗ thì ghi một phát hi
 
 ## Kiểm tra lại sau khi sửa
 
-1. Xác định bản mới khác bản trước ở đâu.
-2. Đi qua từng phát hiện cũ, ghi trạng thái: đã sửa, sửa một phần, chưa sửa, không còn áp dụng. Tác giả đưa thêm thông tin cho thấy nhận xét cũ sai thì rút nhận xét đó và nói rõ.
+1. Mở đúng bản giao và đối chiếu từng góp ý theo bước 8 của humanize-writing. Khi chỉ phản biện, ghi nhận sai khác, không sửa hay xuất lại tệp.
+2. Với từng phát hiện cũ, ghi vị trí và kết quả (đã sửa, sửa một phần, chưa sửa, chưa kiểm được hoặc không còn áp dụng). Tác giả đưa thêm thông tin cho thấy nhận xét cũ sai thì rút nhận xét đó và nói rõ.
 3. Kiểm lỗi mới do chính lần sửa gây ra: số ở chỗ khác chưa đổi theo, tham chiếu hỏng, câu lệch nghĩa.
 4. Phần không đổi và đã kiểm thì không đọc lại để tìm thêm lỗi. Tình cờ thấy lỗi NẶNG ở đó thì vẫn báo, và nói là lần trước đã bỏ sót.
 

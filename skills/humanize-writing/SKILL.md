@@ -27,6 +27,7 @@ Skill này dành cho báo cáo tiếng Việt: đồ án cơ sở ngành, đồ 
    `python scripts/compare_text.py <bản gốc> <bản đã sửa>` (có số liệu gốc dạng chữ thì thêm `--so-lieu <tệp hoặc thư mục>`).
    Script nêu câu trước, câu sau, chỗ số liệu, điều kiện, nhận định hay nguồn có thể đã mất; nó không sửa tệp và không kết luận đạt. Đọc từng điểm cùng nguồn của câu đó, đọc cả danh sách “máy không thấy dấu hiệu”, rồi tự quyết: giữ bản sửa, trả lại phần mất hay hỏi tác giả. Nghĩa không đổi thì giữ, không sửa để danh sách ngắn lại. Lời giao gọi đúng tên chỗ đổi nội dung, không gộp vào “đổi trật tự từ”, và nói phần script chưa đọc được.
 7. Nếu kết quả là tệp Word (.docx): dùng thêm skill docx-layout. Máy quét của skill đó chạy luôn `check.py` trên chữ của tệp.
+8. Khi sửa theo góp ý, mở lại đúng bản sắp giao sau lần lưu cuối. Đối chiếu từng yêu cầu với câu, ô bảng hoặc hình đã sửa và căn cứ ban đầu. Tìm cả những chỗ diễn đạt cùng ý bằng lời khác. Nếu còn mâu thuẫn trong phạm vi được sửa, sửa rồi kiểm lại. Ngoài phạm vi thì báo vị trí. Chỉ báo “đã sửa” khi kiểm được kết quả ở mọi bản giao. Nêu rõ phần mới sửa một phần, chưa sửa hoặc chưa kiểm được và lý do. Không đưa nhật ký sửa vào báo cáo.
 
 ### Quyền sửa theo việc được giao
 
