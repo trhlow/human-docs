@@ -36,6 +36,26 @@ def report(sign="Người cam đoan", sign_align=1, bold="Ý kiến nhận xét:
     return d
 
 
+def typed_template():
+    """Mẫu gõ tay mọi tiêu đề, không dùng Heading; hai phần sau không trùng tên phần nào của bài."""
+    d = docx.Document()
+    for t, align, bold in (("LỜI CAM ĐOAN", 1, True), ("<Họ và tên sinh viên>", 1, False),
+                           ("NHẬN XÉT CỦA GIẢNG VIÊN HƯỚNG DẪN", 1, True), ("Giảng viên ký tên", 2, True),
+                           ("Chương 1: Tổng quan", 1, True), ("Đoạn ví dụ căn trái", 0, False)):
+        p = d.add_paragraph()
+        p.add_run(t).bold = bold
+        p.alignment = align
+    return d
+
+
+def wrong_lines(d):
+    """Ba dòng ngắn sai định dạng, chèn vào Lời cam đoan."""
+    after = next(p for p in d.paragraphs if p.text == "NHẬN XÉT")
+    after.insert_paragraph_before().add_run("Dòng đậm sai chỗ").bold = True
+    after.insert_paragraph_before("Dòng lệch trái sai chỗ").alignment = 0
+    after.insert_paragraph_before("Em cam đoan số liệu là thật.").alignment = 1
+
+
 def run(d, template=None):
     with tempfile.TemporaryDirectory() as tmp:
         path = str(Path(tmp) / "bai.docx")
@@ -85,6 +105,13 @@ def main():
         ("tên sản phẩm và tên gói", not check.variants(["Dữ liệu lưu trong MySQL.", "Dự án dùng gói MySql.EntityFrameworkCore."])),
         ("một tên viết hai kiểu vẫn báo", bool(check.variants(["Dữ liệu lưu trong MySQL.", "Máy chủ MySql chạy cùng máy."]))),
     ]
+    typed = run(report(sign="Nguyễn Văn Mẫu", extra=wrong_lines), typed_template())
+    styled = run(report(sign="Nguyễn Văn Mẫu", extra=wrong_lines), mau)
+    for name, got in (("mẫu gõ tay", typed), ("mẫu có Heading", styled)):
+        cases += [(f"{name}: tên người ký căn giữa", not has(got, "F2", "Nguyễn Văn Mẫu")),
+                  (f"{name}: dòng đậm sai chỗ vẫn báo", bool(has(got, "F8", "Dòng đậm sai chỗ"))),
+                  (f"{name}: dòng lệch trái vẫn báo", bool(has(got, "F2", "Dòng lệch trái"))),
+                  (f"{name}: câu văn căn giữa vẫn báo", bool(has(got, "F2", "Em cam đoan số liệu")))]
     f7 = has(run(report(extra=table), mau), "F7", "còn một chữ")
     cases += [("mỗi bảng một cảnh báo lẻ chữ", len(f7) == 1),
               ("cảnh báo đủ cả ba ô", len(f7) >= 1 and all(s in " ".join(f7) for s in ("3 ô", "Ghi lượt mượn", "Tính ngày hạn", "Lập báo cáo")))]

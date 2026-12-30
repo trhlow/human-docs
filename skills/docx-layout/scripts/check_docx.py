@@ -857,6 +857,12 @@ def subsection_test(d):
     return lambda name, s: bool(re.match(r"heading [2-9]", name) or not name.startswith("heading") and typed.match(s))
 
 
+def signature_line(t):
+    """Dòng ngắn như tên người ký, ngày tháng; câu có dấu chấm cuối là văn xuôi, vẫn kiểm như thường."""
+    t = t.strip()
+    return bool(t) and len(t.split()) <= SHORT_LINE and t[-1] not in ".!?"
+
+
 def template_part_looks(doc, template):
     """{tên phần cấp 1 của bài: (các kiểu căn lề, có dòng đậm)} của đoạn ngắn trong phần cùng tên ở mẫu. Tên phần trong mẫu có thể
     gõ tay nên so theo chữ. Dùng cho dòng ký tên, dòng nhận xét: chữ đã thay nên không so được từng đoạn."""
@@ -866,7 +872,9 @@ def template_part_looks(doc, template):
     for p in template.paragraphs:
         if name(p.text) in parts:
             part = name(p.text)
-        elif part and p.text.strip() and len(p.text.split()) <= SHORT_LINE:
+        elif CHAPTER.fullmatch(" ".join(p.text.split())) or p.text.isupper() and "<" not in p.text:
+            part = None  # tiêu đề gõ tay của phần khác: không gộp dáng của phần đó vào phần trước
+        elif part and signature_line(p.text):
             jc = inherited(template, p._p, f"{W}jc")
             aligns, bold = looks.get(part, (set(), False))
             looks[part] = (aligns | {jc.get(f"{W}val") if jc is not None else "left"},
@@ -1303,7 +1311,7 @@ def check(path, profile="thesis", template=None):
         bold_runs = [text(r) for r in el.iter(f"{W}r") if text(r).strip() and is_bold(doc, r, el)]
         first_row = in_table and next((a for a in el.iterancestors() if a.tag == f"{W}tr"), None) is not None and \
             next(a for a in el.iterancestors() if a.tag == f"{W}tbl").find(f"{W}tr") is next(a for a in el.iterancestors() if a.tag == f"{W}tr")
-        aligns, bold_line = part_looks.get(" ".join(under.split()).casefold(), ((), False)) if len(t.split()) <= SHORT_LINE else ((), False)
+        aligns, bold_line = part_looks.get(" ".join(under.split()).casefold(), ((), False)) if signature_line(t) else ((), False)
         if bold_runs and not first_row and not CAPTION.match(t) and not (bold_line and not in_table):
             add("F8", f"In đậm ngoài tiêu đề: {bold_runs[0][:40]!r} trong {t[:50]!r}")
         # công thức trên dòng riêng căn giữa, không căn đều như câu văn: dòng chữ là công thức, hay công thức kèm số "(2.1)"
