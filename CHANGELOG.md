@@ -9,9 +9,13 @@ Sửa theo nhận xét của giảng viên trên một báo cáo thật dựng b
 - R3 (humanize-writing) thành một bước sau khi viết xong cả bài: đặt từng câu kết luận cạnh mục tiêu và bằng chứng, rồi tìm năm chỗ lệch về mức hoàn thành, đối tượng đo, phạm vi khẳng định, câu hỏi bỏ ngỏ và cơ chế được mô tả khác nhau giữa các chương.
 - Phân biệt câu dễ hiểu với văn nói, thêm cách viết lời cảm ơn, và không kể quy trình tránh suy diễn trong bài.
 
+- Lý do do AI hay người khác soạn sẵn chưa phải lời xác nhận của tác giả, kể cả khi người dùng gửi lại nguyên văn (R4).
+- Tổng hợp kiểm thử nêu riêng số ca đã chạy, đạt, không đạt, bỏ qua (R2).
+- Mẫu và văn bản quy định khác nhau về dàn ý thì hỏi trước khi soạn; khác về thông số thì theo văn bản quy định đang áp dụng và báo lại. Bản trước có hai chỉ dẫn trái nhau ở chỗ này.
+
 ### Sửa
 
-- Có mẫu Word thì `check_docx.py` không còn nhắc dòng ký tên căn giữa, dòng đậm của trang nhận xét khi mẫu cũng trình bày như vậy. Bìa phụ lặp bìa chính không bị coi là dán trùng.
+- Có mẫu Word thì `check_docx.py` không còn nhắc dòng ký tên căn giữa, dòng đậm của trang nhận xét khi mẫu cũng trình bày như vậy. Phần chữ ký mà mẫu không có sẵn thì vẫn nhắc để xem lại. Bìa phụ lặp bìa chính không bị coi là dán trùng.
 - Tên gói như `MySql.Data` không bị coi là cách viết sai của MySQL.
 - Ô bảng có thể lẻ một chữ được gộp thành một cảnh báo cho mỗi bảng, vẫn liệt kê đủ các ô.
 
