@@ -1,27 +1,43 @@
 # Nhật ký thay đổi
 
-## Chưa phát hành: Soát kết luận trên cả bài
+## 2.15.0-rc.2 (30/12/2026): Soát kết luận trên cả bài
 
-Sửa theo nhận xét của giảng viên trên một báo cáo thật dựng bằng 2.15.0-rc.1. Chưa có phiên mô hình nào chạy với các thay đổi này.
+Bản thử thứ hai, sửa theo nhận xét của giảng viên trên một báo cáo thật dựng bằng 2.15.0-rc.1. Chưa qua nghiệm thu thực tế, không thay bản ổn định 2.14.2. Cách cài và cách quay lại nằm trong [README](README.md#cài-bản-thử-2150-rc2).
 
 ### Thay đổi hành vi
 
-- Khi chạy `check_docx.py --pdf`, máy liệt kê phông chưa nhúng trong một cảnh báo F10 để người dùng kiểm tra trước khi in.
-
-- Khi sửa theo góp ý, kiểm lại từng yêu cầu trên bản giao cuối, kể cả bảng và bản PDF đi kèm. Khi phản biện, ghi rõ chỗ chỉ sửa được một phần hoặc chưa kiểm được.
-
 - R3 (humanize-writing) thành một bước sau khi viết xong cả bài: đặt từng câu kết luận cạnh mục tiêu và bằng chứng, rồi tìm năm chỗ lệch về mức hoàn thành, đối tượng đo, phạm vi khẳng định, câu hỏi bỏ ngỏ và cơ chế được mô tả khác nhau giữa các chương.
-- Phân biệt câu dễ hiểu với văn nói, thêm cách viết lời cảm ơn, và không kể quy trình tránh suy diễn trong bài.
-
 - Lý do do AI hay người khác soạn sẵn chưa phải lời xác nhận của tác giả, kể cả khi người dùng gửi lại nguyên văn (R4).
 - Tổng hợp kiểm thử nêu riêng số ca đã chạy, đạt, không đạt, bỏ qua (R2).
+- Khi sửa theo góp ý, kiểm lại từng yêu cầu trên bản giao cuối, kể cả bảng và bản PDF đi kèm. Khi phản biện, ghi rõ chỗ chỉ sửa được một phần hoặc chưa kiểm được.
+- Phân biệt câu dễ hiểu với văn nói, thêm cách viết lời cảm ơn, và không kể quy trình tránh suy diễn trong bài.
 - Mẫu và văn bản quy định khác nhau về dàn ý thì hỏi trước khi soạn; khác về thông số thì theo văn bản quy định đang áp dụng và báo lại. Bản trước có hai chỉ dẫn trái nhau ở chỗ này.
+- `check_docx.py --pdf` liệt kê phông chưa nhúng trong một cảnh báo F10 để người dùng kiểm tra trước khi in.
 
 ### Sửa
 
 - Có mẫu Word thì `check_docx.py` không còn nhắc dòng ký tên căn giữa, dòng đậm của trang nhận xét khi mẫu cũng trình bày như vậy. Dòng ký có chữ cố định được so với dòng cùng chữ trong mẫu. Phần chữ ký mà mẫu không có sẵn thì vẫn nhắc để xem lại. Bìa phụ lặp bìa chính không bị coi là dán trùng.
 - Tên gói như `MySql.Data` không bị coi là cách viết sai của MySQL.
 - Ô bảng có thể lẻ một chữ được gộp thành một cảnh báo cho mỗi bảng, vẫn liệt kê đủ các ô.
+
+### Đã thử
+
+- Mười một phép kiểm trong [AGENTS.md](AGENTS.md). Các phép kiểm bằng Python đạt trên Windows, macOS và Ubuntu.
+- Bốn phiên đối chứng ngày 30/12/2026 trên Claude Code với Opus 5.6: hai phiên 2.15.0-rc.1, hai phiên một bản ứng viên đã có phần lớn thay đổi ở trên, cùng một hồ sơ giả ngắn. Trên sáu lỗi cài sẵn, bản cũ sửa đúng 6 và 5, bản ứng viên 6 và 6. Đề quá dễ nên **chưa phân biệt được hai bản**, và chưa chứng minh được bản này tốt hơn.
+
+### Chưa kiểm chứng
+
+- Chưa có phiên thử nào chạy với đúng bản này. Bước kiểm từng góp ý trên bản giao cuối và cảnh báo phông được thêm sau bốn phiên trên.
+- Chưa qua nghiệm thu trên các báo cáo thật và trên một dự án độc lập, chưa có người đọc đánh giá mạch văn, chưa so với 2.14.2 trên cùng đề.
+- Bước soát kết luận của R3: nhật ký của bốn phiên không cho thấy agent có làm bước này hay không.
+- Khả năng phân tích nguyên nhân từ số đo chưa được thử. Cả bốn bài chỉ để số trong bảng, không so sánh bằng lời.
+- Các phiên thử chỉ dùng Claude Code. Với Codex mới kiểm việc cài đặt; Cursor và công cụ khác chưa thử.
+
+### Giới hạn đã biết
+
+- Agent có thể khái quát rộng hơn hồ sơ. Cả bốn bài thử đều viết mọi phép đo chạy trên máy tính xách tay, trong khi ghi chép của một phép đo không nói loại máy.
+- Cảnh báo phông chỉ dựa vào khai báo trong tệp PDF, chưa cho biết bản in có sai chữ hay không.
+- Các giới hạn của `compare_text.py`, phép so với mẫu Word và câu dẫn nhắc lại tên bảng ở 2.15.0-rc.1 vẫn còn.
 
 ## 2.15.0-rc.1 (30/12/2026): Giữ nội dung khi biên tập, theo dàn ý của mẫu Word
 

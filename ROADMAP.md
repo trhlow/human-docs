@@ -102,7 +102,7 @@ Bản vá độc lập cho 2.14.0, không gồm thay đổi nào của 2.14.1. `
 
 ## 2.15.0 · Giữ nội dung khi biên tập, theo dàn ý của mẫu Word
 
-Đang ở bản thử 2.15.0-rc.1, gồm phần lớn nội dung đã hoãn từ 2.14.1. Chỉ lên bản chính thức khi đạt bộ tiêu chí nghiệm thu trên báo cáo thật, có người đọc đánh giá và không còn lỗi nghiêm trọng. Những điều chưa kiểm chứng nằm trong [CHANGELOG.md](CHANGELOG.md).
+Đang ở bản thử 2.15.0-rc.2, gồm phần lớn nội dung đã hoãn từ 2.14.1. Chỉ lên bản chính thức khi đạt bộ tiêu chí nghiệm thu trên báo cáo thật, có người đọc đánh giá và không còn lỗi nghiêm trọng. Những điều chưa kiểm chứng nằm trong [CHANGELOG.md](CHANGELOG.md).
 
 ## Sau 2.15.0 · Lập luận xuyên chương và kiểm soát phản biện quá mức
 
