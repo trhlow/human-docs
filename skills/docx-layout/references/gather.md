@@ -9,6 +9,7 @@ Gộp mọi câu hỏi vào một tin nhắn, trước khi bắt đầu viết. 
 Chỉ hỏi điều không tự suy ra được:
 
 - Loại tài liệu và nơi nhận: suy từ yêu cầu ("báo cáo đồ án" là `thesis`, "báo cáo thực tập" là `report`). Chỉ hỏi khi yêu cầu không nói.
+- Mẫu và văn bản quy định khác nhau về dàn ý, hoặc không rõ văn bản nào đang áp dụng: nêu từng chỗ khác và hỏi theo bên nào.
 - Tên tác giả: lấy từ hồ sơ, bìa hay mẫu đã điền mà người dùng đưa. Chỉ có `git config user.name` thì nêu tên đó trong lượt hỏi để người dùng xác nhận, vì máy hay kho có thể mang tên người khác.
 - Quyền đọc thư mục và chạy lệnh đo: luôn hỏi, trong cùng tin nhắn. Nói rõ thư mục nào, sẽ không đọc `.env`, khóa, mật khẩu, và lệnh nào sẽ chạy (chỉ lệnh đọc hoặc đo, xem dưới).
 
