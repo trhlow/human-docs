@@ -147,9 +147,11 @@ Chỉ số đánh giá (HR@K, MRR, độ chính xác, giá trị p) phải khớ
 
 R3. Mục tiêu và kết luận. Lập bảng mục tiêu, kết quả, bằng chứng. Mục tiêu chưa có bằng chứng thì kết luận ghi là chưa đánh giá, không viết đã đạt.
 
-R4. Lý do thiết kế. Với mỗi lựa chọn kỹ thuật chính, tìm trong hồ sơ vì sao chọn, đã thử thế nào, kết quả đúng trong điều kiện nào. Không tự đặt lý do, không dựng phương án đã loại hay trải nghiệm của tác giả.
+R4. Lý do thiết kế. Với mỗi lựa chọn chính về kỹ thuật, phương pháp hay cách đo, tìm trong hồ sơ vì sao chọn, đã thử thế nào, kết quả đúng trong điều kiện nào. Không tự đặt lý do, không dựng phương án đã loại hay trải nghiệm của tác giả.
 
 Khi báo cáo phải giải thích một lựa chọn thiết kế, phân biệt lý do nhóm đã xác nhận với nhận xét về sự phù hợp. Nếu chưa tìm thấy lý do, nói rõ một lần tại chỗ phân tích, hỏi tác giả trong lời giao và để phần căn cứ ở trạng thái chờ xác nhận trong bảng mục tiêu và kết luận. Chỉ gọi một đặc tính là yêu cầu khi có căn cứ. Khi biên tập, giữ nhận định gốc và hỏi theo quyền được giao.
+
+Soát các câu mình viết kể nhóm làm gì kèm “vì”, “do”, “nên”, “để”: vế lý do phải có trong hồ sơ, dù nghe hợp lý. Không có thì chỉ kể việc đã làm, hoặc nhận xét về chính công cụ, phương pháp: “SignalR báo cho trình duyệt ngay khi có thay đổi” thay cho “Nhóm cần báo ngay nên dùng SignalR”. Hồ sơ im lặng thì viết “tài liệu hiện có chưa nêu lý do”. “Nhóm chưa ghi lại”, “nhóm chưa so sánh” là khẳng định thay tác giả, chỉ dùng khi hồ sơ nói vậy.
 
 Câu hỏi ở R4 không hỏi giữa chừng. Chúng nằm trong câu trả lời cuối, để người dùng trả lời một lần cho cả tài liệu. Tác giả đã trả lời là không nhớ hoặc không có dữ liệu thì không hỏi lại: ghi điều đó thành giới hạn trong tài liệu và nêu trong lời giao.
 

@@ -14,7 +14,7 @@
 - Trước khi sửa, agent kiểm từng dẫn chiếu có trỏ đúng nơi chứng minh cho câu hay không.
 - Chỉ dàn trang thì khóa nội dung: không viết gọn ô bảng, không bỏ cột, không cắt chữ để vừa trang.
 - Có mẫu Word thì theo đúng tên, cấp và thứ tự phần của mẫu, không tự thêm Mở đầu. Dữ kiện còn thiếu thì vẫn thu thập dù đã có mẫu.
-- Hồ sơ không nêu lý do thiết kế thì báo cáo nói rõ điều đó một lần và ghi phần căn cứ là chờ xác nhận.
+- Hồ sơ không nêu lý do chọn công nghệ, phương pháp hay cách đo thì báo cáo nói rõ điều đó một lần và ghi phần căn cứ là chờ xác nhận. Agent không ghép một lý do hợp lý vào việc nhóm đã làm, cũng không viết “nhóm chưa so sánh” khi hồ sơ chỉ không nhắc tới.
 - Tên tác giả lấy từ git phải được người dùng xác nhận.
 
 ### Sửa
