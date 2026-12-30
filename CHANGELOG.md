@@ -41,7 +41,7 @@ Bản thử thứ hai, sửa theo nhận xét của giảng viên trên một b�
 
 ## 2.15.0-rc.1 (30/12/2026): Giữ nội dung khi biên tập, theo dàn ý của mẫu Word
 
-Bản thử để dùng trên báo cáo thật và thu phản hồi. Chưa qua nghiệm thu thực tế, không thay bản ổn định 2.14.2. Cách cài và cách quay lại nằm trong [README](README.md#cài-bản-thử-2150-rc1).
+Bản thử để dùng trên báo cáo thật và thu phản hồi. Chưa qua nghiệm thu thực tế, không thay bản ổn định 2.14.2. Cách cài và cách quay lại nằm trong [README](https://github.com/trhlow/human-docs/blob/v2.15.0-rc.1/README.md#cài-bản-thử-2150-rc1).
 
 ### Thêm
 
