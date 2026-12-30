@@ -159,6 +159,8 @@ R4. Lý do thiết kế. Với mỗi lựa chọn chính về kỹ thuật, phư
 
 Khi báo cáo phải giải thích một lựa chọn thiết kế, phân biệt lý do nhóm đã xác nhận với nhận xét về sự phù hợp. Nếu chưa tìm thấy lý do, nói rõ một lần tại chỗ phân tích, hỏi tác giả trong lời giao và để phần căn cứ ở trạng thái chờ xác nhận trong bảng mục tiêu và kết luận. Chỉ gọi một đặc tính là yêu cầu khi có căn cứ. Khi biên tập, giữ nhận định gốc và hỏi theo quyền được giao.
 
+Ví dụ, phương án gợi ý và câu trả lời mẫu do AI hoặc người khác soạn chưa phải lời xác nhận của tác giả, kể cả khi người dùng gửi lại nguyên văn. Chỉ gán trải nghiệm, động cơ và quyết định cá nhân khi tác giả xác nhận nội dung đó đúng với mình. Nếu chưa rõ, hỏi lại hoặc chỉ phân tích sự phù hợp. Khi hỏi, để câu hỏi mở (“vì sao nhóm chọn MySQL?”), không kèm sẵn một lý do để tác giả gật.
+
 Soát các câu mình viết kể nhóm làm gì kèm “vì”, “do”, “nên”, “để”: vế lý do phải có trong hồ sơ, dù nghe hợp lý. Không có thì chỉ kể việc đã làm, hoặc nhận xét về chính công cụ, phương pháp: “SignalR báo cho trình duyệt ngay khi có thay đổi” thay cho “Nhóm cần báo ngay nên dùng SignalR”. Hồ sơ im lặng thì viết “tài liệu hiện có chưa nêu lý do”. “Nhóm chưa ghi lại”, “nhóm chưa so sánh” là khẳng định thay tác giả, chỉ dùng khi hồ sơ nói vậy.
 
 Câu hỏi ở R4 không hỏi giữa chừng. Chúng nằm trong câu trả lời cuối, để người dùng trả lời một lần cho cả tài liệu. Tác giả đã trả lời là không nhớ hoặc không có dữ liệu thì không hỏi lại: ghi điều đó thành giới hạn trong tài liệu và nêu trong lời giao.
