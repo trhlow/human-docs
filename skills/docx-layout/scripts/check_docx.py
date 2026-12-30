@@ -844,6 +844,18 @@ def cited_numbers(group):
     return out
 
 
+CHAPTER = re.compile(r"chương\s+(\d+)\s*[:.\-–—]\s*(.+)", re.I)
+
+
+def subsection_test(d):
+    """Hàm (tên style, chữ) -> có phải tiêu đề từ cấp hai không, để mục viết hoa toàn bộ không bị nhận là phần chính.
+    "1. TÊN" gõ tay chỉ là mục khi tệp đã có chương; không có chương nào thì nó có thể chính là phần chính."""
+    chapters = any(CHAPTER.fullmatch(" ".join(unicodedata.normalize("NFC", text(p._p)).split()))
+                   or p.style is not None and p.style.name.casefold().startswith("heading 1") for p in d.paragraphs)
+    typed = re.compile(r"\d+\.(\d+(\.\d+)*\.?)?\s" if chapters else r"\d+(\.\d+)+\.?\s")
+    return lambda name, s: bool(re.match(r"heading [2-9]", name) or not name.startswith("heading") and typed.match(s))
+
+
 def template_section_changes(doc, template):
     """Mục cấp hai thiếu hoặc đổi thứ tự so với mẫu, xét từng phần chính có cùng tên ở hai tệp. Mục mẫu ghi là ví dụ, gợi ý,
     không bắt buộc thì bỏ qua; mục mẫu ghi bắt buộc thì nêu riêng. Chỉ nhắc đối chiếu, không kết luận bài sai."""
@@ -857,15 +869,15 @@ def template_section_changes(doc, template):
     must_note = re.compile(section + r"[^.]*bắt buộc|bắt buộc[^.]*" + section)
 
     def parts(d):
-        out, default, cur, numbered = {}, {}, None, False
+        out, default, cur, numbered, is_sub = {}, {}, None, False, subsection_test(d)
         for p in d.paragraphs:
             name = p.style.name.casefold() if p.style is not None else ""
             s = " ".join(unicodedata.normalize("NFC", text(p._p)).split())
             if not s or name.startswith(("toc", "mục lục", "table of figures", "caption")) or re.search(r"\.{3,}\s*\d+$", s):
                 continue
-            m = re.fullmatch(r"chương\s+\d+\s*[:.\-–—]\s*(.+)", s, re.I)
-            if len(s) <= 180 and (m or name.startswith("heading 1") or s.isupper()):
-                cur, numbered = (m[1] if m else s).casefold(), bool(m)
+            m = CHAPTER.fullmatch(s)
+            if len(s) <= 180 and (m or name.startswith("heading 1") or s.isupper() and not is_sub(name, s)):
+                cur, numbered = (m[2] if m else s).casefold(), bool(m)
                 out.setdefault(cur, [])
             elif cur and len(s) <= 180 and (name.startswith("heading 2") or re.match(r"\d+\.\d+\.?\s" if numbered else r"\d+\.(\d+\.?)?\s", s)):
                 s = re.sub(r"^\d+(\.\d+)*\.?\s+", "", s).casefold()
@@ -906,7 +918,6 @@ def template_section_changes(doc, template):
 def template_outline_changes(doc, template):
     """Chỉ nhắc đối chiếu các phần chính có mốc rõ. Không sửa hoặc xóa nội dung."""
     from difflib import SequenceMatcher
-    chapter = re.compile(r"^chương\s+(\d+)\s*[:.\-–—]\s*(.+)$", re.I)
     front = ("mở đầu", "lời mở đầu", "lời nói đầu", "phần mở đầu")
     def main_part(s, h):
         # Dòng viết hoa trên bìa không phải phần chính; phần ghi "nếu có" thì được bỏ.
@@ -915,6 +926,7 @@ def template_outline_changes(doc, template):
     def blank(s):
         return bool(re.fullmatch(r"nội dung \d+|tên chương(?: \d+)?[\s.…]*|[\s.…_]+|<[^>]+>|\[[^]]+\]", s))
     def rows(d):
+        is_sub = subsection_test(d)
         for p in d.paragraphs:
             name = p.style.name.casefold() if p.style is not None else ""
             if name.startswith(("toc", "table of figures", "mục lục", "caption")):
@@ -922,12 +934,12 @@ def template_outline_changes(doc, template):
             s = " ".join(unicodedata.normalize("NFC", text(p._p)).split())
             if not s or len(s) > 180 or re.search(r"\.{3,}\s*\d+$", s):
                 continue
-            m = chapter.fullmatch(s)
+            m = CHAPTER.fullmatch(s)
             heading = name in ("heading 1", "heading 1 không số") or (
                 p._p.find(f"{W}pPr/{W}outlineLvl[@{W}val='0']") is not None)
             if not heading and re.match(r"^(?:từ khóa|từ khoá|keywords?)\s*:", s, re.I):
                 continue
-            if m or heading or s.isupper():
+            if m or heading or s.isupper() and not is_sub(name, s):
                 yield (m[2] if m else s).casefold(), bool(m or heading), int(m[1]) if m else None
 
     ref, out = list(rows(template)), list(rows(doc))

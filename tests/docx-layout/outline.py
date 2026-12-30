@@ -134,6 +134,30 @@ def selftest(compare):
     verify(one('Khảo sát'),marked('(Các mục dưới đây chỉ là ví dụ.)','1.1. Bài toán (bắt buộc)','1.2. Mục tiêu'),'mẫu ghi bắt buộc: bài toán')
     verify(one('Mục tiêu'),marked('1.1. Bài toán','1.2. Mục tiêu','1.3. Phạm vi','(Mục bắt buộc.)'),'mẫu ghi bắt buộc: phạm vi')
     verify(one('Bài toán','Mục tiêu'),marked('1.1. Bài toán (bắt buộc)','1.2. Mục tiêu'),None)
+    # Mục cấp hai viết hoa toàn bộ vẫn là mục, không phải phần chính, ở cả mẫu lẫn bài.
+    up=lambda names: [s.upper() for s in names]
+    intro=['1. Lý do chọn đề tài','2. Phạm vi']
+    def caps_doc(opening, first, second=('2.1. Phần cứng','2.2. Phần mềm'), typed=True):
+        return sub([('TÓM TẮT',[]),('MỞ ĐẦU',opening),('CHƯƠNG 1 – TỔNG QUAN',first),('CHƯƠNG 2 – CÀI ĐẶT',up(second)),('KẾT LUẬN',[])],typed)
+    big=caps_doc(up(intro),['1.1. BÀI TOÁN','1.2. MỤC TIÊU'])
+    small=caps_doc(intro,['1.1. Bài toán','1.2. Mục tiêu'])
+    for tpl in (big, small):
+        for typed in (True, False):
+            verify(caps_doc(up(intro),['1.1. BÀI TOÁN','1.2. MỤC TIÊU'],typed=typed),tpl,None)
+            verify(caps_doc(up(intro),['1.1. BÀI TOÁN'],typed=typed),tpl,'mục tiêu')
+            verify(caps_doc(up(intro),['1.1. MỤC TIÊU','1.2. BÀI TOÁN'],typed=typed),tpl,'thứ tự mục')
+            verify(caps_doc(up(intro),['1.1. KHẢO SÁT'],typed=typed),tpl,'thiếu 2/2 mục')
+            verify(caps_doc(up(intro[:1]),['1.1. BÀI TOÁN','1.2. MỤC TIÊU'],typed=typed),tpl,'phạm vi')
+    # Bài dùng Heading có số tự động nên chữ không có số.
+    verify(body(intro=('LÝ DO CHỌN ĐỀ TÀI','PHẠM VI'),one=('BÀI TOÁN','MỤC TIÊU'),two=('PHẦN CỨNG','PHẦN MỀM')),big,None)
+    verify(body(intro=('LÝ DO CHỌN ĐỀ TÀI','PHẠM VI'),one=('BÀI TOÁN','MỤC TIÊU'),two=('PHẦN CỨNG',)),big,'phần mềm')
+    verify(sub([('TÓM TẮT',[]),('MỞ ĐẦU',up(intro)),('CHƯƠNG 1 – TỔNG QUAN',['1.1. BÀI TOÁN','1.2. MỤC TIÊU']),('CHƯƠNG 2 – CÀI ĐẶT',['2.1. PHẦN CỨNG','2.2. PHẦN MỀM']),
+                ('CHƯƠNG 3 – HƯỚNG PHÁT TRIỂN',[]),('KẾT LUẬN',[])],True),big,'hướng phát triển')
+    # Không có chữ "Chương" thì dòng "1. TỔNG QUAN" gõ tay là phần chính, không phải mục.
+    flat=['TÓM TẮT','1. TỔNG QUAN','1.1. BÀI TOÁN','1.2. MỤC TIÊU','2. CÀI ĐẶT']
+    parts=check_docx.template_section_changes(sample([s for s in flat if s!='1.2. MỤC TIÊU'],True),sample(flat,True))
+    if not any('“1. tổng quan”' in s and 'mục tiêu' in s for s in parts):
+        raise ValueError(parts)
     print(f'{count}/{count} ca kiểm cấu trúc đạt.')
 
 
