@@ -15,7 +15,7 @@ Sửa theo nhận xét của giảng viên trên một báo cáo thật dựng b
 
 ### Sửa
 
-- Có mẫu Word thì `check_docx.py` không còn nhắc dòng ký tên căn giữa, dòng đậm của trang nhận xét khi mẫu cũng trình bày như vậy. Phần chữ ký mà mẫu không có sẵn thì vẫn nhắc để xem lại. Bìa phụ lặp bìa chính không bị coi là dán trùng.
+- Có mẫu Word thì `check_docx.py` không còn nhắc dòng ký tên căn giữa, dòng đậm của trang nhận xét khi mẫu cũng trình bày như vậy. Dòng ký có chữ cố định được so với dòng cùng chữ trong mẫu. Phần chữ ký mà mẫu không có sẵn thì vẫn nhắc để xem lại. Bìa phụ lặp bìa chính không bị coi là dán trùng.
 - Tên gói như `MySql.Data` không bị coi là cách viết sai của MySQL.
 - Ô bảng có thể lẻ một chữ được gộp thành một cảnh báo cho mỗi bảng, vẫn liệt kê đủ các ô.
 
