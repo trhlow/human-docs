@@ -1,5 +1,20 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành: Soát kết luận trên cả bài
+
+Sửa theo nhận xét của giảng viên trên một báo cáo thật dựng bằng 2.15.0-rc.1. Chưa có phiên mô hình nào chạy với các thay đổi này.
+
+### Thay đổi hành vi
+
+- R3 (humanize-writing) thành một bước sau khi viết xong cả bài: đặt từng câu kết luận cạnh mục tiêu và bằng chứng, rồi tìm năm chỗ lệch về mức hoàn thành, đối tượng đo, phạm vi khẳng định, câu hỏi bỏ ngỏ và cơ chế được mô tả khác nhau giữa các chương.
+- Phân biệt câu dễ hiểu với văn nói, thêm cách viết lời cảm ơn, và không kể quy trình tránh suy diễn trong bài.
+
+### Sửa
+
+- Có mẫu Word thì `check_docx.py` không còn nhắc dòng ký tên căn giữa, dòng đậm của trang nhận xét khi mẫu cũng trình bày như vậy. Bìa phụ lặp bìa chính không bị coi là dán trùng.
+- Tên gói như `MySql.Data` không bị coi là cách viết sai của MySQL.
+- Ô bảng có thể lẻ một chữ được gộp thành một cảnh báo cho mỗi bảng, vẫn liệt kê đủ các ô.
+
 ## 2.15.0-rc.1 (30/12/2026): Giữ nội dung khi biên tập, theo dàn ý của mẫu Word
 
 Bản thử để dùng trên báo cáo thật và thu phản hồi. Chưa qua nghiệm thu thực tế, không thay bản ổn định 2.14.2. Cách cài và cách quay lại nằm trong [README](README.md#cài-bản-thử-2150-rc1).
