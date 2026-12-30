@@ -12,6 +12,7 @@ Báo cáo đúng lúc viết có thể thành sai sau khi phần mềm đổi. S
    | Số bảng dữ liệu | 14 (migration) | 14 (tr. 32) | 12 (slide 9) | không nhắc | 14 | Slide lệch |
 
 3. Các nhóm cần đưa vào bảng: tên đề tài, tên hệ thống và logo; phạm vi; vai trò và quyền; số chức năng; số bảng dữ liệu; phiên bản công nghệ; công thức, quy tắc nghiệp vụ; kết quả đo; mốc thời gian; hạn chế; kết luận.
+   Bảng này bắt số và tên lệch. Mức hoàn thành, đối tượng đo, phạm vi khẳng định, câu hỏi bỏ ngỏ và cơ chế được mô tả khác nhau giữa các chương thì soát theo R3 của HW.
 4. Lần ngược từng mục tiêu của đề cương: yêu cầu → chỗ thiết kế → mã → kiểm thử → trang báo cáo. Mắt xích nào trống thì báo. Mục tiêu bỏ hay đổi so với đề cương thì hỏi đã được giảng viên đồng ý chưa.
 5. Công thức: đặt công thức trong báo cáo cạnh biểu thức trong mã và một ví dụ tính tay. So thứ tự phép tính, mẫu số, điều kiện áp dụng (mẫu số khác 0, khoảng giá trị), đơn vị, cách làm tròn, rồi so kết quả với số trong bảng. Viết khác dạng mà ra cùng kết quả thì không phải chỗ lệch. Nguồn của công thức kiểm theo `sources.md`; cách trình bày thuộc F14 của docx-layout.
 6. Video: xem các khung hình chính, so giao diện và con số với bản hiện tại. Không xem được video thì ghi là chưa kiểm.
