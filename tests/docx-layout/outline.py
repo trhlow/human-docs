@@ -91,9 +91,31 @@ def selftest(compare):
     example=sample(['TÓM TẮT','CHƯƠNG 1: TỔNG QUAN','CHƯƠNG 2: <TÊN CHƯƠNG, VÍ DỤ: THIẾT KẾ WEBSITE BÁN HÀNG>','CHƯƠNG 3: ĐÁNH GIÁ']+end,True)
     verify(sample(ref+end),example,None)
     verify(sample(['TÓM TẮT','Tổng quan','Thiết kế website bán hàng','Đánh giá']+end),example,'minh họa')
-    print('66/66 ca kiểm cấu trúc đạt.')
+    # Mục cấp hai: mẫu gõ tay, bài dùng Heading. Chỉ xét chương mà bài còn theo tên mục của mẫu.
+    def sub(parts, typed=False):
+        d=docx.Document()
+        for part, names in parts:
+            d.add_paragraph(part) if typed else d.add_heading(part, level=1)
+            for name in names:
+                d.add_paragraph(name) if typed else d.add_heading(name, level=2)
+        return d
+    tpl=sub([('TÓM TẮT',[]),('MỞ ĐẦU',['1. Lý do chọn đề tài','2. Phạm vi']),('CHƯƠNG 1 – TỔNG QUAN',['1.1. Bài toán','1.2. Mục tiêu','1.3. Phạm vi (nếu có)','1.4. <Tên mục>']),
+             ('CHƯƠNG 2 – CÀI ĐẶT',['2.1. Phần cứng','2.2. Phần mềm']),('KẾT LUẬN',[])],True)
+    def body(intro=('1. Lý do chọn đề tài','2. Phạm vi'), one=('Bài toán','Mục tiêu'), two=('Phần cứng','Phần mềm'), name='Cài đặt'):
+        return sub([('TÓM TẮT',[]),('MỞ ĐẦU',intro),('Tổng quan',one),(name,two),('KẾT LUẬN',[])])
+    verify(body(),tpl,None)
+    verify(body(one=('1.1. Bài toán','1.2. Mục tiêu','1.3. Khảo sát')),tpl,None)
+    verify(body(one=('Mục tiêu','Bài toán')),tpl,'thứ tự mục')
+    verify(body(two=('Phần cứng',)),tpl,'phần mềm')
+    verify(body(intro=('1. Lý do chọn đề tài',)),tpl,'phạm vi')
+    verify(body(two=('Sơ đồ mạch','Chương trình nhúng')),tpl,None)
+    verify(body(two=()),tpl,None)
+    listed=body()
+    listed.paragraphs[-1].insert_paragraph_before('2. Cắm dây LAN vào máy chủ.')
+    verify(listed,tpl,None)
+    print('74/74 ca kiểm cấu trúc đạt.')
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    selftest(check_docx.template_outline_changes)
+    selftest(lambda doc, tpl: check_docx.template_outline_changes(doc, tpl) + check_docx.template_section_changes(doc, tpl))

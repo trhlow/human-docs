@@ -844,6 +844,37 @@ def cited_numbers(group):
     return out
 
 
+def template_section_changes(doc, template):
+    """Mục cấp hai thiếu hoặc đổi thứ tự so với mẫu, xét từng phần chính có cùng tên ở hai tệp. Dưới một nửa tên mục của mẫu
+    còn trong bài thì coi tên mục của mẫu là gợi ý, không nhắc."""
+    # shortcut: chương mà mẫu chỉ có chỗ điền tên thì không so mục con; cần thì ghép chương theo số
+    def parts(d):
+        out, cur, numbered = {}, None, False
+        for p in d.paragraphs:
+            name = p.style.name.casefold() if p.style is not None else ""
+            s = " ".join(unicodedata.normalize("NFC", text(p._p)).split())
+            if not s or len(s) > 180 or name.startswith(("toc", "mục lục", "table of figures", "caption")) or re.search(r"\.{3,}\s*\d+$", s):
+                continue
+            m = re.fullmatch(r"chương\s+\d+\s*[:.\-–—]\s*(.+)", s, re.I)
+            if m or name.startswith("heading 1") or s.isupper():
+                cur, numbered = (m[1] if m else s).casefold(), bool(m)
+                out.setdefault(cur, [])
+            elif cur and (name.startswith("heading 2") or re.match(r"\d+\.\d+\.?\s" if numbered else r"\d+\.(\d+\.?)?\s", s)):
+                out[cur].append(re.sub(r"^\d+(\.\d+)*\.?\s+", "", s).casefold())
+        return out
+
+    ref, got, changes = parts(template), parts(doc), []
+    for part, names in ref.items():
+        names = [s for s in names if "nếu có" not in s and not re.search(r"[<>\[\]…]|\.{3}", s)]
+        kept = [s for s in names if s in got.get(part, [])]
+        if not kept or 2 * len(kept) < len(names):
+            continue
+        changes += [f"Kiểm mục thiếu hoặc đổi tên so với mẫu, phần “{part}” — {s}" for s in names if s not in kept]
+        if sorted(kept, key=got[part].index) != kept:
+            changes.append(f"Kiểm thứ tự mục so với mẫu, phần “{part}” — mẫu: " + " / ".join(kept))
+    return changes
+
+
 def template_outline_changes(doc, template):
     """Chỉ nhắc đối chiếu các phần chính có mốc rõ. Không sửa hoặc xóa nội dung."""
     from difflib import SequenceMatcher
@@ -958,7 +989,7 @@ def check(path, profile="thesis", template=None):
     tpl, tpl_colors, tpl_count = {}, {}, {}
     if template:
         tdoc = docx.Document(template)
-        for msg in template_outline_changes(doc, tdoc):
+        for msg in template_outline_changes(doc, tdoc) + template_section_changes(doc, tdoc):
             add("F12", msg)
         template_body(tdoc)  # mẫu đặt định dạng thân bài trên đoạn mẫu: so với định dạng nhìn thấy, như setup làm
         tpl = {el.get(f"{W}styleId"): canon(el) for el in tdoc.styles.element.iter(f"{W}style")}

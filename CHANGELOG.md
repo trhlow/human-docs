@@ -6,7 +6,7 @@
 
 - `compare_text.py` (humanize-writing) so bản gốc với bản đã sửa và nêu chỗ số liệu, điều kiện, nhận định hay nguồn có thể đã mất. Đọc được `.docx`, `.md`, `.txt`.
 - `compare_docx.py` (docx-layout) so hai bản Word, kể cả trường hợp tham chiếu giữ nguyên chữ mà đích đã sang bảng khác.
-- `check_docx.py --template` báo phần chính thừa, thiếu, đổi chỗ so với mẫu và tên chương minh họa còn sót. Sau lần quét, script in tác giả, người sửa cuối và giờ lưu của tệp.
+- `check_docx.py --template` báo phần chính thừa, thiếu, đổi chỗ so với mẫu, mục cấp hai thiếu hoặc đổi thứ tự, và tên chương minh họa còn sót. Sau lần quét, script in tác giả, người sửa cuối và giờ lưu của tệp.
 
 ### Thay đổi hành vi
 
@@ -28,7 +28,7 @@ Các phiên thăm dò trên Claude Code ngày 30/12/2026, dữ liệu giả, m�
 ### Giới hạn đã biết
 
 - `compare_text.py` có báo nhầm và bỏ sót. Trên một chương 3.320 từ, bảy điểm công cụ nêu đều là báo nhầm; trên chín bản cố ý làm sai, công cụ thấy sáu.
-- Phép so dàn ý chưa thấy mục cấp hai bị thiếu hoặc đổi chỗ.
+- Phép so mục cấp hai chỉ xét chương có cùng tên với mẫu và còn từ một nửa tên mục của mẫu. Chương mà mẫu để chỗ điền tên thì phải tự so.
 - Câu dẫn chỉ nhắc lại tên bảng, tên hình vẫn còn ở một số bài.
 
 ## 2.14.2 (28/12/2026): Báo lỗi khi danh sách con thiếu ý cha
