@@ -1,8 +1,42 @@
 # Nhật ký thay đổi
 
+## 2.15.0 (30/12/2026): Giữ nội dung khi biên tập, theo dàn ý của mẫu Word
+
+Phát hành **có ngoại lệ nghiệm thu**. Bản này chưa đạt đầy đủ bộ tiêu chí nghiệm thu; chủ kho quyết định phát hành để thu phản hồi từ người dùng thực tế và làm tiếp phần còn thiếu sau đó. Ba skill giống hệt 2.15.0-rc.2. Cách cập nhật và cách quay lại nằm trong [README](README.md#quay-lại-2142).
+
+Phần dưới tóm tắt thay đổi so với 2.14.2. Chi tiết từng bước ở hai mục bản thử ngay sau.
+
+### Thêm
+
+- `compare_text.py` so bản gốc với bản đã sửa, `compare_docx.py` so hai bản Word.
+- `check_docx.py --template` so các phần chính và mục cấp hai với mẫu của trường. `check_docx.py --pdf` nhắc khi PDF có phông chưa nhúng.
+
+### Thay đổi hành vi
+
+- **Sửa bài có sẵn:** nhận định thiếu căn cứ được giữ nguyên và đưa thành câu hỏi, không tự bỏ hay hạ mức. Việc chỉ dàn trang thì khóa nội dung.
+- **Viết theo mẫu:** theo đúng tên, cấp và thứ tự phần của mẫu, không tự thêm Mở đầu.
+- **Lý do:** hồ sơ không nêu lý do chọn công nghệ, phương pháp hay cách đo thì báo cáo nói rõ điều đó. Lý do do AI soạn sẵn chưa phải lời xác nhận của tác giả.
+- **Kết luận:** viết xong cả bài thì đặt từng câu kết luận cạnh mục tiêu và bằng chứng.
+- **Kiểm thử:** nêu riêng số ca đã chạy, đạt, không đạt, bỏ qua.
+- **Sửa theo góp ý:** kiểm lại từng yêu cầu trên bản giao cuối.
+
+### Ngoại lệ được chấp nhận
+
+- Chưa nghiệm thu trên ba báo cáo từ dự án thật và trên một dự án độc lập. Chưa có người đọc đánh giá trực tiếp.
+- Chưa có phiên thử nào chạy với đúng bản này, và chưa so với 2.14.2 trên cùng đề. Bốn phiên đối chứng giữa 2.15.0-rc.1 và một bản ứng viên chưa phân biệt được hai bản, vì đề quá dễ. Chưa có bằng chứng là agent làm tốt hơn 2.14.2.
+- **Tự gắn lý do.** Trong một phiên viết báo cáo 16 trang, agent ghi một lý do chọn phương pháp mà hồ sơ không có. Đây là lỗi nghiêm trọng theo bộ tiêu chí. Quy tắc đã sửa và các phiên ngắn sau đó không lặp lại, nhưng chưa thử lại trên báo cáo dài.
+- Các phiên thử chỉ dùng Claude Code. Với Codex mới kiểm việc cài đặt; Cursor và công cụ khác chưa thử.
+
+### Giới hạn đã biết
+
+- Agent có thể khái quát rộng hơn hồ sơ, ví dụ viết mọi phép đo chạy trên cùng một loại máy khi có phép đo không ghi loại máy.
+- `compare_text.py` có báo nhầm và bỏ sót. Phép so với mẫu không báo mục cấp hai được thêm ngoài mẫu, và không so chương mà mẫu để chỗ điền tên.
+- Cảnh báo phông chỉ dựa vào khai báo trong tệp PDF.
+- Câu dẫn chỉ nhắc lại tên bảng, tên hình vẫn còn ở một số bài.
+
 ## 2.15.0-rc.2 (30/12/2026): Soát kết luận trên cả bài
 
-Bản thử thứ hai, sửa theo nhận xét của giảng viên trên một báo cáo thật dựng bằng 2.15.0-rc.1. Chưa qua nghiệm thu thực tế, không thay bản ổn định 2.14.2. Cách cài và cách quay lại nằm trong [README](README.md#cài-bản-thử-2150-rc2).
+Bản thử thứ hai, sửa theo nhận xét của giảng viên trên một báo cáo thật dựng bằng 2.15.0-rc.1. Chưa qua nghiệm thu thực tế, không thay bản ổn định 2.14.2. Cách cài và cách quay lại nằm trong [README của bản đó](https://github.com/trhlow/human-docs/blob/v2.15.0-rc.2/README.md#cài-bản-thử-2150-rc2).
 
 ### Thay đổi hành vi
 

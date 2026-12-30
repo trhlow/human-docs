@@ -102,7 +102,18 @@ Bản vá độc lập cho 2.14.0, không gồm thay đổi nào của 2.14.1. `
 
 ## 2.15.0 · Giữ nội dung khi biên tập, theo dàn ý của mẫu Word
 
-Đang ở bản thử 2.15.0-rc.2, gồm phần lớn nội dung đã hoãn từ 2.14.1. Chỉ lên bản chính thức khi đạt bộ tiêu chí nghiệm thu trên báo cáo thật, có người đọc đánh giá và không còn lỗi nghiêm trọng. Những điều chưa kiểm chứng nằm trong [CHANGELOG.md](CHANGELOG.md).
+Phát hành ngày 30/12/2026, có ngoại lệ nghiệm thu do chủ kho quyết định. Bản gồm phần lớn nội dung đã hoãn từ 2.14.1. Ba skill giống hệt bản thử 2.15.0-rc.2. Bản này **chưa đạt** bộ tiêu chí nghiệm thu; các phần còn thiếu làm tiếp sau khi phát hành:
+
+| Còn thiếu | Hiện có |
+|---|---|
+| Ba báo cáo từ dự án thật, trong đó một báo cáo từ 40 trang | Chưa nghiệm thu dự án thật nào |
+| Một dự án độc lập, chưa dùng khi phát triển | Chưa có |
+| Người đọc đánh giá trực tiếp | Chưa có |
+| Phiên thử với đúng bản phát hành | Mới có các phiên thăm dò trên bản ứng viên, dữ liệu giả |
+| So với 2.14.2 trên cùng đề | Chưa làm |
+| Thử hành vi trên Codex, Cursor và công cụ khác | Mới kiểm việc cài đặt trên Codex |
+
+Lỗi người dùng gặp được ghi lại, xếp mức và sửa ở 2.15.1 khi cần. Lỗi làm sai sự thật, số liệu hay lý do trong báo cáo được xử lý trước.
 
 ## Sau 2.15.0 · Lập luận xuyên chương và kiểm soát phản biện quá mức
 
