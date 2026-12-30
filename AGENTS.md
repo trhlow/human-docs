@@ -33,6 +33,7 @@ python skills/docx-layout/scripts/compare_docx.py --selftest
 python tests/docx-layout/lists.py
 python tests/docx-layout/formulas.py
 python tests/docx-layout/outline.py
+python tests/docx-layout/false_alarms.py
 python tests/docx-layout/nghiem_thu.py --selftest
 python tests/release/zip.py --selftest
 claude plugin validate --strict .

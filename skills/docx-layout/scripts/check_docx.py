@@ -21,6 +21,7 @@ from lxml import etree
 
 FONT = "Times New Roman"
 MONO = {"consolas", "courier new", "cascadia mono", "lucida console"}
+SHORT_LINE = 15  # số chữ tối đa của dòng ký tên, dòng nhận xét; dài hơn là đoạn văn, vẫn kiểm như thường
 CODE_FILL = {"F2F2F2", "EEEEEE", "EFEFEF", "F5F5F5"}
 HEADINGS = ("heading", "title", "caption", "toc", "table of figures")
 CAPTION = __import__("re").compile(r"^(Bảng|Hình|Table|Figure)\s+(PL\.)?\d")
@@ -856,6 +857,23 @@ def subsection_test(d):
     return lambda name, s: bool(re.match(r"heading [2-9]", name) or not name.startswith("heading") and typed.match(s))
 
 
+def template_part_looks(doc, template):
+    """{tên phần cấp 1 của bài: (các kiểu căn lề, có dòng đậm)} của đoạn ngắn trong phần cùng tên ở mẫu. Tên phần trong mẫu có thể
+    gõ tay nên so theo chữ. Dùng cho dòng ký tên, dòng nhận xét: chữ đã thay nên không so được từng đoạn."""
+    name = lambda s: " ".join(s.split()).casefold()
+    parts = {name(p.text) for p in doc.paragraphs if p.style.name == "Heading 1" or p.style.name.startswith("Heading 1 ")}
+    looks, part = {}, None
+    for p in template.paragraphs:
+        if name(p.text) in parts:
+            part = name(p.text)
+        elif part and p.text.strip() and len(p.text.split()) <= SHORT_LINE:
+            jc = inherited(template, p._p, f"{W}jc")
+            aligns, bold = looks.get(part, (set(), False))
+            looks[part] = (aligns | {jc.get(f"{W}val") if jc is not None else "left"},
+                           bold or any(is_bold(template, r, p._p) for r in p._p.iter(f"{W}r") if text(r).strip()))
+    return looks
+
+
 def template_section_changes(doc, template):
     """Mục cấp hai thiếu hoặc đổi thứ tự so với mẫu, xét từng phần chính có cùng tên ở hai tệp. Mục mẫu ghi là ví dụ, gợi ý,
     không bắt buộc thì bỏ qua; mục mẫu ghi bắt buộc thì nêu riêng. Chỉ nhắc đối chiếu, không kết luận bài sai."""
@@ -1031,6 +1049,7 @@ def check(path, profile="thesis", template=None):
         tdoc = docx.Document(template)
         for msg in template_outline_changes(doc, tdoc) + template_section_changes(doc, tdoc):
             add("F12", msg)
+        part_looks = template_part_looks(doc, tdoc)
         template_body(tdoc)  # mẫu đặt định dạng thân bài trên đoạn mẫu: so với định dạng nhìn thấy, như setup làm
         tpl = {el.get(f"{W}styleId"): canon(el) for el in tdoc.styles.element.iter(f"{W}style")}
         for root in [tdoc.element] + [s.header._element for s in tdoc.sections] + [s.footer._element for s in tdoc.sections]:
@@ -1191,6 +1210,8 @@ def check(path, profile="thesis", template=None):
         return prev is None or prev.tag == f"{W}sectPr" or (prev.tag == f"{W}p" and (
             prev.find(f"{W}pPr/{W}sectPr") is not None
             or any(b.get(f"{W}type") == "page" for b in prev.iter(f"{W}br"))))
+    if not template:
+        part_looks = {}
     manual_number = __import__("re").compile(r"^(CHƯƠNG\s+\d+|\d+(\.\d+)+\.?\s)", __import__("re").IGNORECASE)
     for el in paragraphs:
         in_table = any(a.tag == f"{W}tc" for a in el.iterancestors())
@@ -1282,14 +1303,15 @@ def check(path, profile="thesis", template=None):
         bold_runs = [text(r) for r in el.iter(f"{W}r") if text(r).strip() and is_bold(doc, r, el)]
         first_row = in_table and next((a for a in el.iterancestors() if a.tag == f"{W}tr"), None) is not None and \
             next(a for a in el.iterancestors() if a.tag == f"{W}tbl").find(f"{W}tr") is next(a for a in el.iterancestors() if a.tag == f"{W}tr")
-        if bold_runs and not first_row and not CAPTION.match(t):
+        aligns, bold_line = part_looks.get(" ".join(under.split()).casefold(), ((), False)) if len(t.split()) <= SHORT_LINE else ((), False)
+        if bold_runs and not first_row and not CAPTION.match(t) and not (bold_line and not in_table):
             add("F8", f"In đậm ngoài tiêu đề: {bold_runs[0][:40]!r} trong {t[:50]!r}")
         # công thức trên dòng riêng căn giữa, không căn đều như câu văn: dòng chữ là công thức, hay công thức kèm số "(2.1)"
         formula = text_formula(t) or (el.find(f".//{M}oMath") is not None and FORMULA_NO.sub("", t).strip() == "")
         if not in_table and not has_drawing and t and not is_code and not formula and not CAPTION.match(t) and \
                 not REFERENCE.match(t) and not in_refs:
             jc = inherited(doc, el, f"{W}jc")
-            if jc is None or jc.get(f"{W}val") != "both":
+            if (jc is None or jc.get(f"{W}val") != "both") and (jc.get(f"{W}val") if jc is not None else "left") not in aligns:
                 add("F2", f"Đoạn nội dung không căn đều hai bên ({jc.get(f'{W}val') if jc is not None else 'left'}): {t[:50]!r}")
         if has_drawing:
             for crop in el.iter("{http://schemas.openxmlformats.org/drawingml/2006/main}srcRect"):
@@ -1559,6 +1581,10 @@ def check(path, profile="thesis", template=None):
             for p in tc.iter(f"{W}p"):
                 cell_of[p] = i
         cells = {no: cell_of[el] for no, el in enumerate(paragraphs, 1) if el in cell_of}
+        # Bìa phụ lặp bìa chính là chủ ý: mỗi dòng trước tiêu đề đầu tiên là một ô riêng nên repeats() không so chúng.
+        first = next((no for no, el in enumerate(paragraphs, 1)
+                      if opens_body(style_name(doc, para_style_id(el)), inherited(doc, el, f"{W}outlineLvl"))), 1)
+        cells.update({no: -no for no in range(1, first)})
         for no, code, hit in prose.scan(texts):
             if code == "C8":  # đã báo một lần cho mỗi đoạn ở trên
                 continue
@@ -1595,6 +1621,7 @@ def check(path, profile="thesis", template=None):
                 break
         size = doc.styles["Normal"].font.size
         pt = size.pt if size else 12
+        orphans = []
         for ri, tr in enumerate(trs):
             for tc in tr.findall(f"{W}tc"):
                 tcw = tc.find(f"{W}tcPr/{W}tcW")
@@ -1610,12 +1637,15 @@ def check(path, profile="thesis", template=None):
                     bold = any(is_bold(doc, r, p) for r in p.iter(f"{W}r") if text(r).strip())
                     n, last = lines(t, avail, cell_pt, bold)
                     if n >= 2 and last == 1 and len(t.split()) >= 3:
-                        add("F7", f"Bảng {ti}: ô {t[:50]!r} xuống dòng còn một chữ (ô rộng {avail:.0f} pt)")
+                        orphans.append(t[:40])
                     elif ri == 0 and n >= 2 and len(words_of(t)) <= 2:
                         add("F7", f"Bảng {ti}: tiêu đề cột {t!r} bị tách hai dòng")
                     parts = [x for w in words_of(t) for x in __import__("re").split(r"(?<=-)(?=.)", w)]  # Word ngắt sau "-"
                     if any(width_pt(x, cell_pt, bold) > avail for x in parts):
                         add("F7", f"Bảng {ti}: chữ dài hơn bề rộng ô, bị bẻ giữa từ: {t[:50]!r}")
+        if orphans:
+            add("F7", f"Bảng {ti}: {len(orphans)} ô có thể xuống dòng còn một chữ (ước lượng; xem trang rồi nới cột, "
+                      f"không cắt chữ): " + ", ".join(repr(o) for o in orphans))
     return issues
 
 

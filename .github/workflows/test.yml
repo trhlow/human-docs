@@ -35,6 +35,8 @@ jobs:
         run: python tests/docx-layout/formulas.py
       - name: Report outline against the template
         run: python tests/docx-layout/outline.py
+      - name: Warnings that should stay quiet
+        run: python tests/docx-layout/false_alarms.py
       - name: docx-layout acceptance grader selftest
         run: python tests/docx-layout/nghiem_thu.py --selftest
       - name: release zip selftest

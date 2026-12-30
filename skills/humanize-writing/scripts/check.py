@@ -137,7 +137,7 @@ def variants(lines):
     ở giữa (tên công nghệ); bỏ qua khác biệt ở chữ đầu (đầu câu), chữ in hoa toàn bộ và chữ viết thường toàn bộ."""
     forms = {}
     for no, par in enumerate(lines, 1):
-        for w in re.findall(r"[A-Za-z][A-Za-z0-9]{3,}", par):
+        for w in re.findall(r"(?<![\w.])[A-Za-z][A-Za-z0-9]{3,}(?!\w|\.\w)", par):  # MySql.Data là tên gói, không phải tên sản phẩm
             if not w.isupper() and not w.islower():  # in hoa toàn bộ là tiêu đề; viết thường là đường dẫn, lệnh, mã
                 forms.setdefault(w.lower(), {}).setdefault(w[0].upper() + w[1:], no)
     out = []
