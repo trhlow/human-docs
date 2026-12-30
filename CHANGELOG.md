@@ -6,6 +6,8 @@ Sửa theo nhận xét của giảng viên trên một báo cáo thật dựng b
 
 ### Thay đổi hành vi
 
+- Khi chạy `check_docx.py --pdf`, máy liệt kê phông chưa nhúng trong một cảnh báo F10 để người dùng kiểm tra trước khi in.
+
 - Khi sửa theo góp ý, kiểm lại từng yêu cầu trên bản giao cuối, kể cả bảng và bản PDF đi kèm. Khi phản biện, ghi rõ chỗ chỉ sửa được một phần hoặc chưa kiểm được.
 
 - R3 (humanize-writing) thành một bước sau khi viết xong cả bài: đặt từng câu kết luận cạnh mục tiêu và bằng chứng, rồi tìm năm chỗ lệch về mức hoàn thành, đối tượng đo, phạm vi khẳng định, câu hỏi bỏ ngỏ và cơ chế được mô tả khác nhau giữa các chương.

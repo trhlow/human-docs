@@ -2405,6 +2405,13 @@ def selftest():
                                 "Dòng mục lục không tới đúng mục", "Trích dẫn [20] tới sai chỗ trên trang",
                                 "Trích dẫn [11] tới sai chỗ trên trang",
                                 "Trích dẫn [11] tới sai chỗ trên trang", "Trích dẫn tới trang không có nguồn [12]"]), found
+        # Tệp trên chỉ dùng phông đã nhúng. Phông mặc định bên dưới lặp trên hai trang.
+        with pymupdf.open() as sample:
+            for _ in range(2):
+                sample.new_page().insert_text((72, 100), "Test")
+            sample.save(os.path.join(tmp, "font.pdf"))
+        notices = check_pdf(os.path.join(tmp, "font.pdf"))
+        assert len(notices) == 1 and notices[0][1].count("Helvetica") == 1, notices
         # Hai mục, hai tiêu đề đứng sát nhau; đích phải ở đúng mục, không ở mục ngay dưới.
         near = [(68.4, "[11] Nguồn A"), (90.4, "[12] Nguồn B")]
         inside = lambda y, n: _entry_span(near, n)[0] <= y <= _entry_span(near, n)[1]
@@ -2561,6 +2568,12 @@ def check_pdf(path, docx_path=None):
     import unicodedata
     import pymupdf
     pdf, out = pymupdf.open(path), []
+    # Danh sách tài nguyên có thể chứa phông không dùng. Type3 tự định nghĩa hình chữ trong PDF.
+    missing = sorted({name for page in pdf for _, ext, kind, name, *_ in page.get_fonts()
+                      if ext == "n/a" and kind != "Type3"})
+    if missing:
+        out.append(("F10", "PDF có tài nguyên phông chưa nhúng (" + ", ".join(missing)
+                    + "). In thử một trang để kiểm tra dấu tiếng Việt và ngắt dòng."))
     texts = [" ".join(p.get_text().split()) for p in pdf]
     lines = {}
     get = lambda n: lines.setdefault(n, _pdf_lines(pdf[n]))
