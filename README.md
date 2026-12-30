@@ -326,13 +326,13 @@ Mục này dành cho bản cài bằng `npx skills`. Đừng nhờ Codex chạy 
 
 Vẫn không được thì cài đè bằng lệnh cài ban đầu: `npx skills add trhlow/human-docs -g -a codex`. Không dùng được `npx` thì tải `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` ở trang [Releases](https://github.com/trhlow/human-docs/releases/latest), giải nén đè lên ba thư mục cùng tên trong `%USERPROFILE%\.agents\skills\`, giữ ba thư mục nằm cạnh nhau.
 
-Kiểm tra đã lên bản 2.15.0, trong cùng cửa sổ Command Prompt:
+Kiểm tra bản cài đã có công cụ của dòng 2.15.0, trong cùng cửa sổ Command Prompt:
 
 ```
 dir /b "%USERPROFILE%\.agents\skills\humanize-writing\scripts\compare_text.py"
 ```
 
-Lệnh in ra `compare_text.py` là đã có bản mới. Báo không tìm thấy tệp thì vẫn là 2.14.2 hoặc cũ hơn.
+Nếu tìm thấy `compare_text.py`, bản cài đã có công cụ so nghĩa được bổ sung từ dòng phiên bản 2.15.0. Phép kiểm này không phân biệt bản thử với bản chính thức. Báo không tìm thấy tệp thì vẫn là 2.14.2 hoặc cũ hơn.
 
 <p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
 
