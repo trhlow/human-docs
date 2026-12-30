@@ -21,7 +21,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-2.14.2-blue" alt="Phiên bản 2.14.2">
+    <img src="https://img.shields.io/badge/version-2.15.0--rc.1-orange" alt="Bản thử 2.15.0-rc.1">
     <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3">
     <a href="https://github.com/trhlow/human-docs/actions/workflows/test.yml"><img src="https://github.com/trhlow/human-docs/actions/workflows/test.yml/badge.svg" alt="Kiểm thử trên GitHub Actions"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="Giấy phép MIT"></a>
@@ -49,6 +49,9 @@
 16. [English](#english)
 
 </details>
+
+> [!WARNING]
+> Đây là tài liệu của **bản thử 2.15.0-rc.1**. Bản ổn định là [2.14.2](https://github.com/trhlow/human-docs/releases/tag/v2.14.2), và các lệnh cài thông thường vẫn cài bản đó. Muốn dùng bản thử thì xem [Cài bản thử](#cài-bản-thử-2150-rc1).
 
 ## Giới thiệu
 
@@ -219,6 +222,33 @@ npx skills add trhlow/human-docs -g
 
 Lệnh hỏi chọn agent. Muốn chỉ định thì thêm `-a cursor`, `-a gemini-cli`, `-a github-copilot`, `-a opencode` hoặc `-a antigravity`. Bỏ `-g` để chỉ cài vào dự án hiện tại. Chỉ cần một skill thì thêm `--skill docx-layout` hoặc `--skill humanize-writing`.
 
+### Cài bản thử 2.15.0-rc.1
+
+Bản thử không nằm trên nhánh `main` nên phải ghi rõ thẻ phiên bản. Trước khi nhờ agent sửa báo cáo thật, hãy sao lưu tệp. Những điều chưa kiểm chứng nằm trong [CHANGELOG](CHANGELOG.md).
+
+Claude Code, chạy trong terminal. Đang có 2.14.2 thì chạy cả ba lệnh, chưa cài human-docs thì bỏ lệnh đầu:
+
+```bash
+claude plugin marketplace remove human-docs
+claude plugin marketplace add trhlow/human-docs@v2.15.0-rc.1
+claude plugin install human-docs@human-docs
+```
+
+Codex, cài bằng plugin. Chưa cài human-docs thì bỏ hai lệnh đầu:
+
+```bash
+codex plugin remove human-docs@human-docs
+codex plugin marketplace remove human-docs
+codex plugin marketplace add trhlow/human-docs@v2.15.0-rc.1
+codex plugin add human-docs@human-docs
+```
+
+Công cụ khác: tải ba tệp zip ở [trang của bản thử](https://github.com/trhlow/human-docs/releases/tag/v2.15.0-rc.1) rồi làm theo mục [Chép tay](#chép-tay).
+
+Khởi động lại công cụ sau khi cài. `claude plugin list` hoặc `codex plugin list --marketplace human-docs` phải ghi 2.15.0-rc.1.
+
+**Quay lại 2.14.2:** làm lại các lệnh trên, thay `trhlow/human-docs@v2.15.0-rc.1` bằng `trhlow/human-docs`. Bản thử không tự lên bản mới: khi có bản thử tiếp theo hoặc bản chính thức thì cài lại với thẻ mới.
+
 ### Chép tay
 
 Chép ba thư mục trong `skills/` vào thư mục skill của agent, ví dụ `~/.claude/skills/` cho Claude Code, `~/.agents/skills/` cho Codex. Giữ ba thư mục nằm cạnh nhau: `check_docx.py` cần tìm được `check.py`, và `academic-thesis` dẫn tới quy tắc của hai skill kia.
@@ -242,6 +272,8 @@ Tải `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` ở tr
 <p align="right">(<a href="#readme-top">về đầu trang</a>)</p>
 
 ## Khi kết quả chưa đúng
+
+Với bản thử 2.15.0-rc.1, hãy đọc kỹ mọi câu nêu lý do trong báo cáo (“vì”, “do”, “nên”, “để”). Ở một phiên thử trước đó, agent đã tự gắn cho nhóm một lý do không có trong hồ sơ. Quy tắc đã được sửa nhưng chưa có bằng chứng là lỗi này đã hết.
 
 Khi biên tập báo cáo, hãy đối chiếu bản sửa với bản gốc, đặc biệt ở các câu có điều kiện, ngoại lệ, số liệu và giới hạn nghiên cứu. Agent có thể bỏ sót thông tin hoặc làm thay đổi sắc thái của nhận định.
 

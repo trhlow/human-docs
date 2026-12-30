@@ -100,11 +100,15 @@ Bản vá độc lập cho 2.14.0, không gồm thay đổi nào của 2.14.1. `
 
 Đã chạy tám phiên theo [kế hoạch](specs/ds-03-acceptance-plan.md). Tài liệu đúng ở cả tám phiên. Lời giao sai ở ba phiên, được chấp nhận ngoại lệ và đưa vào [danh sách hồi quy](#danh-sách-hồi-quy-sau-phát-hành). Danh sách ba cấp hợp lệ nhưng không đúng ý người viết vẫn không bị báo. Chi tiết trong [kết quả nghiệm thu](specs/ds-03-acceptance-results.md).
 
-## 2.15.0 · Lập luận xuyên chương và kiểm soát phản biện quá mức
+## 2.15.0 · Giữ nội dung khi biên tập, theo dàn ý của mẫu Word
 
-Chưa triển khai. Trước hết thu thập bằng chứng từ việc dùng 2.13.0 trên báo cáo thực tế, chỉ ghi lại dưới dạng đã ẩn danh. Ba ưu tiên là lập luận xuyên chương, điều kiện biên, và phân biệt quy định học thuật với sở thích biên tập.
+Đang ở bản thử 2.15.0-rc.1, gồm phần lớn nội dung đã hoãn từ 2.14.1. Chỉ lên bản chính thức khi đạt bộ tiêu chí nghiệm thu trên báo cáo thật, có người đọc đánh giá và không còn lỗi nghiêm trọng. Những điều chưa kiểm chứng nằm trong [CHANGELOG.md](CHANGELOG.md).
 
-Chi tiết trong [đặc tả 2.15.0](specs/2.15.0-research-review.md), gồm cả điều kiện biên, tính chính xác theo thời điểm và chiều sâu của quyết định thiết kế.
+## Sau 2.15.0 · Lập luận xuyên chương và kiểm soát phản biện quá mức
+
+Trước đây dự kiến cho 2.15.0, nay lùi lại và chưa gắn số phiên bản. Chưa triển khai. Trước hết thu thập bằng chứng từ việc dùng 2.13.0 trên báo cáo thực tế, chỉ ghi lại dưới dạng đã ẩn danh. Ba ưu tiên là lập luận xuyên chương, điều kiện biên, và phân biệt quy định học thuật với sở thích biên tập.
+
+Chi tiết trong [đặc tả](specs/2.15.0-research-review.md) (tên tệp còn giữ số cũ), gồm cả điều kiện biên, tính chính xác theo thời điểm và chiều sâu của quyết định thiết kế.
 
 Đối chiếu từng mục tiêu với vấn đề ban đầu, yêu cầu, thiết kế, hiện thực, phép thử và kết luận. Từ mỗi kết luận, truy ngược về bằng chứng và mục tiêu tương ứng.
 

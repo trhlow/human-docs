@@ -1,6 +1,8 @@
 # Nhật ký thay đổi
 
-## Chưa phát hành: Giữ nội dung khi biên tập, theo dàn ý của mẫu Word
+## 2.15.0-rc.1 (30/12/2026): Giữ nội dung khi biên tập, theo dàn ý của mẫu Word
+
+Bản thử để dùng trên báo cáo thật và thu phản hồi. Chưa qua nghiệm thu thực tế, không thay bản ổn định 2.14.2. Cách cài và cách quay lại nằm trong [README](README.md#cài-bản-thử-2150-rc1).
 
 ### Thêm
 
@@ -23,7 +25,15 @@
 
 ### Đã thử
 
-Các phiên thăm dò trên Claude Code ngày 30/12/2026, dữ liệu giả, một người chấm biết cấu hình, mỗi việc một phiên. Kết quả dùng để tìm lỗi, chưa phải nghiệm thu. Bản này chưa thử trên báo cáo thật và chưa có người đọc đánh giá mạch văn.
+- Mười phép kiểm trong [AGENTS.md](AGENTS.md), trong đó phép so dàn ý có 110 ca. Các phép kiểm bằng Python đạt trên Windows, macOS và Ubuntu.
+- Mười hai phiên thăm dò trên Claude Code ngày 30/12/2026 với bốn bản ứng viên trước, dữ liệu giả, một người chấm biết cấu hình. Kết quả dùng để tìm lỗi, chưa phải nghiệm thu.
+
+### Chưa kiểm chứng
+
+- Chưa có phiên mô hình nào chạy với đúng bản này. Sau các phiên thăm dò, `check_docx.py` còn được sửa thêm phần so mục cấp hai.
+- Chưa thử trên báo cáo thật, chưa có người đọc đánh giá mạch văn, chưa so với 2.14.2 trên cùng đề.
+- Tự gắn lý do: trong một phiên viết báo cáo 16 trang, agent ghi một lý do chọn phương pháp mà hồ sơ không có. Quy tắc đã sửa sau đó. Bốn phiên ngắn tiếp theo, kể cả hai phiên dùng quy tắc cũ, đều không lặp lại lỗi, nên chưa kết luận được là đã hết.
+- Các phiên thăm dò chỉ dùng Claude Code. Hành vi trên Codex, Cursor và công cụ khác chưa được thử.
 
 ### Giới hạn đã biết
 

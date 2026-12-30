@@ -53,4 +53,5 @@ Thay đổi về trình bày (`word_style.py`, bộ định dạng) còn phải 
 
    Lệnh này giữ nguyên ký tự xuống dòng LF và đối chiếu từng byte với tag. Đừng tự chạy `git archive` trên Windows: với `core.autocrlf=true`, tệp trong gói bị đổi sang CRLF.
 3. Tạo release từ tag. Ghi chú phát hành nói sửa gì, vì sao, đã kiểm thế nào; đính kèm `humanize-writing.zip`, `docx-layout.zip` và `academic-thesis.zip` (mỗi tệp chứa một thư mục skill, chỉ gồm tệp đã commit).
+   Bản thử (`vX.Y.Z-rc.N`): không gộp vào `main`, vì lệnh cài thông thường lấy từ nhánh đó. Tạo tag từ nhánh riêng sau khi CI của nhánh đạt, và đánh dấu release là pre-release để trang "latest" vẫn trỏ tới bản ổn định.
 4. Workflow `release` tự tải ba gói về và đối chiếu lại với tag. Nếu thay gói sau khi đã phát hành, chạy lại workflow bằng tay với tên tag.
