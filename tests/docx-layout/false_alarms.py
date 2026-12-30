@@ -56,6 +56,41 @@ def wrong_lines(d):
     after.insert_paragraph_before("Em cam đoan số liệu là thật.").alignment = 1
 
 
+REVIEW = "NHẬN XÉT CỦA GIẢNG VIÊN HƯỚNG DẪN"
+
+
+def review_template():
+    """Mẫu gõ tay bằng Normal: trang nhận xét có khối ký, Lời cam đoan chỉ có tiêu đề."""
+    d = docx.Document()
+    for t, align, bold in (("LỜI CAM ĐOAN", 1, True), (REVIEW, 1, True), ("Giảng viên hướng dẫn", 2, True),
+                           ("(Ký và ghi rõ họ tên)", 2, False), ("CHƯƠNG 1: TỔNG QUAN", 1, True)):
+        p = d.add_paragraph()
+        p.add_run(t).bold = bold
+        p.alignment = align
+    return d
+
+
+def review_report(role=2, note=2, note_bold=False, again=False):
+    """Bài đặt tiêu đề trang nhận xét bằng style riêng, không phải Heading 1."""
+    def fill(d):
+        chapter = next(p for p in d.paragraphs if p.text == "Tổng quan")
+        head = chapter.insert_paragraph_before(REVIEW, style="Tiêu đề ngoài mục lục")
+        head.alignment = 1
+        head.runs[0].bold = True
+        p = chapter.insert_paragraph_before()
+        p.add_run("Giảng viên  hướng dẫn").bold = True  # thừa dấu cách: vẫn là cùng một dòng
+        p.alignment = role
+        p = chapter.insert_paragraph_before()
+        p.add_run("(Ký và ghi rõ họ tên)").bold = note_bold
+        p.alignment = note
+        chapter.insert_paragraph_before("Dòng khác căn phải").alignment = 2
+        if again:
+            p = d.add_paragraph()
+            p.add_run("Giảng viên hướng dẫn").bold = True
+            p.alignment = 2
+    return report(sign="Nguyễn Văn Mẫu", extra=fill)
+
+
 def run(d, template=None):
     with tempfile.TemporaryDirectory() as tmp:
         path = str(Path(tmp) / "bai.docx")
@@ -112,6 +147,18 @@ def main():
                   (f"{name}: dòng đậm sai chỗ vẫn báo", bool(has(got, "F8", "Dòng đậm sai chỗ"))),
                   (f"{name}: dòng lệch trái vẫn báo", bool(has(got, "F2", "Dòng lệch trái"))),
                   (f"{name}: câu văn căn giữa vẫn báo", bool(has(got, "F2", "Em cam đoan số liệu")))]
+    khoa = review_template()
+    ok = run(review_report(), khoa)
+    block = ("NHẬN XÉT CỦA", "hướng dẫn", "Ký và ghi rõ")
+    cases += [
+        ("khối ký giống mẫu, tiêu đề dùng style riêng", not any(has(ok, c, s) for c in ("F2", "F8") for s in block)),
+        ("dòng cùng trang mà mẫu không có vẫn báo", bool(has(ok, "F2", "Dòng khác căn phải"))),
+        ("Lời cam đoan không có khối ký trong mẫu vẫn báo", bool(has(ok, "F2", "Nguyễn Văn Mẫu"))),
+        ("dòng ký lệch kiểu của mẫu vẫn báo", bool(has(run(review_report(note=1), khoa), "F2", "Ký và ghi rõ"))),
+        ("dòng ký đậm khác mẫu vẫn báo", bool(has(run(review_report(note_bold=True), khoa), "F8", "Ký và ghi rõ"))),
+        ("cùng chữ lặp trong chương vẫn báo", bool(has(run(review_report(again=True), khoa), "F2", "Giảng viên hướng dẫn"))),
+        ("không có mẫu thì khối ký vẫn báo", bool(has(run(review_report()), "F2", "Ký và ghi rõ"))),
+    ]
     f7 = has(run(report(extra=table), mau), "F7", "còn một chữ")
     cases += [("mỗi bảng một cảnh báo lẻ chữ", len(f7) == 1),
               ("cảnh báo đủ cả ba ô", len(f7) >= 1 and all(s in " ".join(f7) for s in ("3 ô", "Ghi lượt mượn", "Tính ngày hạn", "Lập báo cáo")))]

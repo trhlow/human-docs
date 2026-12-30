@@ -863,6 +863,19 @@ def signature_line(t):
     return bool(t) and len(t.split()) <= SHORT_LINE and t[-1] not in ".!?"
 
 
+def template_line_looks(template):
+    """{chữ của dòng ngắn trong mẫu: [(căn lề, có đậm), ...] theo thứ tự xuất hiện}. Dòng ký có chữ cố định thì so thẳng với
+    dòng cùng chữ, không cần biết tiêu đề của trang đó dùng style gì."""
+    looks = {}
+    for p in template.paragraphs:
+        if p.text.strip() and len(p.text.split()) <= SHORT_LINE:
+            jc = inherited(template, p._p, f"{W}jc")
+            looks.setdefault(" ".join(p.text.split()).casefold(), []).append((
+                jc.get(f"{W}val") if jc is not None else "left",
+                any(is_bold(template, r, p._p) for r in p._p.iter(f"{W}r") if text(r).strip())))
+    return looks
+
+
 def template_part_looks(doc, template):
     """{tên phần cấp 1 của bài: (các kiểu căn lề, có dòng đậm)} của đoạn ngắn trong phần cùng tên ở mẫu. Tên phần trong mẫu có thể
     gõ tay nên so theo chữ. Dùng cho dòng ký tên, dòng nhận xét: chữ đã thay nên không so được từng đoạn."""
@@ -1057,7 +1070,7 @@ def check(path, profile="thesis", template=None):
         tdoc = docx.Document(template)
         for msg in template_outline_changes(doc, tdoc) + template_section_changes(doc, tdoc):
             add("F12", msg)
-        part_looks = template_part_looks(doc, tdoc)
+        part_looks, line_looks = template_part_looks(doc, tdoc), template_line_looks(tdoc)
         template_body(tdoc)  # mẫu đặt định dạng thân bài trên đoạn mẫu: so với định dạng nhìn thấy, như setup làm
         tpl = {el.get(f"{W}styleId"): canon(el) for el in tdoc.styles.element.iter(f"{W}style")}
         for root in [tdoc.element] + [s.header._element for s in tdoc.sections] + [s.footer._element for s in tdoc.sections]:
@@ -1219,7 +1232,7 @@ def check(path, profile="thesis", template=None):
             prev.find(f"{W}pPr/{W}sectPr") is not None
             or any(b.get(f"{W}type") == "page" for b in prev.iter(f"{W}br"))))
     if not template:
-        part_looks = {}
+        part_looks, line_looks = {}, {}
     manual_number = __import__("re").compile(r"^(CHƯƠNG\s+\d+|\d+(\.\d+)+\.?\s)", __import__("re").IGNORECASE)
     for el in paragraphs:
         in_table = any(a.tag == f"{W}tc" for a in el.iterancestors())
@@ -1312,6 +1325,10 @@ def check(path, profile="thesis", template=None):
         first_row = in_table and next((a for a in el.iterancestors() if a.tag == f"{W}tr"), None) is not None and \
             next(a for a in el.iterancestors() if a.tag == f"{W}tbl").find(f"{W}tr") is next(a for a in el.iterancestors() if a.tag == f"{W}tr")
         aligns, bold_line = part_looks.get(" ".join(under.split()).casefold(), ((), False)) if signature_line(t) else ((), False)
+        same = line_looks.get(" ".join(t.split()).casefold()) if not in_table else None
+        if same:  # mỗi dòng của mẫu chỉ đối chiếu một lần: cùng chữ lặp thêm ở chỗ khác thì kiểm như thường
+            align, bold_line = same.pop(0)
+            aligns = {align}
         if bold_runs and not first_row and not CAPTION.match(t) and not (bold_line and not in_table):
             add("F8", f"In đậm ngoài tiêu đề: {bold_runs[0][:40]!r} trong {t[:50]!r}")
         # công thức trên dòng riêng căn giữa, không căn đều như câu văn: dòng chữ là công thức, hay công thức kèm số "(2.1)"
