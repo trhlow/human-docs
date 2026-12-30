@@ -13,18 +13,18 @@ Phần dưới tóm tắt thay đổi so với 2.14.2. Chi tiết từng bước
 
 ### Thay đổi hành vi
 
-- **Sửa bài có sẵn:** nhận định thiếu căn cứ được giữ nguyên và đưa thành câu hỏi, không tự bỏ hay hạ mức. Việc chỉ dàn trang thì khóa nội dung.
-- **Viết theo mẫu:** theo đúng tên, cấp và thứ tự phần của mẫu, không tự thêm Mở đầu.
-- **Lý do:** hồ sơ không nêu lý do chọn công nghệ, phương pháp hay cách đo thì báo cáo nói rõ điều đó. Lý do do AI soạn sẵn chưa phải lời xác nhận của tác giả.
-- **Kết luận:** viết xong cả bài thì đặt từng câu kết luận cạnh mục tiêu và bằng chứng.
-- **Kiểm thử:** nêu riêng số ca đã chạy, đạt, không đạt, bỏ qua.
-- **Sửa theo góp ý:** kiểm lại từng yêu cầu trên bản giao cuối.
+- Sửa bài có sẵn: nhận định thiếu căn cứ được giữ nguyên và đưa thành câu hỏi, không tự bỏ hay hạ mức. Việc chỉ dàn trang thì khóa nội dung.
+- Viết theo mẫu: theo đúng tên, cấp và thứ tự phần của mẫu, không tự thêm Mở đầu.
+- Lý do: hồ sơ không nêu lý do chọn công nghệ, phương pháp hay cách đo thì báo cáo nói rõ điều đó. Lý do do AI soạn sẵn chưa phải lời xác nhận của tác giả.
+- Kết luận: viết xong cả bài thì đặt từng câu kết luận cạnh mục tiêu và bằng chứng.
+- Kiểm thử: nêu riêng số ca đã chạy, đạt, không đạt, bỏ qua.
+- Sửa theo góp ý: kiểm lại từng yêu cầu trên bản giao cuối.
 
 ### Ngoại lệ được chấp nhận
 
 - Chưa nghiệm thu trên ba báo cáo từ dự án thật và trên một dự án độc lập. Chưa có người đọc đánh giá trực tiếp.
 - Chưa có phiên thử nào chạy với đúng bản này, và chưa so với 2.14.2 trên cùng đề. Bốn phiên đối chứng giữa 2.15.0-rc.1 và một bản ứng viên chưa phân biệt được hai bản, vì đề quá dễ. Chưa có bằng chứng là agent làm tốt hơn 2.14.2.
-- **Tự gắn lý do.** Trong một phiên viết báo cáo 16 trang, agent ghi một lý do chọn phương pháp mà hồ sơ không có. Đây là lỗi nghiêm trọng theo bộ tiêu chí. Quy tắc đã sửa và các phiên ngắn sau đó không lặp lại, nhưng chưa thử lại trên báo cáo dài.
+- Tự gắn lý do. Trong một phiên viết báo cáo 16 trang, agent ghi một lý do chọn phương pháp mà hồ sơ không có. Đây là lỗi nghiêm trọng theo bộ tiêu chí. Quy tắc đã sửa và các phiên ngắn sau đó không lặp lại, nhưng chưa thử lại trên báo cáo dài.
 - Các phiên thử chỉ dùng Claude Code. Với Codex mới kiểm việc cài đặt; Cursor và công cụ khác chưa thử.
 
 ### Giới hạn đã biết
@@ -32,7 +32,7 @@ Phần dưới tóm tắt thay đổi so với 2.14.2. Chi tiết từng bước
 - Agent có thể khái quát rộng hơn hồ sơ, ví dụ viết mọi phép đo chạy trên cùng một loại máy khi có phép đo không ghi loại máy.
 - `compare_text.py` có báo nhầm và bỏ sót. Phép so với mẫu không báo mục cấp hai được thêm ngoài mẫu, và không so chương mà mẫu để chỗ điền tên.
 - Cảnh báo phông chỉ dựa vào khai báo trong tệp PDF.
-- Câu dẫn chỉ nhắc lại tên bảng, tên hình vẫn còn ở một số bài.
+- Câu dẫn chỉ nhắc lại tên bảng, tên hình vẫn còn ở một số bài. Mục lục trong tệp Word vẫn có thể còn số trang cũ, hãy cập nhật trường và xem lại trước khi nộp.
 
 ## 2.15.0-rc.2 (30/12/2026): Soát kết luận trên cả bài
 
